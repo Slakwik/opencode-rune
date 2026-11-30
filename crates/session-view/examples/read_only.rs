@@ -4,13 +4,15 @@
 //!   cargo run -p session-view --example read_only
 //! Capture a headless dark still at zoom 1.6:
 //!   cargo run -p session-view --example read_only -- --scene read-only --zoom 1.6 --size 1280x820 --scale 2 --theme dark --snap /tmp/read-only.png
+//! The Code Mode turn with the server's `full_codemode` flag on (leave `--flag` out for off):
+//!   cargo run -p session-view --example read_only -- --scene codemode --flag full_codemode --snap /tmp/codemode-on.png
 
 use rune::{App, AppSpec, Cx, Playground};
 use rune_knobs::Style;
 use session_view::palette::pal;
 use session_view::story::{
-    DIAGRAM_SRC, Host, READ_ONLY_VARIANTS, SCENES, is_dark, on_key, open_composer_story,
-    open_diagram_story,
+    CODEMODE_VARIANTS, DIAGRAM_SRC, Host, READ_ONLY_VARIANTS, SCENES, is_dark, on_key, open_codemode,
+    open_composer_story, open_diagram_story,
     open_motion, open_read_only, open_scrollbar, poll, setup, toggle_fold, view,
 };
 use session_view::KNOB_GROUPS;
@@ -30,6 +32,7 @@ fn fresh(real: &Host) -> Host {
         waker: real.waker.clone(),
         ..Host::default()
     };
+    h.view.flags = real.view.flags.clone();
     if let Some(waker) = h.waker.clone() {
         h.view.setup(waker, true);
     }
@@ -102,9 +105,16 @@ fn playground() -> Playground<Host> {
         .trigger("Session view/Diagram", 'o', "Open full size", |s, tx| {
             session_view::diagram::open_source(s, DIAGRAM_SRC, tx);
         })
-        .trigger("Session view/Diagram", 'c', "Close", |s, tx| session_view::diagram::close(s, tx));
+        .trigger("Session view/Diagram", 'c', "Close", |s, tx| session_view::diagram::close(s, tx))
+        .trigger("Session view/Code Mode", 'r', "Replay", |s, _| open_codemode(s));
     for &(name, v) in READ_ONLY_VARIANTS {
         pg = pg.variant("Session view/Read-only", name, move |s: &mut Host| s.variant = v);
+    }
+    for &(name, on) in CODEMODE_VARIANTS {
+        pg = pg.variant("Session view/Code Mode", name, move |s: &mut Host| {
+            s.view.flags.set(session_view::FULL_CODEMODE, on);
+            open_codemode(s);
+        });
     }
     pg
 }

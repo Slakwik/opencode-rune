@@ -21,6 +21,7 @@ pub mod diagram;
 pub mod disclosure;
 pub mod dock;
 pub mod fixture;
+pub mod flags;
 pub mod fold;
 pub mod follow;
 pub mod genui;
@@ -59,6 +60,7 @@ use opencode_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
 use rune::{Cx, El, ScrollPos, SelectionChange, TextHighlight, Tx, Waker};
 use rune_knobs::Knobs;
 
+pub use flags::{FULL_CODEMODE, Flags};
 pub use traits::{TimelineActions, TimelineClock, TimelineStateAccess, TranscriptSource};
 
 /// Bundled per-window state for a host that embeds a session timeline.
@@ -74,6 +76,10 @@ pub struct ViewState {
     pub composer: composer::ComposerState,
     /// This window's part in display math: its wake and what it has seen finish.
     pub math: rune_kit::math::Client,
+    /// The server's UI feature flags for what this view shows (`GET /api/experimental/flag`), as
+    /// the web timeline's `flags` prop: what [`TimelineHost::full_codemode`] reads unless the
+    /// host answers per session. Stories and fixtures set them.
+    pub flags: Flags,
 }
 
 impl ViewState {
@@ -103,6 +109,7 @@ macro_rules! delegate_view_state {
         fn ends(&self) -> &$crate::jump::Ends { &self.$field.ends }
         fn ends_mut(&mut self) -> &mut $crate::jump::Ends { &mut self.$field.ends }
         fn math_client(&self) -> Option<&rune_kit::math::Client> { Some(&self.$field.math) }
+        fn view_flags(&self) -> Option<&$crate::Flags> { Some(&self.$field.flags) }
     };
 }
 
@@ -497,10 +504,15 @@ pub trait TimelineHost: Sized + 'static {
     fn turn_diffs(&self) -> bool {
         false
     }
-    /// The server's `full_codemode` flag (`GET /api/experimental/flag`, `opencode#66509`):
-    /// gates script file diffs/counts and enables the flat execute layout.
+    /// The server's UI feature flags held in [`ViewState::flags`] (`delegate_view_state!`).
+    fn view_flags(&self) -> Option<&Flags> {
+        None
+    }
+    /// The server's `full_codemode` flag for `session`'s location (`GET /api/experimental/flag`,
+    /// `opencode#66469`, `#66509`): gates script file diffs/counts, the flat execute layout and
+    /// counting a script's steps. Off unless [`Self::view_flags`] has it on.
     fn full_codemode(&self, _session: &str) -> bool {
-        false
+        self.view_flags().is_some_and(|f| f.on(FULL_CODEMODE))
     }
     /// Settings › Preferences › Wrap code blocks (`general.wrapCodeBlocks`, anomalyco/opencode#64545).
     fn wrap_code_blocks(&self) -> bool {

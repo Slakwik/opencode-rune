@@ -110,3 +110,41 @@ pub const MOTION_STREAM: &[&str] = &[
     "\n\nFolds glide open and shut, and a new row eases in.",
 ];
 
+
+/// A Code Mode turn for the `full_codemode` flag (`opencode#66509`, `#66650`): a read beside a
+/// script that read, searched, ran a command and edited a file (one change in `metadata.files`),
+/// then a fan-out script of a dozen MCP calls that stays a `Script` row. Flag off, the script's
+/// change neither shows nor counts and each script counts as one command; flag on, its change
+/// draws as a card and the group counts the scripts' steps.
+pub fn codemode(now_ms: i64) -> Transcript {
+    let patch = "@@ -1,3 +1,4 @@\n pub fn read_only() {\n+    flags::sync();\n     render();\n }\n";
+    let step = |tool: &str, input: serde_json::Value| json!({ "tool": tool, "status": "completed", "input": input });
+    let fan_out: Vec<_> = (0..12).map(|i| step("anomaly_slack.slack_read_thread", json!({ "thread": format!("t{i}") }))).collect();
+    let messages = parse_messages(&json!({"data": [
+        {"id": "msg_cm_1", "type": "user", "time": {"created": now_ms - 60_000}, "text": "Wire the server's flags into the read-only view."},
+        {"id": "msg_cm_2", "type": "assistant", "time": {"created": now_ms - 58_000, "completed": now_ms - 30_000}, "content": [
+            {"type": "tool", "id": "prt_cm_read", "name": "read", "state": {"status": "completed", "input": {"filePath": "crates/session-view/src/lib.rs"}}},
+            {"type": "tool", "id": "prt_cm_exec", "name": "execute", "state": {
+                "status": "completed",
+                "input": {"code": "const src = await tools.read({ path: \"src/story.rs\" })\nawait tools.grep({ pattern: \"full_codemode\" })\nawait tools.shell({ command: \"cargo check -p session-view\" })\nawait tools.edit({ path: \"src/story.rs\" })\nreturn \"updated story.rs\""},
+                "metadata": {
+                    "output": "updated story.rs\nchecked session-view",
+                    "toolCalls": [
+                        step("read", json!({"path": "src/story.rs"})),
+                        step("grep", json!({"pattern": "full_codemode"})),
+                        step("shell", json!({"command": "cargo check -p session-view"})),
+                        step("edit", json!({"path": "src/story.rs"})),
+                    ],
+                    "files": [{"file": "src/story.rs", "status": "modified", "additions": 1, "deletions": 0, "patch": patch}],
+                },
+            }},
+            {"type": "tool", "id": "prt_cm_fan", "name": "execute", "state": {
+                "status": "completed",
+                "input": {"code": "for (const t of threads) await tools.anomaly_slack.slack_read_thread({ thread: t })"},
+                "metadata": {"toolCalls": fan_out, "output": "read 12 threads"},
+            }},
+            {"type": "text", "text": "The view reads `full_codemode` from the host's flags."},
+        ]},
+    ]}));
+    Transcript { session: SESSION_ID.to_owned(), messages }
+}

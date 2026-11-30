@@ -68,12 +68,17 @@ impl Default for Host {
 }
 
 impl Host {
-    /// Initializes a host from CLI flags (`--zoom`, `--theme`).
+    /// Initializes a host from CLI flags (`--zoom`, `--theme`, and `--flag <name>` for each
+    /// server UI flag to turn on, as the web story's `flags={{ full_codemode }}`).
     pub fn from_args() -> Self {
         let zoom = arg("--zoom")
             .and_then(|z| z.parse::<f32>().ok())
             .map_or(1.0, |z| z.clamp(0.5, 3.0));
         let mut h = Self { zoom, ..Self::default() };
+        let args: Vec<String> = std::env::args().collect();
+        for name in args.windows(2).filter(|w| w[0] == "--flag").map(|w| &w[1]) {
+            h.view.flags.set(name.as_str(), true);
+        }
         if let Some(th) = arg("--theme")
             && th != "dark"
             && th != "light"
@@ -302,6 +307,20 @@ pub fn open_composer_story(s: &mut Host, _tx: &mut Play<Host>) {
     s.open_composer();
 }
 
+/// The Code Mode story (`crate::fixture::codemode`), with `full_codemode` as the host's flags
+/// have it (`--flag full_codemode`, or the story's variants).
+pub fn open_codemode(s: &mut Host) {
+    s.show_composer = false;
+    s.busy = false;
+    s.view.expanded.clear();
+    // Opens the turn's group, so its steps and the script's change show.
+    s.view.expanded.insert("c-prt_cm_read".to_owned());
+    *s.talk.borrow_mut() = Some(crate::fixture::codemode(s.now_ms));
+}
+
+/// The Code Mode story's variants: `full_codemode` off, then on.
+pub const CODEMODE_VARIANTS: &[(&str, bool)] = &[("Flag off", false), ("Flag on", true)];
+
 /// The motion story's start: a reply just begun streaming.
 pub fn start_motion(s: &mut Host) {
     s.fold_user = true;
@@ -356,6 +375,8 @@ pub const SCENES: &[Scene] = &[
     ("Session view/Composer", |s| s.open_composer()),
     ("Session view/Scroll bar", |s| s.reload(false)),
     ("Session view/Diagram", |s| s.reload(false)),
+    ("codemode", open_codemode),
+    ("Session view/Code Mode", open_codemode),
 ];
 
 fn arg(flag: &str) -> Option<String> {
