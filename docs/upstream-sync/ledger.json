@@ -6924,7 +6924,8 @@
       ],
       "extra_prs": [
         66469
-      ]
+      ],
+      "open_pr_note": "#1899 (flag route into session-view stories and fixtures; flat layout unchanged)"
     },
     {
       "id": "UP-256",
@@ -7611,7 +7612,8 @@
       "status_evidence": "Merged in #1329 (dev 5fc2a6de94, alongside UP-255): fetches GET /api/experimental/flag per server and passes full_codemode through TimelineHost::full_codemode. Verified headless on Windows x64 PR build (3/3 PASS).",
       "depends_on": "none",
       "risks": "none",
-      "workstream": "UPSTREAM"
+      "workstream": "UPSTREAM",
+      "open_pr_note": "#1899 (session_view::ViewState.flags + TimelineHost::full_codemode default; read_only --flag, --scene codemode)"
     },
     {
       "id": "UP-279",
