@@ -9,11 +9,11 @@
 //! composer. Rows the server confirmed gone stay hidden until its events catch up (`gone`), each
 //! for at most `GONE_SECS`.
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, Delivery, InboxItem};
-use opencode_kit::wire_error::{WireError, WireKind};
+use vcode_kit::client::PathAttachment;
+use vcode_kit::model::{Attachment, Delivery, InboxItem};
+use vcode_kit::wire_error::{WireError, WireKind};
 use rune::machine::{Attempt, Effects, Seq};
-use opencode_ui::prompt_history::Entry;
+use vcode_ui::prompt_history::Entry;
 
 /// `QUEUE_MUTATION_TIMEOUT_MS`: bounds every change, a steer or removal too, so a reply that
 /// never comes can't hold the queue changing for good.

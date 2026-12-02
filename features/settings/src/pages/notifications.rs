@@ -2,10 +2,10 @@
 //! (Agent, Permissions, Questions, Errors) and Sound effects (a sound or None for each, and the
 //! interface's sounds).
 
-use opencode_i18n::t;
-use opencode_ui::popup::PopupHost;
+use vcode_i18n::t;
+use vcode_ui::popup::PopupHost;
 use rune::{El, Tx, col};
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 
 use super::{header, page_with, select_preview};
 use crate::host::SettingsHost;
@@ -61,7 +61,7 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
         .collect();
     let options = || {
         std::iter::once(("none".to_owned(), t!("sound.option.none").to_owned()))
-            .chain(prefs::SOUNDS.iter().map(|(id, l)| ((*id).to_owned(), opencode_i18n::I18N.text(*l).to_owned())))
+            .chain(prefs::SOUNDS.iter().map(|(id, l)| ((*id).to_owned(), vcode_i18n::I18N.text(*l).to_owned())))
             .collect::<Vec<_>>()
     };
     let current = |id: &Option<String>| id.clone().unwrap_or_else(|| "none".to_owned());

@@ -4,7 +4,7 @@
 use std::sync::{Arc, PoisonError, mpsc::Sender};
 use std::time::Duration;
 
-use opencode_kit::model;
+use vcode_kit::model;
 use rune::Waker;
 use rune::time::Instant;
 use serde_json::Value;
@@ -131,7 +131,7 @@ pub(super) fn read(q: &Shared, fetch: &Fetch, out: &Sender<PageResult>, wake: &W
             match fetch(&path, FetchOpts { explicit_open, single_message: single_large }) {
                 Ok(value) => break Ok(value),
                 Err(error) => {
-                    if let opencode_kit::wire_error::WireKind::TooLarge { limit: cap, length } = error.kind {
+                    if let vcode_kit::wire_error::WireKind::TooLarge { limit: cap, length } = error.kind {
                         if !job.one && effective_limit > 1 {
                             effective_limit = shrink_limit(effective_limit, cap, length);
                             continue;
@@ -144,7 +144,7 @@ pub(super) fn read(q: &Shared, fetch: &Fetch, out: &Sender<PageResult>, wake: &W
                     if !foreground || !error.transient() {
                         break Err(error);
                     }
-                    eprintln!("opencode-rune: session read failed, retrying: {error}");
+                    eprintln!("vcode: session read failed, retrying: {error}");
                     q.0.lock().unwrap_or_else(PoisonError::into_inner).step(QueueEvent::Health(LaneHealthEvent::TransientFailure(now())));
                     wake();
                     if !pause(q, backoff(attempt)) { return false; }

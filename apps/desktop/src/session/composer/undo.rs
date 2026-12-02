@@ -9,7 +9,7 @@
 //!
 //! One machine for every window's offers: an offer lives exactly as long as its toast.
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;
@@ -30,17 +30,17 @@ pub enum Undoable {
     Server { server: crate::servers::Server, index: usize },
     /// Session `session` on `server` and its subagents (`hidden`), deleted: off the list at once,
     /// the delete sent only when the toast goes (`session_menu::delete`). Undo lists them again.
-    Deleted { server: ServerKey, session: String, hidden: Vec<opencode_kit::model::SessionInfo> },
+    Deleted { server: ServerKey, session: String, hidden: Vec<vcode_kit::model::SessionInfo> },
     /// A queued prompt of `session`, removed: it goes back into the queue where it was (into the
     /// composer once the session's turn has ended).
-    Unqueued { session: String, removed: opencode_feature_inbox::queue::Removed },
+    Unqueued { session: String, removed: vcode_feature_inbox::queue::Removed },
     /// A comment box closed with words in it (`what` says which): it opens again with them.
     Comment(crate::line_comments::Discarded),
     /// Sidebar sections as they were before one was removed: they come back, tabs and all.
     Sections(Box<crate::tabs::sections::Doc>),
     /// Several sessions deleted at once (`tabs::sections::delete`), each on its server with its
     /// subagents: as `Deleted`, sent only when the toast goes.
-    DeletedMany(Vec<(ServerKey, String, Vec<opencode_kit::model::SessionInfo>)>),
+    DeletedMany(Vec<(ServerKey, String, Vec<vcode_kit::model::SessionInfo>)>),
 }
 
 impl Undoable {

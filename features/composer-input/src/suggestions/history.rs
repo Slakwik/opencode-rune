@@ -77,7 +77,7 @@ fn row_shell(p: &Pal, id: &str, title: String, font: TextStyle, is_active: bool,
 }
 
 fn frame_shell(p: &Pal, width: f32, list_h: f32, search: El, row_els: Vec<El>) -> El {
-    let mut items = col().key("history-list").role("listbox").label_static(opencode_i18n::t!("ui.promptInput.history")).w_full();
+    let mut items = col().key("history-list").role("listbox").label_static(vcode_i18n::t!("ui.promptInput.history")).w_full();
     if row_els.is_empty() {
         items = items.child(
             row()
@@ -85,7 +85,7 @@ fn frame_shell(p: &Pal, width: f32, list_h: f32, search: El, row_els: Vec<El>) -
                 .h(28.0)
                 .px(8.0)
                 .center_y()
-                .child(text(opencode_i18n::t!("ui.promptInput.noMatchingItems")).font(UI).color(p.muted)),
+                .child(text(vcode_i18n::t!("ui.promptInput.noMatchingItems")).font(UI).color(p.muted)),
         );
     } else {
         items = items.children(row_els);
@@ -118,7 +118,7 @@ pub fn view<H: SuggestionsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Option<
         .map(|(id, title)| {
             let (point, pick) = (id.clone(), id.clone());
             let title = if title.is_empty() {
-                opencode_i18n::t!("ui.promptInput.history.contextOnly").to_owned()
+                vcode_i18n::t!("ui.promptInput.history.contextOnly").to_owned()
             } else {
                 title.replace('\n', " ")
             };
@@ -131,8 +131,8 @@ pub fn view<H: SuggestionsHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Option<
     let search = suggest_search::<H>(
         p,
         &s.suggest().search,
-        opencode_i18n::t!("ui.promptInput.history"),
-        opencode_i18n::t!("ui.promptInput.history.search"),
+        vcode_i18n::t!("ui.promptInput.history"),
+        vcode_i18n::t!("ui.promptInput.history.search"),
     );
     Some(frame_shell(p, width, prepared.list_h, search, row_els).on_press(|_: &mut H| {}))
 }

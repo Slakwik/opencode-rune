@@ -3,7 +3,7 @@
 //! ended, or when the next call to it began, whichever came first; a call cut short by the next
 //! is Steered.
 
-use opencode_kit::model::{self, Message, Part, ToolStatus};
+use vcode_kit::model::{self, Message, Part, ToolStatus};
 
 use super::{AgentRowsHost, Run, State, answer, step_of, steps_in, steps_of};
 

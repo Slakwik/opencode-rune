@@ -192,9 +192,9 @@ pub enum WindowDisposePhase {
 }
 
 /// Registered in `PluginHostFeature::register`.
-pub static WINDOW_DISPOSE: opencode_kernel::Slot<WindowDisposePhase> = opencode_kernel::Slot::new();
+pub static WINDOW_DISPOSE: vcode_kernel::Slot<WindowDisposePhase> = vcode_kernel::Slot::new();
 
-fn fire_disposing(app: &App, half: &plugin::Half, script: &Script, reason: opencode_plugin_spec::DisposeReason) {
+fn fire_disposing(app: &App, half: &plugin::Half, script: &Script, reason: vcode_plugin_spec::DisposeReason) {
     let Some(vm) = script.vm_id() else { return };
     let fire = half.fire.borrow().get(&vm).cloned();
     let signal = half.signals.borrow().get(&(vm, "ctx.Disposing".to_owned())).cloned();
@@ -216,7 +216,7 @@ fn fire_disposing(app: &App, half: &plugin::Half, script: &Script, reason: openc
 
 /// Fires `ctx.Disposing(reason)` on every running window-half plugin as the host window closes or
 /// the application quits, then reaps non-detached resources and flushes detached child spawns.
-pub fn dispose_window(app: &mut App, reason: opencode_plugin_spec::DisposeReason) {
+pub fn dispose_window(app: &mut App, reason: vcode_plugin_spec::DisposeReason) {
     let slot = app.kernel.slots.get_mut(&WINDOW_DISPOSE);
     if *slot == WindowDisposePhase::Disposed {
         return;
@@ -231,7 +231,7 @@ pub fn dispose_window(app: &mut App, reason: opencode_plugin_spec::DisposeReason
         services::store::withdraw_owner(&half.id, plugin::Kind::Window, None);
         services::browser_contract::revoke_half(&half.token, None);
     }
-    opencode_plugin_runtime::process::flush_detached(std::time::Duration::from_millis(300));
+    vcode_plugin_runtime::process::flush_detached(std::time::Duration::from_millis(300));
 }
 
 /// [`LifeEffect::Stop`]: fires `Disposing("disable")` in `script`, then withdraws what plugin `i`
@@ -241,7 +241,7 @@ fn stop(app: &mut App, i: usize, script: Script) {
     let id = app.plugins.list[i].manifest.id.clone();
     app.plugins.restarts.due.retain(|(k, _)| *k != id);
     let half = app.plugins.list[i].half.clone();
-    fire_disposing(app, &half, &script, opencode_plugin_spec::DisposeReason::Disable);
+    fire_disposing(app, &half, &script, vcode_plugin_spec::DisposeReason::Disable);
     drop(script);
     half.adopted_vm.set(None);
     *half.contribs.borrow_mut() = plugin::Contribs::default();
@@ -264,13 +264,13 @@ fn stop(app: &mut App, i: usize, script: Script) {
     crate::plugin_host::ui::dnd::clear_plugin(app, &half.id);
     crate::plugin_host::ui::split_pane::clear_plugin(app, &half.id);
     services::ui::clear_plugin_scroll(app, &half.id);
-    opencode_ui::themes::unregister_plugin(&half.id);
+    vcode_ui::themes::unregister_plugin(&half.id);
     if app.settings.theme.starts_with(&format!("{}:", half.id)) {
-        opencode_ui::themes::set_active(opencode_ui::themes::DEFAULT);
+        vcode_ui::themes::set_active(vcode_ui::themes::DEFAULT);
     }
     if app.plugins.dialog.as_ref().is_some_and(|d| d.plugin == half.id) {
         app.plugins.dialog = None;
-        opencode_kernel::AppOverlays::on_overlay_closed(app, "plugin.dialog");
+        vcode_kernel::AppOverlays::on_overlay_closed(app, "plugin.dialog");
     }
     cx::cancel_plugin_requests(app, &half.id, false);
     crate::plugin_host::ui::prompt_dialog::cancel_plugin(app, &half.id, None);
@@ -372,7 +372,7 @@ fn finish_adopted(app: &mut App, i: usize, vm: Option<u64>, tx: Option<&mut Tx>)
         *d.plugin == *id && !half.contribs.borrow().dialogs.iter().any(|c| c.spec.id == d.id)
     }) {
         app.plugins.dialog = None;
-        opencode_kernel::AppOverlays::on_overlay_closed(app, "plugin.dialog");
+        vcode_kernel::AppOverlays::on_overlay_closed(app, "plugin.dialog");
     }
 }
 
@@ -592,7 +592,7 @@ fn fire_value(app: &App, i: usize, signal: mlua::Value, args: Data) -> bool {
 }
 
 /// Fires a WebSocket signal on plugin `i`, converting binary frames directly into Luau `buffer`.
-fn fire_ws(app: &App, i: usize, signal: mlua::Value, payload: opencode_plugin_runtime::websocket::WsPayload) -> bool {
+fn fire_ws(app: &App, i: usize, signal: mlua::Value, payload: vcode_plugin_runtime::websocket::WsPayload) -> bool {
     let p = &app.plugins.list[i];
     let (Some(script), Some(vm)) = (p.script(), p.script().and_then(Script::vm_id)) else { return false };
     let Some(fire) = p.half.fire.borrow().get(&vm).cloned() else { return false };

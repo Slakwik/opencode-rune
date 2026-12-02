@@ -6,8 +6,8 @@
 -- error and sign-in dialogs; and in a narrow window the same card as More › Session details,
 -- each row opening its list as a view of the drawer. Offered for sessions of a project only.
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 local lists = require("@self/lists")
 local mcp = require("@self/mcp")
 

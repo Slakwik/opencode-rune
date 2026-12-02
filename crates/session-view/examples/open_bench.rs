@@ -12,8 +12,8 @@ use std::{
     time::Duration,
 };
 use rune::time::Instant;
-use opencode_kit::client::Server;
-use opencode_kit::model::{Transcript, parse_messages};
+use vcode_kit::client::Server;
+use vcode_kit::model::{Transcript, parse_messages};
 use rune::{Env, Runtime};
 use session_view::{fixture::SESSION_ID, story::{Host, view}, timeline};
 
@@ -114,7 +114,7 @@ fn run() -> Result<(), String> {
             let model = model_start.elapsed().as_secs_f64() * 1000.0;
             let count = messages.len();
             let markdown_parts = messages.iter().filter_map(|m| match m {
-                opencode_kit::model::Message::Assistant(a) => Some(a.parts.iter().filter(|p| matches!(p, opencode_kit::model::Part::Text { .. })).count()),
+                vcode_kit::model::Message::Assistant(a) => Some(a.parts.iter().filter(|p| matches!(p, vcode_kit::model::Part::Text { .. })).count()),
                 _ => None,
             }).sum::<usize>();
             let h = Host { talk: RefCell::new(Some(Transcript { session: SESSION_ID.into(), messages })), ..Host::default() };

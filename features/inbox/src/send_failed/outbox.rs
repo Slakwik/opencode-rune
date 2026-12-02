@@ -5,9 +5,9 @@
 
 use std::time::Duration;
 
-use opencode_kit::client::Write;
-use opencode_kit::model::{Delivery, InboxItem, Message, Transcript};
-use opencode_ui::prompt_history::Entry;
+use vcode_kit::client::Write;
+use vcode_kit::model::{Delivery, InboxItem, Message, Transcript};
+use vcode_ui::prompt_history::Entry;
 
 pub(super) use super::machine::Operation;
 use super::store::{self, Forward, Mail, Store};
@@ -86,7 +86,7 @@ fn stored_prompts(host: &mut dyn SendFailedHost, server: &str, rows: Result<Vec<
         Ok(rows) => rows,
         Err(e) => {
             // Storage that can't keep them: this run's outbox lives in memory.
-            eprintln!("opencode-rune: outbox not readable, kept in memory: {e}");
+            eprintln!("vcode: outbox not readable, kept in memory: {e}");
             host.unsent_mut().store = Store::Memory;
             return;
         }
@@ -160,9 +160,9 @@ pub fn show_outbox(host: &mut dyn SendFailedHost) {
                 Some(at) => t.messages.insert(at, msg),
                 None => t.messages.push(msg),
             }
-            opencode_kit::model::set_user_files(&s.id, s.files.clone());
+            vcode_kit::model::set_user_files(&s.id, s.files.clone());
             if let Some(p) = &s.prompt {
-                opencode_kit::model::set_user_comments(&s.id, p.comments.clone());
+                vcode_kit::model::set_user_comments(&s.id, p.comments.clone());
             }
         }
     }
@@ -298,7 +298,7 @@ fn enqueue_prompt_as(host: &mut dyn SendFailedHost, mut sent: Sent, write: Write
     };
     let (id, session) = (sent.id.clone(), sent.session.clone());
     host.unsent_mut().note(sent);
-    opencode_platform::telemetry::send_receipt(&session, &id, "saved", 0);
+    vcode_platform::telemetry::send_receipt(&session, &id, "saved", 0);
     pump_outbox(host);
     // Not its turn (offline, or behind another): its row holds it until it is.
     if host.unsent().state(&id) == Some(State::Waiting)
@@ -615,7 +615,7 @@ fn remove_from_outbox(host: &mut dyn SendFailedHost, id: &str, action: AfterChec
             }
         }
     }
-    if !opencode_ui::style::touch_controls() {
+    if !vcode_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }

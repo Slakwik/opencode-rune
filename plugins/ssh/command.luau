@@ -164,8 +164,8 @@ end
 
 -- What a failed command said, without the service's private registration.
 function command.failureDetail(code: number?, stdout: string, stderr: string): string
-    local out = string.gsub(stdout, "OPENCODE_SSH_REGISTRATION_BEGIN.-OPENCODE_SSH_REGISTRATION_END", "")
-    out = string.gsub(out, "OPENCODE_SSH_REGISTRATION_BEGIN.*$", "")
+    local out = string.gsub(stdout, "VCODE_SSH_REGISTRATION_BEGIN.-VCODE_SSH_REGISTRATION_END", "")
+    out = string.gsub(out, "VCODE_SSH_REGISTRATION_BEGIN.*$", "")
     local parts = {}
     for _, p in { trim(stderr), trim(out) } do
         if #p > 0 then
@@ -180,10 +180,10 @@ end
 
 local REGISTRATION = [[status=$("$cli" service status) || exit 0
 if [ "$status" = stopped ]; then exit 0; fi
-printf 'OPENCODE_SSH_STATUS=%s\n' "$status"
+printf 'VCODE_SSH_STATUS=%s\n' "$status"
 for file in "${XDG_STATE_HOME:-$HOME/.local/state}"/opencode/service*.json; do
   if [ ! -f "$file" ]; then continue; fi
-  printf 'OPENCODE_SSH_REGISTRATION_BEGIN\n'
+  printf 'VCODE_SSH_REGISTRATION_BEGIN\n'
   cat "$file"
   printf '\nOPENCODE_SSH_REGISTRATION_END\n'
 done
@@ -265,7 +265,7 @@ export type Registration = { url: string, password: string }
 function command.parseRegistration(output: string): Registration?
     local status: string? = nil
     for line in string.gmatch(output, "[^\r\n]+") do
-        local s = string.match(line, "^OPENCODE_SSH_STATUS=(.*)$")
+        local s = string.match(line, "^VCODE_SSH_STATUS=(.*)$")
         if s then
             status = trim(s)
         end
@@ -273,7 +273,7 @@ function command.parseRegistration(output: string): Registration?
     if not status then
         return nil
     end
-    for body in string.gmatch(output, "OPENCODE_SSH_REGISTRATION_BEGIN(.-)OPENCODE_SSH_REGISTRATION_END") do
+    for body in string.gmatch(output, "VCODE_SSH_REGISTRATION_BEGIN(.-)VCODE_SSH_REGISTRATION_END") do
         local v = decode(trim(body))
         if type(v) == "table" and type(v.url) == "string" and type(v.password) == "string" and v.url == status and type(v.pid) == "number" and v.pid > 0 then
             return { url = v.url, password = v.password }

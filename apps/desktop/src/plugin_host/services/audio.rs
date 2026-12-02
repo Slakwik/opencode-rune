@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use mlua::{FromLua, FromLuaMulti, Function, Lua, MultiValue, Table, Value};
-use opencode_plugin_runtime::audio::{AudioSource, CaptureConfig};
+use vcode_plugin_runtime::audio::{AudioSource, CaptureConfig};
 use rune_luau::{Completer, Data, Host};
 
 use super::video::{ResolvedMedia, resolve_media};
@@ -50,7 +50,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     let raw_start: Function = vmx.asyncs.raw_get("Audio.StartCaptureAsync")?;
     let vmx_handle = vmx.clone();
     let make_handle = lua.create_function(move |lua, capture_id: u64| build_capture_handle(lua, &vmx_handle, capture_id))?;
-    let start_fn: Function = opencode_plugin_runtime::chunk::load(
+    let start_fn: Function = vcode_plugin_runtime::chunk::load(
         lua,
         "local raw, mk = ... return function(_self, opts) local id = raw(opts) if type(id) ~= 'number' then return nil end return mk(id) end",
     )
@@ -121,7 +121,7 @@ fn build_capture_handle(lua: &Lua, vmx: &Rc<Vmx>, capture_id: u64) -> mlua::Resu
         };
         Ok(Value::Buffer(lua.create_buffer(&bytes)?))
     })?;
-    let stop_fn: Function = opencode_plugin_runtime::chunk::load(
+    let stop_fn: Function = vcode_plugin_runtime::chunk::load(
         lua,
         "local raw, take, id = ... return function(_self) local tok = raw(id) return take(tok) end",
     )
@@ -235,7 +235,7 @@ fn start_capture(lua: &Lua, a: MultiValue, done: Completer, half: &Rc<Half>) -> 
     let (raw_opts,): (Option<Value>,) = FromLuaMulti::from_lua_multi(a, lua)?;
     let opts = match raw_opts {
         Some(v) if !v.is_nil() => {
-            let spec: opencode_plugin_spec::AudioCaptureOptions = Data::from_lua(v, lua)?
+            let spec: vcode_plugin_spec::AudioCaptureOptions = Data::from_lua(v, lua)?
                 .decode()
                 .map_err(|e| mlua::Error::runtime(format!("AudioCaptureOptions: {e}")))?;
             CaptureConfig::from_spec(spec)

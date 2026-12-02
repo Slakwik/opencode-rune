@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::Source;
@@ -27,7 +27,7 @@ type BranchKey = (ServerKey, String);
 /// sharing a path (e.g. `/workspace`) stay isolated and Windows drive/UNC paths compare
 /// case-insensitively (`packages/util/src/path.ts:60-72`).
 fn branch_key(server: &ServerKey, dir: &str) -> BranchKey {
-    (server.clone(), opencode_servers::home::same_directory_key(dir))
+    (server.clone(), vcode_servers::home::same_directory_key(dir))
 }
 
 /// Reads the checked-out Git branch of a local folder directly from `.git/HEAD` (or a worktree's

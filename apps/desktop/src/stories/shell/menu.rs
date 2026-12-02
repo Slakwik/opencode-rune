@@ -3,7 +3,7 @@
 //! it as the Popover knobs say. O opens, C closes, R replays. Components › Toast shows a toast
 //! arriving and leaving: S says something, F fails, D dismisses.
 
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 use rune::Play;
 
 use crate::App;
@@ -55,7 +55,7 @@ fn set(s: &mut App, open: bool, tx: &mut Play<App>) {
 /// items, then the message's.
 fn right_click(s: &mut App, tx: &mut Play<App>) {
     use session_view::images::{Dragged, menu::MenuAt};
-    let image = Dragged::File(opencode_kit::model::Attachment { mime: "image/png".into(), name: "screenshot.png".into(), ..Default::default() });
+    let image = Dragged::File(vcode_kit::model::Attachment { mime: "image/png".into(), name: "screenshot.png".into(), ..Default::default() });
     let at = MenuAt { session: Some(sid(s)), message: last_prompt(s), image: Some(image) };
     crate::popup::context::show(s, at, (300.0, 120.0).into(), true, tx);
 }

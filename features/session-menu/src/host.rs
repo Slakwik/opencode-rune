@@ -1,4 +1,4 @@
-//! Object-safe host boundary and pure-data DTOs for `opencode-feature-session-menu`.
+//! Object-safe host boundary and pure-data DTOs for `vcode-feature-session-menu`.
 //!
 //! Every state machine, menu builder, action dispatcher, key handler, and poll entrypoint in this
 //! crate operates on `&dyn SessionMenuHost` / `&mut dyn SessionMenuHost`. Thin generic bounds
@@ -7,14 +7,14 @@
 
 use std::path::PathBuf;
 
-use opencode_kit::client::{Server, Write};
-use opencode_kit::model::{SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::{Menu, PopupAnchor};
+use vcode_kit::client::{Server, Write};
+use vcode_kit::model::{SessionInfo, Transcript};
+use vcode_kit::servers::ServerKey;
+use vcode_kit::wire_error::WireError;
+use vcode_ui::popup::{Menu, PopupAnchor};
 use rune::{El, FileDialogOptions, Tx};
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 
 use crate::Menus;
 
@@ -40,7 +40,7 @@ pub struct SessionMarks {
     pub unread: bool,
 }
 
-pub use opencode_runtime::TabSummary;
+pub use vcode_runtime::TabSummary;
 
 /// Callback invoked when a session context menu closes with the picked item ID (or `None`).
 pub type MenuPick = Box<dyn FnOnce(&mut dyn SessionMenuHost, Option<&str>, &mut Tx)>;
@@ -56,7 +56,7 @@ pub type SaveFileDone = Box<dyn FnOnce(&mut dyn SessionMenuHost, Result<Option<P
 
 /// Object-safe host boundary for session context menus, inline/dialog rename, undoable delete,
 /// session export, manual unread marks, and per-session hide/mute preferences.
-pub trait SessionMenuHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays {
+pub trait SessionMenuHost: vcode_kernel::AppEnv + vcode_kernel::AppOverlays {
     /// Session menu state (tracked read).
     fn menus(&self) -> &Menus;
     /// Session menu state (tracked write — callers only invoke when mutating).
@@ -124,7 +124,7 @@ pub trait SessionMenuHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlay
     fn active_server(&self) -> ServerKey {
         ServerKey::sidecar()
     }
-    /// Whether `opencode.global.dat` is already readable in memory from the boot packet before
+    /// Whether `vcode.global.dat` is already readable in memory from the boot packet before
     /// full [`Self::storage_ready`] completes (zero disk I/O). Defaults to [`Self::storage_ready`].
     fn storage_boot_readable(&self) -> bool {
         self.storage_ready()

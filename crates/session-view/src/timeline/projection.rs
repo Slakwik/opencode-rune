@@ -20,7 +20,7 @@ use std::hash::{BuildHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::model::{self, Message, NoticeKind, Part, Transcript};
+use vcode_kit::model::{self, Message, NoticeKind, Part, Transcript};
 
 use super::span::{self, Inputs};
 use super::{RowSpec, dividers, rhythm};

@@ -326,8 +326,8 @@ impl std::fmt::Display for Version {
 /// its state folder holds the installed versions and each app's browser profile, its cache
 /// folder the sockets. The app passes the folders its own data root decides (`set_home`), so a
 /// scratch profile gets a scratch engine and a real install the real one; without it they are
-/// `rune::dirs`' for `co.anomaly.opencode`, shared by every app that shows a browser pane
-/// (`~/Library/Application Support/co.anomaly.opencode` on macOS, `%LOCALAPPDATA%\co.anomaly.opencode`
+/// `rune::dirs`' for `ru.itbg.velis.vcode`, shared by every app that shows a browser pane
+/// (`~/Library/Application Support/ru.itbg.velis.vcode` on macOS, `%LOCALAPPDATA%\ru.itbg.velis.vcode`
 /// on Windows).
 #[cfg(feature = "engine")]
 static HOME: std::sync::OnceLock<rune::dirs::AppDirs> = std::sync::OnceLock::new();
@@ -363,7 +363,7 @@ pub fn quit_wait() -> bool {
 
 #[cfg(feature = "engine")]
 pub(crate) fn engine_dirs() -> Option<rune::dirs::AppDirs> {
-    HOME.get().cloned().or_else(|| rune::dirs::AppDirs::new("co.anomaly.opencode"))
+    HOME.get().cloned().or_else(|| rune::dirs::AppDirs::new("ru.itbg.velis.vcode"))
 }
 
 /// The folder holding one folder per installed engine version.
@@ -375,9 +375,9 @@ pub fn engines_root() -> PathBuf {
 #[cfg(feature = "engine")]
 pub(crate) fn fallback_dir() -> PathBuf {
     #[cfg(unix)]
-    return std::env::temp_dir().join(format!("co.anomaly.opencode-{}", user_id()));
+    return std::env::temp_dir().join(format!("ru.itbg.velis.vcode-{}", user_id()));
     #[cfg(not(unix))]
-    std::env::temp_dir().join("co.anomaly.opencode")
+    std::env::temp_dir().join("ru.itbg.velis.vcode")
 }
 
 #[cfg(all(feature = "engine", unix))]

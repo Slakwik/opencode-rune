@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-history::message_nav` (`features/history`) and
+//! Desktop host adapter for `vcode-feature-history::message_nav` (`features/history`) and
 //! kernel feature registration for `HistoryFeature`.
 
-pub use opencode_feature_history::message_nav::*;
+pub use vcode_feature_history::message_nav::*;
 
 use std::rc::Rc;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::model::Transcript;
+use vcode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_kit::model::Transcript;
 use rune::{KeyEvent, LiveRegion, Tx};
 use session_view::timeline::Projection;
 
@@ -145,13 +145,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.undo",
-                opencode_i18n::key!("command.session.undo"),
+                vcode_i18n::key!("command.session.undo"),
                 crate::commands::order::UNDO,
                 |s, tx| {
                     s.undo_last(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.undo.description"))
+            .describe(vcode_i18n::key!("command.session.undo.description"))
             .slash("undo")
             .section("session")
             .when(App::can_undo_session),
@@ -159,13 +159,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.redo",
-                opencode_i18n::key!("command.session.redo"),
+                vcode_i18n::key!("command.session.redo"),
                 crate::commands::order::REDO,
                 |s, tx| {
                     s.redo_revert(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.redo.description"))
+            .describe(vcode_i18n::key!("command.session.redo.description"))
             .slash("redo")
             .section("session")
             .when(App::can_redo_session),
@@ -173,13 +173,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.fork",
-                opencode_i18n::key!("command.session.fork"),
+                vcode_i18n::key!("command.session.fork"),
                 crate::commands::order::FORK,
                 |s, tx| {
                     s.open_fork_dialog(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.fork.description"))
+            .describe(vcode_i18n::key!("command.session.fork.description"))
             .slash("fork")
             .section("session")
             .when(App::can_fork_session),
@@ -188,13 +188,13 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "session.jumpToMessage",
-                opencode_i18n::key!("dialog.jump.title"),
+                vcode_i18n::key!("dialog.jump.title"),
                 crate::commands::order::SESSION_JUMP_TO_MESSAGE,
                 |s, tx| {
                     s.open_jump_dialog(tx);
                 },
             )
-            .describe(opencode_i18n::key!("command.session.jumpToMessage.description"))
+            .describe(vcode_i18n::key!("command.session.jumpToMessage.description"))
             .bind_id(Bind::JumpToMessage.id())
             .when(|s| s.active_session_id().is_some()),
         );
@@ -202,22 +202,22 @@ impl Feature<App> for HistoryFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "message.previous",
-                opencode_i18n::key!("command.message.previous"),
+                vcode_i18n::key!("command.message.previous"),
                 crate::commands::order::MESSAGE_PREVIOUS,
                 |s, tx| s.navigate_message(-1, tx),
             )
-            .describe(opencode_i18n::key!("command.message.previous.description"))
+            .describe(vcode_i18n::key!("command.message.previous.description"))
             .bind_id(Bind::MessagePrev.id())
             .when(|s| s.active_session_id().is_some()),
         );
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "message.next",
-                opencode_i18n::key!("command.message.next"),
+                vcode_i18n::key!("command.message.next"),
                 crate::commands::order::MESSAGE_NEXT,
                 |s, tx| s.navigate_message(1, tx),
             )
-            .describe(opencode_i18n::key!("command.message.next.description"))
+            .describe(vcode_i18n::key!("command.message.next.description"))
             .bind_id(Bind::MessageNext.id())
             .when(|s| s.active_session_id().is_some()),
         );

@@ -5,8 +5,8 @@
 -- animation clock, KNOBS the tuning panel. Those builds also get CONSOLE, the plugin console with
 -- its command bar (Roblox Studio's Output).
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 local machine = require("@self/machine")
 local turn = require("@self/turn")
 local console = require("@self/console")

@@ -3,11 +3,11 @@
 //! Element construction stays non-generic (`&dyn DictationHost`); only [`toolbar`] and [`status`]
 //! are generic over `H: DictationHost + 'static` to bind 1-line `rune::El` press callbacks.
 
-use opencode_ui::focus::FocusExt;
+use vcode_ui::focus::FocusExt;
 use hex_client::Fix;
 use rune::{El, Icon, MotionIntent, Spring, Tx, el, icon, row, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI_SMALL, activity_ring_sized};
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{UI_SMALL, activity_ring_sized};
 
 use crate::machine::{Phase, Words};
 use crate::{DictationHost, apply_fix, resolve_backend, toggle};
@@ -52,18 +52,18 @@ fn toolbar_button(host: &dyn DictationHost, p: &Pal) -> Option<(El, bool)> {
         .focus_inset(p);
     b = match &d.phase {
         Phase::Idle | Phase::Failed(_) => b
-            .label_static(opencode_i18n::t!("rune.command.prompt.dictate"))
-            .help(opencode_i18n::t!("rune.command.prompt.dictate"))
+            .label_static(vcode_i18n::t!("rune.command.prompt.dictate"))
+            .help(vcode_i18n::t!("rune.command.prompt.dictate"))
             .help_keys(host.dictate_keycaps())
             .child(icon(&MIC, 16.0).color(p.icon_muted).motion(still)),
         Phase::Finishing { .. } => b
-            .label_static(opencode_i18n::t!("rune.dictation.finishing"))
+            .label_static(vcode_i18n::t!("rune.dictation.finishing"))
             .fill(p.layer2)
             .child(activity_ring_sized(p, 14.0)),
         // iOS's stop.fill in a tertiary fill; the same square as the run's Stop.
         Phase::Starting { .. } | Phase::Listening { .. } => b
-            .label_static(opencode_i18n::t!("rune.dictation.stop"))
-            .help(opencode_i18n::t!("rune.dictation.stop"))
+            .label_static(vcode_i18n::t!("rune.dictation.stop"))
+            .help(vcode_i18n::t!("rune.dictation.stop"))
             .help_keys(host.dictate_keycaps())
             .fill(p.layer2)
             .child(el().key("stop-glyph").size(10.0, 10.0).radius(2.0).fill(p.text).motion(still)),
@@ -94,7 +94,7 @@ fn status_view(host: &dyn DictationHost, p: &Pal) -> Option<StatusView> {
         Phase::Starting { slow: true, .. } => Some(StatusView {
             line: line
                 .child(activity_ring_sized(p, 12.0))
-                .child(text(opencode_i18n::t!("rune.dictation.preparing")).font(UI_SMALL).color(p.muted)),
+                .child(text(vcode_i18n::t!("rune.dictation.preparing")).font(UI_SMALL).color(p.muted)),
             fix: None,
         }),
         Phase::Listening { heard: Some(w), .. } | Phase::Finishing { heard: Some(w), .. } => {

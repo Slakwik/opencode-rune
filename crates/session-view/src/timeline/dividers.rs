@@ -2,7 +2,7 @@
 //! rows around it (p265): each divider row learns what's above and below it, and the row above a
 //! divider learns to hold the room over the divider's words (`compaction::Over`).
 
-use opencode_kit::model::{Message, NoticeKind, Transcript};
+use vcode_kit::model::{Message, NoticeKind, Transcript};
 
 use super::{RowContent, RowSpec};
 use crate::TimelineHost;
@@ -68,22 +68,22 @@ fn flush_switch_run(t: &Transcript, run: &[RowSpec], out: &mut Vec<RowSpec>) {
     }
     let agent = net_switch(&agents, |first, last| match (&t.messages[first], &t.messages[last]) {
         (
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Agent { previous: Some(p), .. }, .. }),
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Agent { agent: a, .. }, .. }),
+            Message::Notice(vcode_kit::model::Notice { kind: NoticeKind::Agent { previous: Some(p), .. }, .. }),
+            Message::Notice(vcode_kit::model::Notice { kind: NoticeKind::Agent { agent: a, .. }, .. }),
         ) => p == a,
         _ => false,
     });
     let model = net_switch(&models, |first, last| match (&t.messages[first], &t.messages[last]) {
         (
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Model { previous: Some(p), .. }, .. }),
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Model { model: m, .. }, .. }),
+            Message::Notice(vcode_kit::model::Notice { kind: NoticeKind::Model { previous: Some(p), .. }, .. }),
+            Message::Notice(vcode_kit::model::Notice { kind: NoticeKind::Model { model: m, .. }, .. }),
         ) => p.provider == m.provider && p.id == m.id && p.variant == m.variant,
         _ => false,
     });
     let location = net_switch(&moves, |first, last| match (&t.messages[first], &t.messages[last]) {
         (
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Moved { previous: Some(p), .. }, .. }),
-            Message::Notice(opencode_kit::model::Notice { kind: NoticeKind::Moved { directory: d, .. }, .. }),
+            Message::Notice(vcode_kit::model::Notice { kind: NoticeKind::Moved { previous: Some(p), .. }, .. }),
+            Message::Notice(vcode_kit::model::Notice { kind: NoticeKind::Moved { directory: d, .. }, .. }),
         ) => p == d,
         _ => false,
     });

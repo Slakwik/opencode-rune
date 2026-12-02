@@ -1,14 +1,14 @@
 //! The open session tree's running background jobs (`packages/app/src/session/requests/model.ts`,
 //! `packages/app/src/session/requests/background.ts`, anomalyco/opencode#64790, #64966).
 //!
-//! Uses `opencode_kit::model::JobTracker` per server scope so in-flight `experimental.job.updated`
+//! Uses `vcode_kit::model::JobTracker` per server scope so in-flight `experimental.job.updated`
 //! events merge over late HTTP list responses (`merge_job_list`), older servers returning
 //! 404/405/501 cache `JobLoadPhase::Unsupported` until reconnect, and multi-server switches never
 //! bleed jobs or capability state across servers.
 
 use std::collections::BTreeMap;
 
-use opencode_kit::model::{
+use vcode_kit::model::{
     JobInfo, JobTracker, JobTrackerEffect, JobTrackerEvent, Message, Part, ToolStatus, is_job_event, parse_job_updated,
 };
 use serde_json::Value;

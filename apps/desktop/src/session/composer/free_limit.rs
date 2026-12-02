@@ -6,13 +6,13 @@
 //! While active and no paid provider is connected, this panel replaces the session composer;
 //! connecting a paid provider or passing the reset timestamp brings the composer back on its own.
 
-use opencode_ui::focus::FocusExt;
+use vcode_ui::focus::FocusExt;
 use std::time::Duration;
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{UI, UI_MED, dock_w};
+use vcode_i18n::t;
+use vcode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_ui::palette::{Elevate as _, Pal};
+use vcode_ui::style::{UI, UI_MED, dock_w};
 use rune::machine::Effects;
 use rune::{El, LocalTime, Tx, col, row, text};
 use serde_json::{Value, json};
@@ -21,7 +21,7 @@ use session_view::turn_errors::{date_time, short_time};
 
 use crate::{App, Route};
 
-const STORAGE_NS: &str = "opencode.global.dat";
+const STORAGE_NS: &str = "vcode.global.dat";
 const STORAGE_KEY: &str = "free-limit";
 const GO_URL: &str = "https://opencode.ai/go";
 /// OpenCode Zen always says when free usage resets; covers a refusal without a delay or out of range.

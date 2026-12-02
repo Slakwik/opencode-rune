@@ -4,8 +4,8 @@ set -euo pipefail
 bin=$(realpath "${1:?usage: package-linux.sh binary output-directory}")
 mkdir -p "${2:?missing output directory}"
 out=$(realpath "$2")
-version=${OPENCODE_RUNE_VERSION:?}
-expected="opencode-rune $version (${OPENCODE_RUNE_BUILD_CHANNEL:?})"
+version=${VCODE_VERSION:?}
+expected="vcode $version (${VCODE_BUILD_CHANNEL:?})"
 [[ $("$bin" --version) == "$expected" ]] || { echo "Expected $expected" >&2; exit 1; }
 
 machine=$(uname -m)
@@ -14,7 +14,7 @@ case $machine in
   aarch64) arch=arm64 deb_arch=arm64 runtime_asset_id=326011362 runtime_sha=00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444 ;;
   *) echo "Unsupported machine: $machine" >&2; exit 1 ;;
 esac
-stem="$out/OpenCode-Rune-$version-linux-$arch"
+stem="$out/vcode-$version-linux-$arch"
 work=$(mktemp -d "$out/.package.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 repo_root=$(realpath "$(dirname "$0")/../../..")
@@ -22,48 +22,48 @@ root=$work/root
 # Standard hicolor-icon-theme sizes (freedesktop hicolor index.theme stops at 512x512; 1024x1024
 # is not listed in index.theme so KDE/GTK icon loaders ignore it).
 icon_dir=share/icons/hicolor
-icon=$icon_dir/512x512/apps/opencode-rune.png
-desktop=share/applications/opencode-rune.desktop
-doc=share/doc/opencode-rune
+icon=$icon_dir/512x512/apps/vcode.png
+desktop=share/applications/vcode.desktop
+doc=share/doc/vcode
 # The app's own URL scheme, as the binary has it (`win_install::Product::from_build`): the one
 # the build was given, else the channel's. The desktop file claims it, so `xdg-open` and a
 # browser hand its links to the app (the OpenCode Console's return after a sign-in is one);
 # a running app gets them from the new process (`rune::single_instance`).
-scheme=${OPENCODE_RUNE_URL_SCHEME:-}
+scheme=${VCODE_URL_SCHEME:-}
 if [[ -z $scheme ]]; then
-  case $OPENCODE_RUNE_BUILD_CHANNEL in
-    local) scheme=opencode-rune-dev ;;
-    stable | beta) scheme=opencode-rune-$OPENCODE_RUNE_BUILD_CHANNEL ;;
-    *) scheme=opencode-rune ;;
+  case $VCODE_BUILD_CHANNEL in
+    local) scheme=vcode-dev ;;
+    stable | beta) scheme=vcode-$VCODE_BUILD_CHANNEL ;;
+    *) scheme=vcode ;;
   esac
 fi
 scheme=${scheme,,}
-install -Dm755 "$bin" "$root/usr/bin/opencode-rune"
-# Strip opencode-rune, removing ~45 MB of .symtab/.strtab while keeping .eh_frame for panic
+install -Dm755 "$bin" "$root/usr/bin/vcode"
+# Strip vcode, removing ~45 MB of .symtab/.strtab while keeping .eh_frame for panic
 # unwinding. RPM disables __strip globally so bundled opencode-cli's EOF Bun payload stays intact.
-if [ "${OPENCODE_RUNE_KEEP_SYMBOLS:-0}" != "1" ]; then
+if [ "${VCODE_KEEP_SYMBOLS:-0}" != "1" ]; then
   if command -v strip >/dev/null 2>&1; then
-    strip --strip-unneeded "$root/usr/bin/opencode-rune"
-    "$root/usr/bin/opencode-rune" --unwind-check >/dev/null
+    strip --strip-unneeded "$root/usr/bin/vcode"
+    "$root/usr/bin/vcode" --unwind-check >/dev/null
   else
-    echo "package-linux: strip not found; shipping unstripped opencode-rune" >&2
+    echo "package-linux: strip not found; shipping unstripped vcode" >&2
   fi
 fi
-office_out=$("$root/usr/bin/opencode-rune" --office-check 2>&1) || {
+office_out=$("$root/usr/bin/vcode" --office-check 2>&1) || {
   echo "package-linux: staged --office-check failed: $office_out" >&2
   exit 1
 }
 echo "package-linux: $office_out" >&2
 cli_rpm_files=""
-if [ "${OPENCODE_RUNE_BUNDLE_CLI:-1}" != "0" ]; then
+if [ "${VCODE_BUNDLE_CLI:-1}" != "0" ]; then
   bash "$repo_root/scripts/guardrails/run-js.sh" "$repo_root/scripts/fetch-cli.mjs" \
-    --target "linux-$arch" --dest "$root/usr/share/opencode-rune" --channel "$OPENCODE_RUNE_BUILD_CHANNEL"
-  cli_rpm_files=$'/usr/share/opencode-rune/opencode-cli\n/usr/share/opencode-rune/opencode-cli.version'
+    --target "linux-$arch" --dest "$root/usr/share/vcode" --channel "$VCODE_BUILD_CHANNEL"
+  cli_rpm_files=$'/usr/share/vcode/opencode-cli\n/usr/share/vcode/opencode-cli.version'
 fi
 icon_assets="$(dirname "$0")/../assets/icon"
 icon_rpm_files=""
 for size in 16 22 24 32 48 64 128 256; do
-  rel="$icon_dir/${size}x${size}/apps/opencode-rune.png"
+  rel="$icon_dir/${size}x${size}/apps/vcode.png"
   install -Dm644 "$icon_assets/linux/${size}.png" "$root/usr/$rel"
   icon_rpm_files+=$'\n'"/usr/$rel"
 done
@@ -75,17 +75,17 @@ install -Dm644 "$repo_root/THIRD_PARTY_NOTICES.md" "$root/usr/$doc/THIRD_PARTY_N
 # Ubuntu 24.04+ restricts unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns=1`).
 # Ship an AppArmor 4.0 profile (loaded in postinst only when apparmor_parser supports abi/4.0,
 # matching official Electron's .deb template) so Chromium's Linux sandbox works without --no-sandbox.
-apparmor_src=share/opencode-rune/apparmor-profile
-mkdir -p "$root/usr/share/opencode-rune"
+apparmor_src=share/vcode/apparmor-profile
+mkdir -p "$root/usr/share/vcode"
 cat > "$root/usr/$apparmor_src" <<'EOF'
 abi <abi/4.0>,
 include <tunables/global>
 
-profile opencode-rune-browser-engine "@{HOME}/.local/state/co.anomaly.opencode/browser-engine/[0-9]*/OpenCode Browser Engine/opencode-browser-engine{,-helper}" flags=(unconfined) {
+profile opencode-browser-engine "@{HOME}/.local/state/ru.itbg.velis.vcode/browser-engine/[0-9]*/OpenCode Browser Engine/opencode-browser-engine{,-helper}" flags=(unconfined) {
   userns,
 
   # Site-specific additions and overrides. See local/README for details.
-  include if exists <local/opencode-rune-browser-engine>
+  include if exists <local/opencode-browser-engine>
 }
 EOF
 chmod 0644 "$root/usr/$apparmor_src"
@@ -93,10 +93,10 @@ mkdir -p "$root/usr/share/applications"
 cat > "$root/usr/$desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=OpenCode (Rune)
-Exec=opencode-rune %u
-Icon=opencode-rune
-StartupWMClass=opencode-rune
+Name=vcode
+Exec=vcode %u
+Icon=vcode
+StartupWMClass=vcode
 Categories=Development;
 Terminal=false
 MimeType=x-scheme-handler/$scheme;
@@ -107,7 +107,7 @@ EOF
 # REST API asset endpoint (curl's built-in --retry ignores non-standard status codes like HTTP 618).
 fetch_appimage_runtime() {
   local dest=$1
-  local cache_file=${OPENCODE_RUNE_APPIMAGE_RUNTIME:-"${XDG_CACHE_HOME:-$HOME/.cache}/opencode-rune/appimage-runtime/20251108/runtime-$machine"}
+  local cache_file=${VCODE_APPIMAGE_RUNTIME:-"${XDG_CACHE_HOME:-$HOME/.cache}/vcode/appimage-runtime/20251108/runtime-$machine"}
   if [[ -f "$cache_file" ]] && echo "$runtime_sha  $cache_file" | sha256sum --check --status 2>/dev/null; then
     cp "$cache_file" "$dest"
     return 0
@@ -126,7 +126,7 @@ fetch_appimage_runtime() {
       rm -f "$tmp" "$err_file"
       set +e
       http_info=$(curl --silent --show-error --location --max-time 60 \
-        --user-agent "opencode-rune-package-linux" "$@" \
+        --user-agent "vcode-package-linux" "$@" \
         --write-out '%{http_code} %{url_effective}' -o "$tmp" "$url" 2>"$err_file")
       rc=$?
       set -e
@@ -171,10 +171,10 @@ fetch_appimage_runtime "$work/runtime"
 echo "$runtime_sha  $work/runtime" | sha256sum --check --status
 mkdir "$work/AppDir"
 cp -al "$root/usr" "$work/AppDir/"
-ln -s usr/bin/opencode-rune "$work/AppDir/AppRun"
-ln -s "usr/$icon" "$work/AppDir/opencode-rune.png"
+ln -s usr/bin/vcode "$work/AppDir/AppRun"
+ln -s "usr/$icon" "$work/AppDir/vcode.png"
 ln -s "usr/$icon" "$work/AppDir/.DirIcon"
-ln -s "usr/$desktop" "$work/AppDir/opencode-rune.desktop"
+ln -s "usr/$desktop" "$work/AppDir/vcode.desktop"
 # Pinned type2-runtime 20251108 links libzstd statically into squashfuse 0.5.2.
 mksquashfs "$work/AppDir" "$work/app.squashfs" -root-owned -noappend -comp zstd -Xcompression-level 19 -no-progress
 cat "$work/runtime" "$work/app.squashfs" > "$stem.AppImage"
@@ -186,23 +186,23 @@ pkg_version=${version/-/\~}
 pkg_version=${pkg_version//-/.}
 mkdir -p "$work/rpm"
 cat > "$work/app.spec" <<EOF
-%global __provides_exclude_from ^/usr/lib/opencode-rune/.*$
-Name: opencode-rune
+%global __provides_exclude_from ^/usr/lib/vcode/.*$
+Name: vcode
 Version: $pkg_version
 Release: 1
-Summary: OpenCode (Rune) desktop client
+Summary: vcode desktop client
 License: MIT
 Requires: libxkbcommon, fontconfig
 
 %description
-OpenCode (Rune) native desktop client.
+vcode native desktop client.
 
 %install
 mkdir -p "%{buildroot}"
 cp -a "$root/usr" "%{buildroot}/"
 
 %files
-/usr/bin/opencode-rune
+/usr/bin/vcode
 $icon_rpm_files
 /usr/$desktop
 /usr/$doc/LICENSE
@@ -213,9 +213,9 @@ $cli_rpm_files
 %post
 if command -v apparmor_status >/dev/null 2>&1 && apparmor_status --enabled >/dev/null 2>&1; then
   if command -v apparmor_parser >/dev/null 2>&1 && apparmor_parser --skip-kernel-load --debug /usr/$apparmor_src >/dev/null 2>&1; then
-    install -Dm644 /usr/$apparmor_src /etc/apparmor.d/opencode-rune-browser-engine || true
+    install -Dm644 /usr/$apparmor_src /etc/apparmor.d/opencode-browser-engine || true
     if ! { [ -x /usr/bin/ischroot ] && /usr/bin/ischroot; }; then
-      apparmor_parser --replace --write-cache --skip-read-cache /etc/apparmor.d/opencode-rune-browser-engine || true
+      apparmor_parser --replace --write-cache --skip-read-cache /etc/apparmor.d/opencode-browser-engine || true
     fi
   fi
 fi
@@ -240,11 +240,11 @@ if [ -d /usr/share/icons/hicolor ]; then
     gtk4-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
   fi
 fi
-if [ "\$1" = "0" ] && [ -f /etc/apparmor.d/opencode-rune-browser-engine ]; then
+if [ "\$1" = "0" ] && [ -f /etc/apparmor.d/opencode-browser-engine ]; then
   if command -v apparmor_parser >/dev/null 2>&1 && ! { [ -x /usr/bin/ischroot ] && /usr/bin/ischroot; }; then
-    apparmor_parser --remove /etc/apparmor.d/opencode-rune-browser-engine >/dev/null 2>&1 || true
+    apparmor_parser --remove /etc/apparmor.d/opencode-browser-engine >/dev/null 2>&1 || true
   fi
-  rm -f /etc/apparmor.d/opencode-rune-browser-engine
+  rm -f /etc/apparmor.d/opencode-browser-engine
 fi
 EOF
 # Keep __strip a no-op: opencode-cli is a Bun single-file executable whose payload sits at EOF.
@@ -252,26 +252,26 @@ EOF
 rpmbuild -bb --define "_topdir $work/rpm" --define 'debug_package %{nil}' --define '__strip /bin/true' --define '_binary_payload w19T0.zstdio' "$work/app.spec"
 cp "$work/rpm/RPMS/$machine/"*.rpm "$stem.rpm"
 [[ $(rpm -qp --qf '%{PAYLOADCOMPRESSOR}' "$stem.rpm") == zstd ]]
-rpm -qp --list "$stem.rpm" | grep -Fx /usr/bin/opencode-rune
+rpm -qp --list "$stem.rpm" | grep -Fx /usr/bin/vcode
 for size in 16 22 24 32 48 64 128 256 512; do
-  rpm -qp --list "$stem.rpm" | grep -Fx "/usr/$icon_dir/${size}x${size}/apps/opencode-rune.png"
+  rpm -qp --list "$stem.rpm" | grep -Fx "/usr/$icon_dir/${size}x${size}/apps/vcode.png"
 done
 mkdir "$root/DEBIAN"
 cat > "$root/DEBIAN/control" <<EOF
-Package: opencode-rune
+Package: vcode
 Version: $pkg_version
 Architecture: $deb_arch
 Maintainer: Anomaly <support@opencode.ai>
 Depends: libc6, libgcc-s1, libstdc++6, libasound2, libfontconfig1, libxkbcommon0, libwayland-client0, libx11-6
-Description: OpenCode (Rune) native desktop client
+Description: vcode native desktop client
 EOF
 cat > "$root/DEBIAN/postinst" <<'EOF'
 #!/bin/sh
 set -e
 if [ "${1:-}" = "configure" ]; then
   if command -v apparmor_status >/dev/null 2>&1 && apparmor_status --enabled >/dev/null 2>&1; then
-    SRC=/usr/share/opencode-rune/apparmor-profile
-    DST=/etc/apparmor.d/opencode-rune-browser-engine
+    SRC=/usr/share/vcode/apparmor-profile
+    DST=/etc/apparmor.d/opencode-browser-engine
     if command -v apparmor_parser >/dev/null 2>&1 && apparmor_parser --skip-kernel-load --debug "$SRC" >/dev/null 2>&1; then
       install -Dm644 "$SRC" "$DST"
       if ! { [ -x /usr/bin/ischroot ] && /usr/bin/ischroot; }; then
@@ -295,7 +295,7 @@ cat > "$root/DEBIAN/postrm" <<'EOF'
 #!/bin/sh
 set -e
 if [ "${1:-}" = "remove" ] || [ "${1:-}" = "purge" ]; then
-  DST=/etc/apparmor.d/opencode-rune-browser-engine
+  DST=/etc/apparmor.d/opencode-browser-engine
   if [ -f "$DST" ]; then
     if command -v apparmor_parser >/dev/null 2>&1 && ! { [ -x /usr/bin/ischroot ] && /usr/bin/ischroot; }; then
       apparmor_parser --remove "$DST" >/dev/null 2>&1 || true
@@ -316,12 +316,12 @@ EOF
 chmod 0755 "$root/DEBIAN/postinst" "$root/DEBIAN/postrm"
 dpkg-deb -Zzstd -z19 --root-owner-group --build "$root" "$stem.deb"
 dpkg-deb --extract "$stem.deb" "$work/installed"
-[[ $("$work/installed/usr/bin/opencode-rune" --version) == "$expected" ]]
+[[ $("$work/installed/usr/bin/vcode" --version) == "$expected" ]]
 # The installed desktop file takes a link, matches the window's app_id/WM_CLASS, and ships hicolor icons.
-grep -Fxq "Exec=opencode-rune %u" "$work/installed/usr/$desktop"
-grep -Fxq "Icon=opencode-rune" "$work/installed/usr/$desktop"
-grep -Fxq "StartupWMClass=opencode-rune" "$work/installed/usr/$desktop"
+grep -Fxq "Exec=vcode %u" "$work/installed/usr/$desktop"
+grep -Fxq "Icon=vcode" "$work/installed/usr/$desktop"
+grep -Fxq "StartupWMClass=vcode" "$work/installed/usr/$desktop"
 grep -Fxq "MimeType=x-scheme-handler/$scheme;" "$work/installed/usr/$desktop"
 for size in 16 22 24 32 48 64 128 256 512; do
-  [[ -f "$work/installed/usr/$icon_dir/${size}x${size}/apps/opencode-rune.png" ]]
+  [[ -f "$work/installed/usr/$icon_dir/${size}x${size}/apps/vcode.png" ]]
 done

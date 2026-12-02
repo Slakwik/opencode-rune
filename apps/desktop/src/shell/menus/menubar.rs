@@ -9,7 +9,7 @@
 
 use std::sync::Mutex;
 
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{AppHandle, MenuItem, Tx};
 
 use crate::App;

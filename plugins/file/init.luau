@@ -5,7 +5,7 @@
 -- view. The tree, the files and their code come from the host's file engine (`Workspace`); the
 -- change letters from the review's `review.changes`.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local panel = require("@self/panel")
 
 -- The panel's id: its tabs key as `file:<instance>`, as Desktop's.
@@ -82,7 +82,7 @@ return plugin.defineWindow(function(ctx)
     -- Opens a workspace file for the agent, as Desktop's file plugin's `open_file` does.
     ctx:AddMcpTool({
         name = "open_file",
-        description = "Open a workspace file in the OpenCode (Rune) side panel, optionally selecting a line or line range.",
+        description = "Open a workspace file in the vcode side panel, optionally selecting a line or line range.",
         inputSchema = {
             type = "object",
             properties = {

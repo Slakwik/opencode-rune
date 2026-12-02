@@ -437,7 +437,7 @@ impl ContenderPool {
                     exited_pids.push(item.pid);
                 } else {
                     let msg = contender_failure(status, &item.stderr_text());
-                    eprintln!("opencode-rune: background service contender (pid {}) failed: {msg}", item.pid);
+                    eprintln!("vcode: background service contender (pid {}) failed: {msg}", item.pid);
                     if self.failure.is_none() {
                         self.failure = Some(msg);
                     }
@@ -451,7 +451,7 @@ impl ContenderPool {
             self.spawn_delay = (self.spawn_delay * 2).min(self.timing.max_spawn_delay);
             for pid in exited_pids {
                 eprintln!(
-                    "opencode-rune: background service contender (pid {pid}) exited before registering; next spawn delay {}s",
+                    "vcode: background service contender (pid {pid}) exited before registering; next spawn delay {}s",
                     self.spawn_delay.as_secs()
                 );
             }
@@ -531,7 +531,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
 
     loop {
         if disposed.load(Ordering::Relaxed) {
-            return Err(opencode_servers::sidecar::DISPOSED_ERROR.into());
+            return Err(vcode_servers::sidecar::DISPOSED_ERROR.into());
         }
         if Instant::now() >= deadline {
             return Err(pool
@@ -550,7 +550,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
             };
             timeouts = Some((info.clone(), count));
             if count >= 3 {
-                eprintln!("opencode-rune: background service (pid {}) is unresponsive; replacing it", info.pid);
+                eprintln!("vcode: background service (pid {}) is unresponsive; replacing it", info.pid);
                 pty_handoff::clear(opts.file);
                 // Evict first so if `info.pid` is a contender of ours, its reaper reaps it immediately
                 // on exit instead of `wait_until_stopped` stalling on a Unix zombie.
@@ -576,7 +576,7 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                 Decision::Replace { pty } => {
                     replaces = replaces.saturating_add(1);
                     eprintln!(
-                        "opencode-rune: replacing background service (pid {}, version {:?} -> {:?}, attempt #{replaces})",
+                        "vcode: replacing background service (pid {}, version {:?} -> {:?}, attempt #{replaces})",
                         svc.info.pid, svc.version, opts.version
                     );
                     if replaces >= 2 && reported == RetryReport::Quiet {
@@ -600,9 +600,9 @@ pub(super) fn ensure(opts: &EnsureOptions<'_>, disposed: &AtomicBool) -> Result<
                 let child_env = pty_handoff::environment(opts.file, opts.env);
                 let contender = Contender::spawn(opts.command, &child_env)?;
                 if spawns == 1 {
-                    eprintln!("opencode-rune: starting local OpenCode background service (pid {})", contender.pid);
+                    eprintln!("vcode: starting local OpenCode background service (pid {})", contender.pid);
                 } else {
-                    eprintln!("opencode-rune: retrying local OpenCode background service start (attempt #{spawns}, pid {})", contender.pid);
+                    eprintln!("vcode: retrying local OpenCode background service start (attempt #{spawns}, pid {})", contender.pid);
                     if reported == RetryReport::Quiet {
                         reported = RetryReport::Reported;
                         (opts.on_retry)(format!(

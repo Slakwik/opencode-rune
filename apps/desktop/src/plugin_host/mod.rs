@@ -1,5 +1,5 @@
 //! `PluginHost`: plugins as `--!strict` Luau source and a `plugin.toml` against the
-//! engine-agnostic contract (`opencode-plugin-spec`), run on `rune-luau`, one VM per plugin half.
+//! engine-agnostic contract (`vcode-plugin-spec`), run on `rune-luau`, one VM per plugin half.
 //!
 //! - **Two hosts.** A window's [`PluginHost`] (`WindowPluginHost`) runs every plugin's window
 //!   half, `init.luau`; the process's `AppPluginHost` ([`app_half`]) runs each `app.luau` once,
@@ -26,7 +26,7 @@ pub(crate) mod runtime;
 pub mod services;
 pub(crate) mod ui;
 
-pub use opencode_plugin_runtime::{catalogs, flyout, icons, images, machines, process, tasks};
+pub use vcode_plugin_runtime::{catalogs, flyout, icons, images, machines, process, tasks};
 
 pub use bridge::{commands, console, cx, project_request, requests, server_sources, servers, stores};
 pub(crate) use bridge::contrib;
@@ -41,7 +41,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
-use opencode_plugin_spec::Manifest;
+use vcode_plugin_spec::Manifest;
 use rune::Tx;
 use rune_luau::{Data, Script};
 
@@ -248,7 +248,7 @@ pub struct PluginHost {
     /// whether the active panel sidebar is in single-pane mode.
     pub(crate) last_sidebar_panel_w: Cell<f32>,
     /// In-flight MCP tool calls owned by this window's plugin VMs, with their deadlines.
-    pub(crate) mcp_calls: RefCell<HashMap<u64, (opencode_kit::client_mcp::McpCall, rune::time::Instant)>>,
+    pub(crate) mcp_calls: RefCell<HashMap<u64, (vcode_kit::client_mcp::McpCall, rune::time::Instant)>>,
     /// Next MCP tool call id for this window.
     pub(crate) next_mcp_call: Cell<u64>,
     /// Server events plugins listen for, waiting for the next poll: `(server_id, ty, data)`.

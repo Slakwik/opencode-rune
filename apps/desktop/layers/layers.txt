@@ -1,4 +1,4 @@
-# The macOS app's code as several libraries (apps/desktop/scripts/layers.py; build-app.sh, OPENCODE_RUNE_LAYERS).
+# The macOS app's code as several libraries (apps/desktop/scripts/layers.py; build-app.sh, VCODE_LAYERS).
 #
 # One line per library, lowest first: `name: crate crate ...`. A library holds the named crates and
 # everything they need that no lower library holds; each library links the ones below it, so a
@@ -22,4 +22,4 @@
 # file uses (layers/base.rs).
 base: procwatch mimalloc @third @rune
 # BetterOffice and Vello live in the standalone lazy-downloaded opencode-office-engine sidecar.
-exe: opencode-feature-office
+exe: vcode-feature-office

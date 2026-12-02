@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-mentions` (`features/mentions`).
+//! Desktop host adapter for `vcode-feature-mentions` (`features/mentions`).
 
-pub use opencode_feature_mentions::*;
+pub use vcode_feature_mentions::*;
 
 use std::borrow::Cow;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Request, Server};
-use opencode_kit::mention::UserMention;
-use opencode_kit::model::SessionInfo;
+use vcode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kit::client::{Request, Server};
+use vcode_kit::mention::UserMention;
+use vcode_kit::model::SessionInfo;
 use rune::{KeyEvent, PointerPress, TextEdit, Tx};
 use session_view::session_chips::SessionRef;
 
@@ -283,7 +283,7 @@ impl Feature<App> for MentionsFeature {
             .register_slot(&MENTIONS)
             .register_slot(&SESSION_REFS);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.mentions")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.mentions")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     view(s, p, cx).into_iter().collect()
@@ -302,7 +302,7 @@ mod chip_stories {
     //! as plain text and in inline code, one the server doesn't have, and the same id in a code
     //! block. The known ids read as the session's title; the rest stay as written. R replays.
 
-    use opencode_kit::model::Message;
+    use vcode_kit::model::Message;
     use rune::Play;
 
     use crate::App;

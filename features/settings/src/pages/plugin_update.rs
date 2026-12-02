@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::PluginInfo;
+use vcode_kit::model::PluginInfo;
 
 /// One package update in flight; `id` distinguishes it from updates on earlier servers.
 #[derive(Clone, Debug, PartialEq, Eq)]

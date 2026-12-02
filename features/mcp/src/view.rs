@@ -3,14 +3,14 @@
 //! and switch (or Sign in), and a failed server's error view with Copy details, Disable and Try
 //! again.
 
-use opencode_kit::integration::{McpServer, McpStatus};
+use vcode_kit::integration::{McpServer, McpStatus};
 use rune::{Color, Cx, El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{ButtonVariant, Switch};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::scroller::{Bar, scroller};
-use opencode_ui::style::{UI, field};
+use vcode_ui::dialog::DialogSize;
+use vcode_ui::palette::{Pal, kit};
+use vcode_ui::scroller::{Bar, scroller};
+use vcode_ui::style::{UI, field};
 
 use crate::ui::{self, BODY, DIALOG_CLOSE, LABEL, TITLE, button, status_dot};
 use crate::{Detail, Dialog, McpHost};
@@ -123,13 +123,13 @@ pub fn trailing<H: McpHost + 'static>(s: &H, p: &Pal, dir: &str, m: &McpServer) 
     let busy = crate::busy(s, dir, &m.name);
     let view_error = matches!(m.status, McpStatus::Failed(_)).then(|| {
         let (name, dir2) = (m.name.clone(), dir.to_owned());
-        action_shell(p, "mcp-view-error", opencode_i18n::t!("dialog.mcp.error.view"), &opencode_i18n::t!("dialog.mcp.error.viewLabel", name = m.name), false)
+        action_shell(p, "mcp-view-error", vcode_i18n::t!("dialog.mcp.error.view"), &vcode_i18n::t!("dialog.mcp.error.viewLabel", name = m.name), false)
             .on_press_tx(move |s: &mut H, tx: &mut Tx| crate::open_error_from_row(s, &dir2, &name, tx))
     });
     let (dir, name) = (dir.to_owned(), m.name.clone());
     if matches!(m.status, McpStatus::NeedsAuth(_)) && m.integration.is_some() {
-        let label = if busy { opencode_i18n::t!("dialog.mcp.signingIn") } else { opencode_i18n::t!("dialog.mcp.signIn") };
-        let mut sign_in_btn = action_shell(p, "mcp-sign-in", label, &opencode_i18n::t!("dialog.mcp.signIn.open", name = m.name), busy);
+        let label = if busy { vcode_i18n::t!("dialog.mcp.signingIn") } else { vcode_i18n::t!("dialog.mcp.signIn") };
+        let mut sign_in_btn = action_shell(p, "mcp-sign-in", label, &vcode_i18n::t!("dialog.mcp.signIn.open", name = m.name), busy);
         if !busy {
             sign_in_btn = sign_in_btn.on_press_tx(move |s: &mut H, tx: &mut Tx| crate::toggle_from_ui(s, &dir, &name, true, tx));
         }
@@ -156,21 +156,21 @@ fn detail<H: McpHost + 'static>(s: &H, p: &Pal, dir: &str, name: &str, error: &s
     let busy = crate::detail_busy(s, dir, name);
     let back = back_button_shell(p).on_press_tx(|s: &mut H, tx: &mut Tx| crate::close_detail_from_ui(s, tx));
     let close = close_button_shell(p).on_press_tx(|s: &mut H, tx: &mut Tx| crate::close_dialog(s, tx));
-    let details = opencode_i18n::t!("dialog.mcp.error.details", name = name, error = error);
+    let details = vcode_i18n::t!("dialog.mcp.error.details", name = name, error = error);
     let (d1, n1, d2, n2) = (dir.to_owned(), name.to_owned(), dir.to_owned(), name.to_owned());
     let error_text = error.to_owned();
     let copy_btn = button(
-        if copied { opencode_i18n::t!("common.copied") } else { opencode_i18n::t!("dialog.mcp.error.copy") },
+        if copied { vcode_i18n::t!("common.copied") } else { vcode_i18n::t!("dialog.mcp.error.copy") },
         ButtonVariant::GhostMuted,
     )
     .icon(if copied { &ic::CHECK } else { &ic::COPY })
     .on_press_tx(move |s: &mut H, tx: &mut Tx| crate::copy_error(s, &details, error_text.clone(), tx))
     .build(kit(p));
-    let disable_btn = button(opencode_i18n::t!("dialog.mcp.error.disable"), ButtonVariant::Ghost)
+    let disable_btn = button(vcode_i18n::t!("dialog.mcp.error.disable"), ButtonVariant::Ghost)
         .disabled(busy)
         .on_press_tx(move |s: &mut H, tx: &mut Tx| crate::toggle_from_ui(s, &d1, &n1, false, tx))
         .build(kit(p));
-    let retry_btn = button(opencode_i18n::t!("common.retry"), ButtonVariant::Neutral)
+    let retry_btn = button(vcode_i18n::t!("common.retry"), ButtonVariant::Neutral)
         .disabled(busy)
         .on_press_tx(move |s: &mut H, tx: &mut Tx| crate::toggle_from_ui(s, &d2, &n2, true, tx))
         .build(kit(p));
@@ -191,7 +191,7 @@ fn build_dialog_card(p: &Pal, win: [f32; 2], body: El) -> (El, f32) {
     let card = ui::overlay(p, col())
         .key("mcp-dialog")
         .role("dialog")
-        .label_static(opencode_i18n::t!("dialog.mcp.title"))
+        .label_static(vcode_i18n::t!("dialog.mcp.title"))
         .w(size.width(win[0]))
         .max_h(size.height(win[1]))
         .radius(12.0)
@@ -211,10 +211,10 @@ fn search_input_shell(edit: &rune::TextEdit, p: &Pal) -> El {
         .shrink()
         .min_w(0.0)
         .color(p.text)
-        .placeholder(opencode_i18n::t!("dialog.mcp.search.placeholder"), p.text.alpha(p.text.a * 0.5))
+        .placeholder(vcode_i18n::t!("dialog.mcp.search.placeholder"), p.text.alpha(p.text.a * 0.5))
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
-        .label_static(opencode_i18n::t!("dialog.mcp.search.placeholder"))
+        .label_static(vcode_i18n::t!("dialog.mcp.search.placeholder"))
 }
 
 fn build_list_frame(p: &Pal, search_input: El, scroll: El) -> El {
@@ -247,7 +247,7 @@ fn build_list_results(p: &Pal, total_servers: usize, rows: Vec<El>) -> El {
     // `[data-slot="search-list-empty"]` (`min-height: 120px`); populated rows use
     // `.command-palette-compact` (`commands/dialog.css:184-190`: `padding: 0 6px 6px`, `gap: 2px`).
     if rows.is_empty() {
-        let words = if total_servers > 0 { opencode_i18n::t!("dialog.mcp.search.empty") } else { opencode_i18n::t!("dialog.mcp.empty") };
+        let words = if total_servers > 0 { vcode_i18n::t!("dialog.mcp.search.empty") } else { vcode_i18n::t!("dialog.mcp.empty") };
         return row().key("mcp-empty").w_full().min_h(120.0).center().child(text(words).font(UI).color(p.muted));
     }
     col().key("mcp-results").w_full().px(6.0).pb(6.0).gap(2.0).children(rows)
@@ -296,7 +296,7 @@ fn action_shell(p: &Pal, key: &str, label: &str, a11y: &str, busy: bool) -> El {
 fn back_button_shell(p: &Pal) -> El {
     el().key("mcp-back")
         .role("button")
-        .label_static(opencode_i18n::t!("common.goBack"))
+        .label_static(vcode_i18n::t!("common.goBack"))
         .size(20.0, 20.0)
         .radius(4.0)
         .center()
@@ -308,7 +308,7 @@ fn back_button_shell(p: &Pal) -> El {
 fn close_button_shell(p: &Pal) -> El {
     el().key("mcp-close")
         .role("button")
-        .label_static(opencode_i18n::t!("common.close"))
+        .label_static(vcode_i18n::t!("common.close"))
         .size(20.0, 20.0)
         .mt(-2.0)
         .mr(-2.0)
@@ -332,7 +332,7 @@ fn build_detail_layout(p: &Pal, name: &str, error: &str, buttons: DetailButtons)
                 .shrink()
                 .gap(4.0)
                 .child(row().gap(8.0).child(buttons.back).child(text(name.to_owned()).font(TITLE).color(p.text).wrap_anywhere().grow(1.0).shrink()))
-                .child(text(opencode_i18n::t!("dialog.mcp.error.status")).font(BODY).color(p.muted)),
+                .child(text(vcode_i18n::t!("dialog.mcp.error.status")).font(BODY).color(p.muted)),
         )
         .child(buttons.close);
     let actions = row()

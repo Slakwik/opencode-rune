@@ -6,9 +6,9 @@
 
 use std::borrow::Cow;
 
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
+use vcode_ui::focus::FocusExt as _;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::UI;
 use rune::{Cursor, El, TextStyle, Tx, col, el, row, text};
 
 use crate::FilesHost;
@@ -202,12 +202,12 @@ pub fn view<H: FilesHost + 'static>(p: &Pal, sid: &str, path: &str, all: &[Prope
             .w_full()
             .gap(6.0)
             .role("list")
-            .label(opencode_i18n::t!("plugin.file.view.properties"))
+            .label(vcode_i18n::t!("plugin.file.view.properties"))
             .children(rows),
     );
     if cut {
         let (sid, path) = (sid.to_owned(), path.to_owned());
-        let words = opencode_i18n::t!("plugin.file.view.properties.showAll", count = all.len());
+        let words = vcode_i18n::t!("plugin.file.view.properties.showAll", count = all.len());
         // `[data-slot="artifact-properties-more"]` (`artifact-view.css:289-307`): muted, the text
         // colour under the pointer, a pointer cursor and a 2 pt ring 2 out.
         out = out.child(

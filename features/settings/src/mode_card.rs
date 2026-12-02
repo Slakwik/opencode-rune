@@ -2,7 +2,7 @@
 //! `ModeSketch` and `ModeCheck`, `interface-mode.css`; one style for both since opencode#65800):
 //! a 120 pt card whose window shows only its navigation and fades into the card's name.
 
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::palette::{Pal, kit};
 use rune::{Color, Direction, El, col, el, row, text};
 
 /// The card's name (`interface-mode-name`, `navigation-mode-name`): 12 pt, medium (530), the

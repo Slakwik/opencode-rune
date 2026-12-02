@@ -230,7 +230,7 @@ mod native {
     impl App {
         /// Resolves the canonical `ServerKey` that owns session `sid` (checking open tabs,
         /// `BROWSER_RPC`, and parked server snapshots before falling back to `active`).
-        pub fn browser_server_for_session(&self, sid: Option<&str>) -> opencode_kit::servers::ServerKey {
+        pub fn browser_server_for_session(&self, sid: Option<&str>) -> vcode_kit::servers::ServerKey {
             if let Some(id) = sid {
                 if let Some(k) = crate::servers::runtime::server_for_session(self, id) {
                     return k;

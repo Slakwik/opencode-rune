@@ -1,13 +1,13 @@
 [package]
-name = "opencode-web"
+name = "vcode-web"
 version = "0.0.1"
-description = "OpenCode (Rune) in a browser: thin wasm32/WebGPU entry over opencode-desktop"
+description = "vcode in a browser: thin wasm32/WebGPU entry over vcode-desktop"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [lib]
-name = "opencode_web"
+name = "vcode_web"
 path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 test = false
@@ -15,11 +15,11 @@ doctest = false
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"
-opencode-desktop = { path = "../desktop", default-features = false }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-storage = { path = "../../crates/opencode-storage" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+vcode-desktop = { path = "../desktop", default-features = false }
+vcode-i18n = { path = "../../crates/vcode-i18n" }
+vcode-kit = { path = "../../crates/vcode-kit" }
+vcode-storage = { path = "../../crates/vcode-storage" }
+vcode-ui = { path = "../../crates/vcode-ui" }
 rune = { workspace = true, features = ["avif"] }
 wasm-bindgen = "0.2"
 web-sys = { version = "0.3", features = ["Document", "History", "Location", "Navigator", "PopStateEvent", "UrlSearchParams", "Window"] }

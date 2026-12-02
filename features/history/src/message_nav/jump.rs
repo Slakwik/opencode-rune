@@ -8,10 +8,10 @@ pub mod machine;
 
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::Message;
-use opencode_search::query::{cycle, percent_encode};
-use opencode_ui::widgets::{DialogSize, button, dialog_window};
+use vcode_kit::client::Server;
+use vcode_kit::model::Message;
+use vcode_search::query::{cycle, percent_encode};
+use vcode_ui::widgets::{DialogSize, button, dialog_window};
 use rune::{Color, Cx, El, Key, KeyEvent, LocalTime, Span, Spring, TextEdit, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
@@ -25,7 +25,7 @@ use machine::{Effect, Event, State};
 
 pub use machine::Prompt;
 
-/// Overlay stack identifier for the Jump to message dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the Jump to message dialog (`vcode_kernel::OverlayStack`).
 pub const JUMP_OVERLAY_ID: &str = "dialog.jump";
 
 /// Off-thread request to page through all older user prompts for a session.
@@ -186,7 +186,7 @@ fn load_history(host: &mut dyn MessageNavHost, attempt: u32, tx: &mut Tx) {
 
 /// Executes [`HistoryRequest`] off the UI thread against the live [`Server`].
 pub fn fetch_history(server: &Server, request: &HistoryRequest) -> HistoryReply {
-    let attachment = opencode_i18n::t!("common.attachment");
+    let attachment = vcode_i18n::t!("common.attachment");
     HistoryReply {
         attempt: request.attempt,
         result: history(server, &request.session, attachment),
@@ -332,8 +332,8 @@ fn find(hay: &[char], needle: &[char]) -> Option<usize> {
 
 /// When prompt `id` was sent: as read with it, else from its id's time.
 fn created(id: &str) -> i64 {
-    opencode_kit::model::user_created(id)
-        .or_else(|| opencode_kit::mention::user_created(id))
+    vcode_kit::model::user_created(id)
+        .or_else(|| vcode_kit::mention::user_created(id))
         .or_else(|| {
             let hex = id.strip_prefix("msg_")?.get(..12)?;
             u64::from_str_radix(hex, 16).ok().map(|v| (v >> 12) as i64).filter(|&v| v > 1_500_000_000_000)
@@ -463,20 +463,20 @@ fn relative_time(now: i64, then: i64) -> String {
     let h = s.div_euclid(3600);
     let d = s.div_euclid(86_400);
     if s < 60 {
-        return opencode_i18n::t!("common.time.justNow").into();
+        return vcode_i18n::t!("common.time.justNow").into();
     }
     if m < 60 {
-        return opencode_i18n::t!("common.time.minutesAgo.short", count = m);
+        return vcode_i18n::t!("common.time.minutesAgo.short", count = m);
     }
     if h < 24 {
-        return opencode_i18n::t!("common.time.hoursAgo.short", count = h);
+        return vcode_i18n::t!("common.time.hoursAgo.short", count = h);
     }
     if d < 7 {
-        return opencode_i18n::t!("common.time.daysAgo.short", count = d);
+        return vcode_i18n::t!("common.time.daysAgo.short", count = d);
     }
     let (at, today) = (LocalTime::at(then), LocalTime::at(now));
-    let style = if at.year == today.year { opencode_i18n::date::Style::MonthDay } else { opencode_i18n::date::Style::MonthDayYear };
-    opencode_i18n::date::format(style, session_view::turn_errors::moment(at))
+    let style = if at.year == today.year { vcode_i18n::date::Style::MonthDay } else { vcode_i18n::date::Style::MonthDayYear };
+    vcode_i18n::date::format(style, session_view::turn_errors::moment(at))
 }
 
 /// The search block (`.command-palette-compact [data-slot="search-list-search"]`,
@@ -497,14 +497,14 @@ const EMPTY_H: f32 = 120.0;
 fn search_input_shell(host: &dyn MessageNavHost, p: &Pal) -> El {
     field(&host.jump().search, UI)
         .key("jump-input")
-        .label_static(opencode_i18n::t!("dialog.jump.title"))
+        .label_static(vcode_i18n::t!("dialog.jump.title"))
         .spellcheck(host.spellcheck())
         .single_line()
         .grow(1.0)
         .shrink()
         .min_w(0.0)
         .color(p.text)
-        .placeholder(opencode_i18n::t!("common.search.placeholder"), p.text.alpha(p.text.a * 0.5))
+        .placeholder(vcode_i18n::t!("common.search.placeholder"), p.text.alpha(p.text.a * 0.5))
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
 }
@@ -512,7 +512,7 @@ fn search_input_shell(host: &dyn MessageNavHost, p: &Pal) -> El {
 fn clear_button_shell(p: &Pal) -> El {
     el().key("jump-clear")
         .role("button")
-        .label_static(opencode_i18n::t!("common.clear"))
+        .label_static(vcode_i18n::t!("common.clear"))
         .size(20.0, 20.0)
         .radius(4.0)
         .center()
@@ -524,7 +524,7 @@ fn clear_button_shell(p: &Pal) -> El {
 fn row_shell(p: &Pal, r: &Row, query: &str, is_active: bool, now_ms: i64) -> El {
     let at = r.prompt.created;
     let time = (at > 0).then(|| {
-        let full = opencode_i18n::date::format(opencode_i18n::date::Style::MonthDayYearTime, session_view::turn_errors::moment(LocalTime::at(at)));
+        let full = vcode_i18n::date::format(vcode_i18n::date::Style::MonthDayYearTime, session_view::turn_errors::moment(LocalTime::at(at)));
         text(relative_time(now_ms, at)).key("time").font(TIME).color(p.muted).help(full)
     });
     let line = highlighted(&r.snippet, query, UI, p.text, p.accent).key("text").grow(1.0).shrink().min_w(0.0);
@@ -550,7 +550,7 @@ fn dialog_shell(p: &Pal, w: f32, scroll_h: f32, search: El, note: &'static str, 
     col()
         .key("jump-dialog")
         .role("dialog")
-        .label_static(opencode_i18n::t!("dialog.jump.title"))
+        .label_static(vcode_i18n::t!("dialog.jump.title"))
         .w(w)
         .h(HEAD_H + SECTION_H + scroll_h)
         .radius(12.0)
@@ -588,7 +588,7 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     let list_rows = rows(host);
     let any = !prompts(host).is_empty();
     let opening = host.jump().machine.opening();
-    let status = host.jump().machine.status().map(|k| opencode_i18n::I18N.text(k));
+    let status = host.jump().machine.status().map(|k| vcode_i18n::I18N.text(k));
     let active = host.jump().active().filter(|id| list_rows.iter().any(|r| r.prompt.id == *id));
     let query = host.jump().search.text.trim().to_owned();
     let typed = !host.jump().search.text.is_empty();
@@ -611,7 +611,7 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
         .children(clear);
 
     let (list, content_h) = if list_rows.is_empty() {
-        let empty = status.unwrap_or(if any { opencode_i18n::t!("dialog.jump.noMatches") } else { opencode_i18n::t!("dialog.jump.empty") });
+        let empty = status.unwrap_or(if any { vcode_i18n::t!("dialog.jump.noMatches") } else { vcode_i18n::t!("dialog.jump.empty") });
         let el = col().key("jump-results").w_full().child(col().key("jump-empty").w_full().h(EMPTY_H).center().child(text(empty).font(UI).color(p.muted)));
         (el, EMPTY_H)
     } else {
@@ -632,10 +632,10 @@ pub fn view<H: MessageNavHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] 
     // a history that didn't load.
     let note = match status {
         Some(note) if !list_rows.is_empty() => note,
-        _ => opencode_i18n::t!("dialog.jump.description"),
+        _ => vcode_i18n::t!("dialog.jump.description"),
     };
     let retry = matches!(host.jump().machine, State::Failed { .. }).then(|| {
-        button(opencode_i18n::t!("common.retry"), ButtonVariant::Neutral)
+        button(vcode_i18n::t!("common.retry"), ButtonVariant::Neutral)
             .on_press_tx(|s: &mut H, tx: &mut Tx| on_retry(s, tx))
             .build(kit(p))
             .key("jump-retry")

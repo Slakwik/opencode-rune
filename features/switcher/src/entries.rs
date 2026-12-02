@@ -2,11 +2,11 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_search::file_rank::{file_tab_path, parse_path_and_line};
-use opencode_search::query::cycle;
-use opencode_ui::keymap::Bind;
+use vcode_kit::model::SessionInfo;
+use vcode_kit::servers::ServerKey;
+use vcode_search::file_rank::{file_tab_path, parse_path_and_line};
+use vcode_search::query::cycle;
+use vcode_ui::keymap::Bind;
 use rune::{Chord, Key, KeyEvent};
 
 use crate::{PaletteCommand, SwitcherHost, SwitcherMode, project_or_dir, quick_open, search_index, servers, session_index, shown};
@@ -306,7 +306,7 @@ pub(crate) fn matches_for(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
         description: c.description.clone(),
         hint: c.hint,
         chord: c.chord,
-        group: opencode_i18n::t!("palette.group.commands"),
+        group: vcode_i18n::t!("palette.group.commands"),
         updated: None,
         open: false,
         archived: false,
@@ -316,9 +316,9 @@ pub(crate) fn matches_for(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
     }
     let archived = sw.mode == SwitcherMode::Archived;
     let group = match () {
-        _ if archived => opencode_i18n::t!("sidebar.inbox.section.archived"),
-        _ if q.is_empty() => opencode_i18n::t!("palette.group.recentSessions"),
-        _ => opencode_i18n::t!("command.category.session"),
+        _ if archived => vcode_i18n::t!("sidebar.inbox.section.archived"),
+        _ if q.is_empty() => vcode_i18n::t!("palette.group.recentSessions"),
+        _ => vcode_i18n::t!("command.category.session"),
     };
     let listed = Listed::of(sw.mode, q);
     // A project's tasks live in its inbox.
@@ -386,7 +386,7 @@ fn settings_entries(host: &dyn SwitcherHost, q: &str) -> Vec<Entry> {
             project: String::new(),
             hint: None,
             chord: None,
-            group: opencode_i18n::t!("palette.group.settings"),
+            group: vcode_i18n::t!("palette.group.settings"),
             updated: None,
             open: false,
             archived: false,
@@ -437,7 +437,7 @@ fn file_entry(path: String) -> Entry {
         description: String::new(),
         hint: None,
         chord: None,
-        group: opencode_i18n::t!("palette.group.files"),
+        group: vcode_i18n::t!("palette.group.files"),
         updated: None,
         open: false,
         archived: false,

@@ -3,7 +3,7 @@
 -- windows and Console budgets in bordered panels with spend and track bars, danger callout when
 -- paid models are paused, model-switch action row, and footer with reset time and View details.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local limits = require("./limits")
 local machine = require("./machine")
 

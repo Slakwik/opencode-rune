@@ -12,7 +12,7 @@ mod story;
 
 use super::*;
 use crate::tabs::sections::{self as sec, Entry, LIVE};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// The space the selection bar takes at the list's foot.
 const BAR_ROOM: f32 = bar::H + 8.0;

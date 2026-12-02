@@ -4,15 +4,15 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use opencode_kernel::Slot;
-use opencode_kit::client::Prompt;
+use vcode_kernel::Slot;
+use vcode_kit::client::Prompt;
 use rune::{El, KeyEvent, Tx};
 use serde_json::Value;
 
 use crate::palette::Pal;
 use crate::send_failed::State;
 use crate::{App, Route};
-use opencode_kit::model::ModelRef;
+use vcode_kit::model::ModelRef;
 
 pub use session_view::pickers::*;
 
@@ -117,7 +117,7 @@ impl PickerHost for App {
         })
     }
     fn picker_activate_account(&mut self, account_id: &str, label: &str, _tx: &mut Tx) {
-        self.activate_provider_account(opencode_i18n::t!("provider.connect.opencode.name"), account_id, label);
+        self.activate_provider_account(vcode_i18n::t!("provider.connect.opencode.name"), account_id, label);
     }
     fn picker_connect_opencode(&mut self, accounts: bool, tx: &mut Tx) {
         self.close_picker(false);
@@ -149,7 +149,7 @@ impl PickerHost for App {
     }
     fn picker_projects(&self) -> Vec<Item> {
         self.projects.iter().map(|p| Item::new(p.id.clone(), p.name.clone()))
-            .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, opencode_i18n::t!("session.new.project.add"))))
+            .chain(std::iter::once(Item::new(ADD_PROJECT_KEY, vcode_i18n::t!("session.new.project.add"))))
             .collect()
     }
     fn picker_project_current(&self) -> String {
@@ -246,7 +246,7 @@ impl App {
     /// Records a non-queued model switch sent for `session` so rapid sends ahead of SSE echo still
     /// re-switch when the user picks back to the previously confirmed model (`submit.ts` `switched`).
     pub(crate) fn note_switched(&mut self, session: &str, prompt: &Prompt) {
-        if prompt.delivery == Some(opencode_kit::model::Delivery::Queue) {
+        if prompt.delivery == Some(vcode_kit::model::Delivery::Queue) {
             return;
         }
         if let Some(model) = &prompt.model
@@ -288,7 +288,7 @@ impl App {
 
     /// The fixture's server: a prompt that switches the session says so in its stream, before
     /// its reply, as a live server does.
-    pub fn serve_choice(&mut self, session: &str, prompt: &opencode_kit::client::Prompt, at: f64) {
+    pub fn serve_choice(&mut self, session: &str, prompt: &vcode_kit::client::Prompt, at: f64) {
         if let Some(agent) = &prompt.agent {
             self.schedule(at, "session.agent.selected", serde_json::json!({ "sessionID": session, "agent": agent }));
         }
@@ -299,7 +299,7 @@ impl App {
     }
 
     /// The project a new session would start in: the one whose folder holds the draft's.
-    pub fn draft_project(&self) -> Option<&opencode_kit::model::Project> {
+    pub fn draft_project(&self) -> Option<&vcode_kit::model::Project> {
         self.project_at(self.draft_dir())
     }
 }

@@ -4,7 +4,7 @@
 -- Per-tab query and match state; ready to connect to WS-1's `FindHandler` capability as soon as
 -- the engine advertises `find: true`.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local find = {}
 

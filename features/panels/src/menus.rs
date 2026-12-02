@@ -1,10 +1,10 @@
 //! Side region `"New tab"` launcher cards, `Recently closed` list, and tab/`+` context menus.
 
-use opencode_ui::keymap::{self, Bind};
+use vcode_ui::keymap::{self, Bind};
 use rune::{Align, Anim, El, Icon, PointerPress, ScrollSpec, Side, Tx, col, el, icon, row, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::popover::{self, MENU, Opt};
-use opencode_ui::style::{UI, UI_SMALL};
+use vcode_ui::palette::Pal;
+use vcode_ui::popover::{self, MENU, Opt};
+use vcode_ui::style::{UI, UI_SMALL};
 
 use crate::host::PanelsHost;
 use crate::state::{NewTabFocus, ResolvedRegion, SideMenu, close_side_tab, release_strip_width_holds, reopen_closed_side_tab, resolve_side_region};
@@ -44,7 +44,7 @@ pub fn new_tab_view<H: PanelsHost + 'static>(host: &H, p: &Pal, reg: &ResolvedRe
         let mut recent = col().key("side-recently-closed").w_full().pt(16.0).gap(2.0).child(
             el().px(8.0)
                 .pb(4.0)
-                .child(text(opencode_i18n::t!("home.recentlyClosed")).font(UI_SMALL).color(p.muted)),
+                .child(text(vcode_i18n::t!("home.recentlyClosed")).font(UI_SMALL).color(p.muted)),
         );
         for (i, item) in closed_items.into_iter().enumerate() {
             let reopen_key = item.key.clone();
@@ -158,7 +158,7 @@ fn closed_row_shell(host: &dyn PanelsHost, p: &Pal, i: usize, item: &ClosedSideT
     let mut r = row()
         .key(format!("side-closed-{i}"))
         .role("button")
-        .label(opencode_i18n::t!("rune.tabs.reopen", title = item.title))
+        .label(vcode_i18n::t!("rune.tabs.reopen", title = item.title))
         .w_full()
         .h(30.0)
         .px(8.0)
@@ -200,7 +200,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
                         p,
                         "side-tab-menu-open-out",
                         None,
-                        opencode_i18n::t!("plugin.browser.menu.openPage"),
+                        vcode_i18n::t!("plugin.browser.menu.openPage"),
                         "",
                         url.is_some(),
                         move |s: &mut H, tx: &mut Tx| on_tab_menu_open_out(s, id, tx),
@@ -209,7 +209,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
                         p,
                         "side-tab-menu-copy-url",
                         None,
-                        opencode_i18n::t!("plugin.browser.link.copy"),
+                        vcode_i18n::t!("plugin.browser.link.copy"),
                         "",
                         copy.is_some(),
                         move |s: &mut H, tx: &mut Tx| on_tab_menu_copy_url(s, copy.as_deref(), tx),
@@ -221,7 +221,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
                     p,
                     "side-tab-menu-close",
                     None,
-                    opencode_i18n::t!("common.closeTab"),
+                    vcode_i18n::t!("common.closeTab"),
                     "",
                     meta.can_close,
                     move |s: &mut H, tx: &mut Tx| on_tab_menu_close(s, &tk, tx),
@@ -230,7 +230,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
                     p,
                     "side-tab-menu-close-others",
                     None,
-                    opencode_i18n::t!("session.tab.closeOthers"),
+                    vcode_i18n::t!("session.tab.closeOthers"),
                     "",
                     has_others,
                     move |s: &mut H, tx: &mut Tx| on_tab_menu_close_list(s, &others, tx),
@@ -244,7 +244,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
                     has_after,
                     move |s: &mut H, tx: &mut Tx| on_tab_menu_close_list(s, &after, tx),
                 ));
-            let menu = popover::surface::<H>(p, MENU, "side-tab-menu", opencode_i18n::t!("common.key.tab"))
+            let menu = popover::surface::<H>(p, MENU, "side-tab-menu", vcode_i18n::t!("common.key.tab"))
                 .min_w(160.0)
                 .child(rows);
             Some(layer(host, (x, y), menu, clear_menu))
@@ -270,7 +270,7 @@ pub fn context_menus<H: PanelsHost + 'static>(host: &H, p: &Pal) -> Option<El> {
                     on_launch_hover(s, launch, id, inside, tx);
                 }));
             }
-            let menu = popover::surface::<H>(p, MENU, "side-add-menu", opencode_i18n::t!("session.tab.new"))
+            let menu = popover::surface::<H>(p, MENU, "side-add-menu", vcode_i18n::t!("session.tab.new"))
                 .w(220.0)
                 .child(rows);
             Some(layer(host, (x, y), menu, clear_menu))
@@ -314,10 +314,10 @@ fn tab_menu_meta(host: &dyn PanelsHost, target_key: &str) -> TabMenuMeta {
                 .collect()
         })
         .unwrap_or_default();
-    let after_label = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
-        opencode_i18n::t!("common.closeTabsToLeft")
+    let after_label = if vcode_i18n::direction() == vcode_i18n::Direction::Rtl {
+        vcode_i18n::t!("common.closeTabsToLeft")
     } else {
-        opencode_i18n::t!("common.closeTabsToRight")
+        vcode_i18n::t!("common.closeTabsToRight")
     };
     let browser = split_panel_key(target_key)
         .filter(|(plugin, _)| *plugin == "browser")

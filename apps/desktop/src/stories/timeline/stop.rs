@@ -21,7 +21,7 @@ pub fn background(s: &mut App) {
     s.sessions.retain(|i| !i.id.starts_with("ses_stop_background_"));
     for k in 0..6 {
         let id = format!("ses_stop_background_{k}");
-        s.sessions.push(opencode_kit::model::SessionInfo {
+        s.sessions.push(vcode_kit::model::SessionInfo {
             id: id.clone(), parent: Some(parent.clone()), title: format!("Background helper {}", k + 1),
             agent: "general".into(), ..from.clone()
         });

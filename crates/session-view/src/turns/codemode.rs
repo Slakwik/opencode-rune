@@ -7,7 +7,7 @@
 
 use std::borrow::Cow;
 
-use opencode_kit::model::{Attachment, ToolStatus};
+use vcode_kit::model::{Attachment, ToolStatus};
 use serde_json::{Map, Value, json};
 
 use crate::activity::rules;
@@ -178,7 +178,7 @@ pub fn flatten_execute_parts(
     if let Some(err) = error_text
         && !last_call_failed
     {
-        let mut metadata = opencode_kit::model::tool_error_metadata(&err);
+        let mut metadata = vcode_kit::model::tool_error_metadata(&err);
         if let Some(m) = metadata.as_object_mut() {
             m.insert("fromExecute".into(), Value::Bool(true));
             m.insert("sourceCallID".into(), Value::String(parent_id.to_owned()));
@@ -265,9 +265,9 @@ pub fn script_runtime_error(status: &ToolStatus, metadata: &Value) -> Option<Str
         return None;
     }
     let raw = (*status == ToolStatus::Error)
-        .then(|| opencode_kit::model::tool_error(metadata))
+        .then(|| vcode_kit::model::tool_error(metadata))
         .flatten()
-        .or_else(|| opencode_kit::model::tool_output(status, metadata))?;
+        .or_else(|| vcode_kit::model::tool_output(status, metadata))?;
     let clean = strip_ansi(raw);
     let trimmed = clean.trim_start().strip_prefix("Error:").unwrap_or(&clean).trim();
     (!trimmed.is_empty()).then(|| trimmed.to_owned())
@@ -275,7 +275,7 @@ pub fn script_runtime_error(status: &ToolStatus, metadata: &Value) -> Option<Str
 
 fn synthetic_tool(parent_id: &str, part_id: String, call: &CollapsedCall, call_error: Option<String>) -> SyntheticTool {
     let mut metadata = match call_error {
-        Some(err) => opencode_kit::model::tool_error_metadata(&err),
+        Some(err) => vcode_kit::model::tool_error_metadata(&err),
         None => json!({}),
     };
     if let Some(m) = metadata.as_object_mut() {

@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::tabs::sections as sec;
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 const COUNT: TextStyle = TextStyle::new(12.0, 500.0).lh(16.0).features("\"tnum\"");
 const BUTTON: TextStyle = TextStyle::new(12.0, 520.0).lh(16.0);

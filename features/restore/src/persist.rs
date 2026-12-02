@@ -1,18 +1,18 @@
 //! Live persistence and incremental row diffing for restored window and shared global state.
 //!
 //! Every poll checks a cheap hash stamp ([`restore_stamp`]) and, only when something changed,
-//! writes solely the window rows (`opencode.window.<id>.dat`), shared global keys
-//! (`opencode.global.dat`), and per-tab draft documents that actually differ from what was last
+//! writes solely the window rows (`vcode.window.<id>.dat`), shared global keys
+//! (`vcode.global.dat`), and per-tab draft documents that actually differ from what was last
 //! persisted.
 
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::servers::key::Route as Page;
-use opencode_servers::tabs::ClosedTab;
-use opencode_kit::servers::TabKey;
+use vcode_kit::servers::key::Route as Page;
+use vcode_servers::tabs::ClosedTab;
+use vcode_kit::servers::TabKey;
 use serde_json::{Value, json};
-use opencode_runtime::composer_mode::Mode;
+use vcode_runtime::composer_mode::Mode;
 
 use crate::state::organize_expanded_sorted;
 use crate::{GLOBAL, RestoreHost, RestoreRoute, doc, draft_doc, hydrate_restore, hydrated, parked, show_draft, undo};
@@ -35,7 +35,7 @@ fn route_href(route: &RestoreRoute) -> String {
     .href()
 }
 
-/// The window's own rows (Desktop's `opencode.window.<id>.dat` keys) as they stand. The side
+/// The window's own rows (Desktop's `vcode.window.<id>.dat` keys) as they stand. The side
 /// panels of sessions with a tab open here are `side` (in the boot record, the first frame
 /// draws them); every other session's are `side.rest`, read after it, so the record doesn't
 /// grow with every session ever opened (3,600 sessions made it 1.2 MB).
@@ -130,7 +130,7 @@ pub(crate) fn note_written(host: &mut dyn RestoreHost) {
 /// no drafts): the outbox clears it in the same transaction as the prompt's first row.
 pub fn draft_document_of(host: &dyn RestoreHost, key: &str) -> Option<String> {
     let id = host.window_id();
-    (!id.is_empty()).then(|| opencode_storage::draft_document(id, &draft_tab_key(host, key).encode()))
+    (!id.is_empty()).then(|| vcode_storage::draft_document(id, &draft_tab_key(host, key).encode()))
 }
 
 /// The tab key draft `key` is kept under: a draft tab's, or its session's on its server.

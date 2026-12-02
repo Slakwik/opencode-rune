@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds OpenCode (Rune) for the browser (apps/web) and serves it on a local port.
+  Builds vcode for the browser (apps/web) and serves it on a local port.
 
 .DESCRIPTION
   Builds apps/web for wasm32-unknown-unknown, runs wasm-bindgen, and puts the page in
@@ -68,7 +68,7 @@ if (-not $NoBuild) {
   if ($Check) {
     Push-Location $root
     try {
-      & $runCargo @wrap check -p opencode-web --lib --target wasm32-unknown-unknown
+      & $runCargo @wrap check -p vcode-web --lib --target wasm32-unknown-unknown
       if ($LASTEXITCODE) { exit $LASTEXITCODE }
       # std::time::Instant panics in a browser; clippy can't ban it natively, where rune's is std's.
       & bun (Join-Path $PSScriptRoot 'web-clock.ts')
@@ -85,7 +85,7 @@ if (-not $NoBuild) {
   }
   if (-not $js) { throw 'scripts/web.ps1 needs Bun or Node.js 18 or newer on PATH for its build steps (scripts/web-*.mjs); neither is there.' }
   Write-Host "Build steps run with $js"
-  $cargoArgs = @('build', '-p', 'opencode-web', '--lib', '--target', 'wasm32-unknown-unknown')
+  $cargoArgs = @('build', '-p', 'vcode-web', '--lib', '--target', 'wasm32-unknown-unknown')
   if (-not $Dev) {
     # Small rather than fast to build: one codegen unit, size-optimised, thin LTO, no symbols.
     $cargoArgs += '--release'
@@ -104,7 +104,7 @@ if (-not $NoBuild) {
   }
 
   $meta = & cargo metadata --format-version 1 --no-deps --manifest-path (Join-Path $root 'Cargo.toml') | ConvertFrom-Json
-  $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/opencode_web.wasm"
+  $wasm = Join-Path $meta.target_directory "wasm32-unknown-unknown/$buildProfile/vcode_web.wasm"
   $want = (Select-String (Join-Path $root 'Cargo.lock') -Pattern '^name = "wasm-bindgen"$' -Context 0, 1).Context.PostContext[0] -replace '.*"(.*)".*', '$1'
   $have = (& wasm-bindgen --version) -replace 'wasm-bindgen ', ''
   if ($have -ne $want) { throw "wasm-bindgen $have doesn't match Cargo.lock's ${want}: cargo install wasm-bindgen-cli --version $want --locked" }

@@ -2,7 +2,7 @@
 //! draft tab's new-session page, or a session on one of the servers the app keeps live at once
 //! (`/server/<base64 server>/session/<id>`).
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 
 impl crate::App {
     /// Desktop's `shell/project-navigation.ts` (#64727): Customize's side tabs, with retired

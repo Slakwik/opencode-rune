@@ -1,6 +1,6 @@
 //! Deterministic fixture transcripts for read-only session timeline stories and tests (`p255`).
 
-use opencode_kit::model::{Transcript, parse_messages};
+use vcode_kit::model::{Transcript, parse_messages};
 use serde_json::json;
 
 pub const SESSION_ID: &str = "ses_embed_demo";
@@ -28,7 +28,7 @@ pub fn transcript(now_ms: i64, streaming: bool) -> Transcript {
                 "content": [
                     {
                         "type": "reasoning",
-                        "text": "Check how apps/sketch/src/session_view feeds opencode_kit::model::Transcript and keep TimelineHost defaults minimal.",
+                        "text": "Check how apps/sketch/src/session_view feeds vcode_kit::model::Transcript and keep TimelineHost defaults minimal.",
                         "time": { "start": now_ms - 235_000, "end": now_ms - 232_000 }
                     },
                     {
@@ -79,7 +79,7 @@ pub fn transcript(now_ms: i64, streaming: bool) -> Transcript {
                     },
                     {
                         "type": "text",
-                        "text": "Long prompts fold to 8 lines with **Read more**, subagent calls group into a card, and diagrams open full-size:\n\n```mermaid\ngraph LR\n  Kit[opencode-kit] --> View[session-view]\n  View --> Desktop[opencode-desktop]\n  View --> Embed[embedder-app]\n```"
+                        "text": "Long prompts fold to 8 lines with **Read more**, subagent calls group into a card, and diagrams open full-size:\n\n```mermaid\ngraph LR\n  Kit[vcode-kit] --> View[session-view]\n  View --> Desktop[vcode-desktop]\n  View --> Embed[embedder-app]\n```"
                     }
                 ]
             }

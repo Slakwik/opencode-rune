@@ -57,7 +57,7 @@ impl Summary {
     fn shown(self) -> rune::Taskbar {
         let n = self.count();
         // Official's `notification.taskbar.badge` (`desktop-app.tsx:301`), in the app's language.
-        let description = opencode_i18n::plural!("notification.taskbar.badge", n);
+        let description = vcode_i18n::plural!("notification.taskbar.badge", n);
         rune::Taskbar::new().progress(self.progress()).badge(n, description)
     }
 }

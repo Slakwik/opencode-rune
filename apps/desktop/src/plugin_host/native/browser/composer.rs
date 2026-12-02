@@ -1,7 +1,7 @@
 //! The `Composer` Luau service exposed alongside `Browser` (`plugin_host::native::browser`).
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune::Tx;
 use rune_luau::Data;
 use session_view::composer::ComposerHost as _;
@@ -161,7 +161,7 @@ pub fn composer(lua: &Lua, vmx: &std::rc::Rc<Vmx>, t: &Table) -> mlua::Result<()
                     Some(_) => (String::new(), Effort::Chosen),
                     None => (String::new(), Effort::Inherited),
                 };
-                selection.model = opencode_kit::model::ModelRef {
+                selection.model = vcode_kit::model::ModelRef {
                     provider: provider_id.clone(),
                     id: model_id.clone(),
                     variant: var,
@@ -209,7 +209,7 @@ pub fn composer(lua: &Lua, vmx: &std::rc::Rc<Vmx>, t: &Table) -> mlua::Result<()
                     obj.insert("messageID".into(), serde_json::Value::String(mid));
                 }
                 let source = (!obj.is_empty()).then_some(serde_json::Value::Object(obj));
-                let quote = opencode_kit::model::Quote { text, comment: None, source };
+                let quote = vcode_kit::model::Quote { text, comment: None, source };
                 tx.instant();
                 s.kernel.slots.get_mut(&crate::quote::QUOTE).push(quote);
                 if q.focus.unwrap_or(true) {

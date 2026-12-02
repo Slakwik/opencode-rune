@@ -1,4 +1,4 @@
-//! Binary delta bundle patching (`ocpatch-v1`: `bidiff`/`bipatch` + Zstd) for OpenCode (Rune)
+//! Binary delta bundle patching (`ocpatch-v1`: `bidiff`/`bipatch` + Zstd) for vcode
 //! desktop updates.
 //!
 //! Default features compile only the streaming `apply` path so the desktop app carries no

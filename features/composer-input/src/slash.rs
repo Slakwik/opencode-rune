@@ -5,7 +5,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::{Chord, Cx, El, Latest, TextEdit, Tx, Waker};
 use serde_json::Value;
 use session_view::palette::Pal;
@@ -62,7 +62,7 @@ pub struct Slash {
     pub commands: Vec<Command>,
     dir: Option<String>,
     fetch: Latest<(String, Vec<Command>)>,
-    projection: RefCell<Option<(Vec<Item>, opencode_search::SearchArena)>>,
+    projection: RefCell<Option<(Vec<Item>, vcode_search::SearchArena)>>,
 }
 
 impl Slash {
@@ -189,7 +189,7 @@ pub fn slash_items(host: &dyn SlashHost) -> Vec<Item> {
     // runs from one into the other (`co` isn't in "mcp" then "Toggle MCPs"), and a command
     // ranks by its better key, as fuzzysort's `keys` do.
     if cache.as_ref().is_none_or(|(last, _)| *last != list) {
-        let mut arena = opencode_search::SearchArena::default();
+        let mut arena = vcode_search::SearchArena::default();
         for row in &list {
             arena.push(&row.name);
             arena.push(&row.title);
@@ -288,7 +288,7 @@ pub fn poll_commands(host: &mut dyn SlashHost, tx: &mut Tx) -> bool {
     let slash = host.slash_mut();
     slash.dir = Some(directory.clone());
     slash.fetch.request(directory, move |directory| {
-        let path = format!("/api/command?location%5Bdirectory%5D={}", opencode_search::query::percent_encode(&directory));
+        let path = format!("/api/command?location%5Bdirectory%5D={}", vcode_search::query::percent_encode(&directory));
         let list = server.get(&path).map(|v| commands(&v)).unwrap_or_default();
         (directory, list)
     });
@@ -314,15 +314,15 @@ fn prepare_commands_view(host: &dyn SlashHost, width: f32, boundary: Option<f32>
             lead: None,
             description: c.description.clone(),
             // A chord's strokes read with a space between them ("Ctrl+K Ctrl+C").
-            trail: (!c.keys.is_empty()).then(|| c.keys.iter().map(|chord| opencode_ui::keymap::caps(*chord).join("+")).collect::<Vec<_>>().join(" ")),
+            trail: (!c.keys.is_empty()).then(|| c.keys.iter().map(|chord| vcode_ui::keymap::caps(*chord).join("+")).collect::<Vec<_>>().join(" ")),
         })
         .collect();
-    let label = opencode_i18n::t!("ui.promptInput.commands");
+    let label = vcode_i18n::t!("ui.promptInput.commands");
     let has_search = matches!(host.slash_suggest().state, Popover::CommandMenu(_));
     let spec = PopoverSpec {
         key: "commands",
         label,
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        empty: vcode_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary,
         search: None,

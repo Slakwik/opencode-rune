@@ -9,8 +9,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_code_view::prepared::{Prepared, Prior};
-use opencode_kit::client::Server;
+use vcode_code_view::prepared::{Prepared, Prior};
+use vcode_kit::client::Server;
 use rune::Waker;
 use rune::time::Instant;
 
@@ -98,7 +98,7 @@ pub(crate) enum Body {
     Binary(usize),
     Image(Vec<u8>),
     Missing,
-    Failed(opencode_kit::wire_error::WireError),
+    Failed(vcode_kit::wire_error::WireError),
 }
 
 impl Body {

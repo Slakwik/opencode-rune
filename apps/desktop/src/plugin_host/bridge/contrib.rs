@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kit::client_mcp::{McpCall, McpTool};
+use vcode_kit::client_mcp::{McpCall, McpTool};
 use rune::{El, Icon, Tx, icon, row};
 
 use crate::App;
@@ -45,12 +45,12 @@ pub fn sync(app: &App) {
     for (_, p) in app.plugins.listed() {
         for c in &p.half.contribs.borrow().themes {
             let id = format!("{}:{}", p.manifest.id, c.spec.id);
-            let light = opencode_plugin_runtime::theme::resolve_theme_variant(&c.spec.light, false);
-            let dark = opencode_plugin_runtime::theme::resolve_theme_variant(&c.spec.dark, true);
+            let light = vcode_plugin_runtime::theme::resolve_theme_variant(&c.spec.light, false);
+            let dark = vcode_plugin_runtime::theme::resolve_theme_variant(&c.spec.dark, true);
             plugin_themes.push((id, c.spec.name.clone(), [light, dark]));
         }
     }
-    opencode_ui::themes::sync_plugin_themes(plugin_themes);
+    vcode_ui::themes::sync_plugin_themes(plugin_themes);
     let tools: Vec<McpTool> = super::commands::mcp_tools(app).into_iter().map(|(name, description, schema)| McpTool::new(name, description, schema)).collect();
     if let Ok(mut t) = MCP_TOOLS.lock()
         && *t != tools

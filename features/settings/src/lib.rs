@@ -24,11 +24,11 @@ pub mod types;
 
 use std::collections::BTreeMap;
 
-use opencode_ui::popup::PopupHost;
+use vcode_ui::popup::PopupHost;
 use rune::{Color, Direction, El, Key, KeyEvent, Shadow, TextStyle, Tx, col, row, rule, text};
 use rune_kit::Switch;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::palette::{Pal, kit};
 
 pub use host::{
     AboutInfo, CommandItem, HttpServer, PluginPageMeta, PluginSearchItem, PluginServerInfo, ProviderRow, ServerEntry, ServerKind, SettingsConfig, SettingsHost, build_channel,
@@ -41,7 +41,7 @@ pub use types::{
     css_family, custom_name, font_index, step_zoom,
 };
 
-/// Overlay stack identifier for the Settings screen (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the Settings screen (`vcode_kernel::OverlayStack`).
 pub const OVERLAY_ID: &str = "dialog.settings";
 /// Overlay stack identifier for Settings › Providers' disconnect / remove confirmation.
 pub const PROVIDER_REMOVAL_OVERLAY_ID: &str = "dialog.settings.provider_removal";
@@ -85,7 +85,7 @@ pub struct Settings {
     pub auto_accept: bool,
     /// Projects whose own Auto-accept permissions overrides that default, by project id.
     pub project_auto_accept: BTreeMap<String, bool>,
-    /// Desktop's colour theme id (`opencode_ui::themes`); `oc-2` is OpenCode's own.
+    /// Desktop's colour theme id (`vcode_ui::themes`); `oc-2` is OpenCode's own.
     pub theme: String,
     pub reduce_motion: ReduceMotion,
     /// Appearance › Text rendering: how Rune rasterises text ([`TextRenderer`]).
@@ -130,7 +130,7 @@ pub struct Settings {
     /// The shells the terminal starts with prompt marks ([`TerminalMarkShell::id`]),
     /// each turned on by the user; none by default.
     pub terminal_marks: Vec<String>,
-    /// The display language Settings picked (Desktop's `language` store), an `opencode_i18n`
+    /// The display language Settings picked (Desktop's `language` store), an `vcode_i18n`
     /// locale id; `None` follows the system's languages.
     pub language: Option<String>,
     /// Where a new session starts (`workspaces.startIn`).
@@ -173,7 +173,7 @@ pub struct Settings {
     /// Preferences › Timeline: what of a turn's work shows (`general.timelineDetail`), the
     /// column (`timelineWidth`), where background work shows (`backgroundActivity`) and
     /// whether a finished turn lists its changed files (`showTurnDiffs`).
-    pub timeline_detail: opencode_runtime::detail::Detail,
+    pub timeline_detail: vcode_runtime::detail::Detail,
     pub timeline_width: TimelineWidth,
     pub background_activity: BackgroundActivity,
     pub turn_diffs: bool,
@@ -194,7 +194,7 @@ impl Default for Settings {
             notify: NotifyKinds::default(),
             auto_accept: false,
             project_auto_accept: BTreeMap::new(),
-            theme: opencode_ui::themes::DEFAULT.into(),
+            theme: vcode_ui::themes::DEFAULT.into(),
             reduce_motion: ReduceMotion::default(),
             text_renderer: TextRenderer::default(),
             terminal_font: 3,
@@ -234,7 +234,7 @@ impl Default for Settings {
             sounds: Sounds::default(),
             keybinds: BTreeMap::new(),
             keep_screen_active: false,
-            timeline_detail: opencode_runtime::detail::Detail::default(),
+            timeline_detail: vcode_runtime::detail::Detail::default(),
             timeline_width: TimelineWidth::default(),
             background_activity: BackgroundActivity::default(),
             turn_diffs: false,
@@ -365,7 +365,7 @@ impl Settings {
                 .unwrap_or_default(),
             language: v["language"]
                 .as_str()
-                .filter(|l| opencode_i18n::locales().iter().any(|locale| locale.id() == *l))
+                .filter(|l| vcode_i18n::locales().iter().any(|locale| locale.id() == *l))
                 .map(str::to_owned),
             start_in: StartIn::parse(v["workspaces"]["startIn"].as_str()),
             worktree: match v["workspaces"]["worktree"].as_str() {
@@ -405,7 +405,7 @@ impl Settings {
                 .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned()))).collect())
                 .unwrap_or_default(),
             keep_screen_active: v["keepScreenActive"].as_bool().unwrap_or(false),
-            timeline_detail: opencode_runtime::detail::Detail::from_json(&v["timelineDetail"]),
+            timeline_detail: vcode_runtime::detail::Detail::from_json(&v["timelineDetail"]),
             timeline_width: TimelineWidth::parse(v["timelineWidth"].as_str()),
             background_activity: BackgroundActivity::parse(v["backgroundActivity"].as_str()),
             turn_diffs: v["showTurnDiffs"].as_bool().unwrap_or(false),
@@ -482,8 +482,8 @@ fn theme_id(id: &str) -> String {
     if id.contains(':') {
         return id.to_owned();
     }
-    let all = opencode_ui::themes::all();
-    all.get(opencode_ui::themes::index(id)).map_or_else(|| opencode_ui::themes::DEFAULT.to_owned(), |t| t.id.clone())
+    let all = vcode_ui::themes::all();
+    all.get(vcode_ui::themes::index(id)).map_or_else(|| vcode_ui::themes::DEFAULT.to_owned(), |t| t.id.clone())
 }
 
 /// The preferences, from memory (the boot packet before the first frame): Desktop's
@@ -793,8 +793,8 @@ pub(crate) fn input_lift(p: &Pal) -> [Shadow; 4] {
 }
 
 pub(crate) fn ui_direction() -> Direction {
-    match opencode_i18n::direction() {
-        opencode_i18n::Direction::Ltr => Direction::Ltr,
-        opencode_i18n::Direction::Rtl => Direction::Rtl,
+    match vcode_i18n::direction() {
+        vcode_i18n::Direction::Ltr => Direction::Ltr,
+        vcode_i18n::Direction::Rtl => Direction::Rtl,
     }
 }

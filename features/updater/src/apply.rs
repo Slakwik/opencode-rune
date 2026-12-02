@@ -1,11 +1,11 @@
-//! `opencode-desktop --apply-update …`: the app's own executable as the Windows update helper. It
+//! `vcode-desktop --apply-update …`: the app's own executable as the Windows update helper. It
 //! puts a staged update in place once the app has exited, since Windows locks a running
 //! program's files (see `windows.rs` for the install model). The app hard-links the staged version's
 //! executable into the updates folder (a copy across volumes) and starts it:
 //!
 //! ```text
-//! opencode-desktop.exe --apply-update --wait <pid> --root <install> --staged <next>
-//!     --exe opencode-desktop.exe --version <v> --sha256 <hex> --updates <updates folder>
+//! vcode-desktop.exe --apply-update --wait <pid> --root <install> --staged <next>
+//!     --exe vcode-desktop.exe --version <v> --sha256 <hex> --updates <updates folder>
 //!     --cwd <app's folder> [--relaunch] -- <app arguments>
 //! ```
 //!

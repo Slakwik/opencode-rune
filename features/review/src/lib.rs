@@ -16,10 +16,10 @@ pub mod mobile;
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use opencode_code_view::data::review::{FetchedDiffs, FetchedVcs, ReviewFileMeta, build_change_tree, collapsed_folders};
-use opencode_code_view::{DiffDocState, ExpandMode};
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
+use vcode_code_view::data::review::{FetchedDiffs, FetchedVcs, ReviewFileMeta, build_change_tree, collapsed_folders};
+use vcode_code_view::{DiffDocState, ExpandMode};
+use vcode_kit::client::Server;
+use vcode_kit::wire_error::WireError;
 use rune::time::Instant;
 use rune::{Latest, Tx, Waker};
 use rune_kit::diff::{DiffMode, FileDiff};
@@ -33,8 +33,8 @@ pub use engine::{
 };
 pub use focus::{Anchor, Located, focus_change, locate};
 pub use folders::{expand_folder, toggle_folder};
-pub use opencode_code_view::data::review as data;
-pub use opencode_code_view::data::review::ChangeMode;
+pub use vcode_code_view::data::review as data;
+pub use vcode_code_view::data::review::ChangeMode;
 
 /// The review panel's one tab (Desktop's `review:changes`).
 pub const REVIEW_KEY: &str = "review:changes";
@@ -323,10 +323,10 @@ impl Refresh {
 }
 
 /// Canonical directory key for VCS and diff caches: normalizes separators and folds ASCII case on
-/// Windows drive/UNC paths (`opencode_kit::path::windows`).
+/// Windows drive/UNC paths (`vcode_kit::path::windows`).
 pub fn dir_key(dir: &str) -> String {
-    let trimmed = opencode_kit::path::trim(dir);
-    if opencode_kit::path::windows(trimmed) {
+    let trimmed = vcode_kit::path::trim(dir);
+    if vcode_kit::path::windows(trimmed) {
         trimmed.replace('\\', "/").to_ascii_lowercase()
     } else {
         trimmed.replace('\\', "/")
@@ -508,7 +508,7 @@ pub enum ReviewReply {
 
 /// Object-safe host boundary for the Review changes engine, untracked folder loader,
 /// and narrow Changes view.
-pub trait ReviewHost: opencode_kernel::AppEnv {
+pub trait ReviewHost: vcode_kernel::AppEnv {
     /// Review pane state (tracked read).
     fn review(&self) -> &ReviewPane;
     /// Review pane state (tracked write — callers only invoke when mutating).

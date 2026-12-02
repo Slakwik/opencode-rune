@@ -48,7 +48,7 @@ pub fn label(href: &str, base: &str, dir: &str, home: &str, bare: Option<&[Strin
         Link::Web(url) => web(&url),
         Link::Heading(h) => format!("#{h}"),
         Link::Inside { path, .. } if is_bare_word(&path) && bare.is_some_and(|b| !b.contains(&path)) => {
-            opencode_i18n::t!("rune.files.link.nowhere").to_owned()
+            vcode_i18n::t!("rune.files.link.nowhere").to_owned()
         }
         Link::Inside { path, lines, heading } => {
             let at = match (lines, heading) {
@@ -59,7 +59,7 @@ pub fn label(href: &str, base: &str, dir: &str, home: &str, bare: Option<&[Strin
             };
             format!("{path}{at}")
         }
-        Link::Outside { path } if path != home => opencode_kit::path::tilde(&path, home),
+        Link::Outside { path } if path != home => vcode_kit::path::tilde(&path, home),
         Link::Outside { path } => path,
         Link::Skill { path, lines: Some((a, b)) } if a == b => format!("{path}:{a}"),
         Link::Skill { path, lines: Some((a, b)) } => format!("{path}:{a}-{b}"),

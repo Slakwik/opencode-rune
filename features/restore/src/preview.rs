@@ -1,5 +1,5 @@
 //! The shown session's first screen, kept in the app's database so the next launch paints it
-//! from the boot packet before any server answers (`opencode_kit::model::preview`, a compact
+//! from the boot packet before any server answers (`vcode_kit::model::preview`, a compact
 //! binary form decoded without parsing JSON). It's the session's last two turns (what a window
 //! opened at the bottom shows, and one scroll step up), at most [`BYTES`]; read up from its end,
 //! it's the turn of the place the window keeps ([`crate::places`]) and what follows it, up to
@@ -16,8 +16,8 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kit::model::{Message, Transcript, preview};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::model::{Message, Transcript, preview};
+use vcode_kit::servers::ServerKey;
 
 use crate::{RestoreHost, RestoreRoute};
 

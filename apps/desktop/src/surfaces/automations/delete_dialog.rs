@@ -1,8 +1,8 @@
 //! Delete automation confirmation dialog (packages/app/src/automations/route.tsx:confirmDelete).
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal, flat, kit};
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
+use vcode_i18n::t;
+use vcode_ui::palette::{Elevate as _, Pal, flat, kit};
+use vcode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::{Color, Cx, El, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
 

@@ -1,8 +1,8 @@
 //! Storybook story for ⌘O, Quick Open (`Projects/Quick open (⌘O)`): recent projects ahead of
 //! recent sessions, and a search that ranks projects first, on one server or two.
 
-use opencode_kit::model::{Project, ProjectIcon};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::model::{Project, ProjectIcon};
+use vcode_kit::servers::ServerKey;
 use rune::{El, Play, TextEdit, Tx};
 
 use crate::App;
@@ -57,7 +57,7 @@ fn devbox() -> RemoteSeed {
     RemoteSeed {
         server: ServerKey::new("https://devbox.example.ts.net"),
         tag: Some("devbox".into()),
-        conn: opencode_kit::client::Server::anonymous("https://devbox.example.ts.net"),
+        conn: vcode_kit::client::Server::anonymous("https://devbox.example.ts.net"),
         known: Vec::new(),
         indexed: Default::default(),
         used: projects.clone(),

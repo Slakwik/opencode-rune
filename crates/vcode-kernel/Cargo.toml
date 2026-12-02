@@ -1,0 +1,13 @@
+[package]
+name = "vcode-kernel"
+version = "0.0.1"
+description = "Lightweight shell kernel registries for Rune apps: tracked slots, overlays, lifecycle scheduler, and commands"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+vcode-i18n = { path = "../vcode-i18n" }
+rune.workspace = true
+
+[lints]
+workspace = true

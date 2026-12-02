@@ -5,12 +5,12 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_code_view::CodeDocState;
-use opencode_search::{SlabFind, SlabMatch};
+use vcode_code_view::CodeDocState;
+use vcode_search::{SlabFind, SlabMatch};
 use rune::{El, TextHighlight, Tx, col};
 use rune_kit::mermaid::DrawingModel;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::markdown_style;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::markdown_style;
 
 use super::markdown;
 
@@ -65,7 +65,7 @@ impl Diagram {
         let d = self
             .model
             .draw(|key| self.ids.get(key).map_or_else(Vec::new, |id| paint(*id)));
-        opencode_ui::scroller::scroller(scroll_key(sid, path)).build::<H>(
+        vcode_ui::scroller::scroller(scroll_key(sid, path)).build::<H>(
             p,
             col().w_full().grow(1.0).min_h(0.0).fill(p.bg_base),
             col()
@@ -123,7 +123,7 @@ impl Stage {
     }
 
     pub(crate) fn prepare(&self, sid: &str, path: &str, doc: &CodeDocState, p: &Pal) {
-        let opencode_code_view::Content::Text { size } = *doc.content() else { return };
+        let vcode_code_view::Content::Text { size } = *doc.content() else { return };
         if !kind(path) || size > markdown::RENDER_LIMIT {
             return;
         }

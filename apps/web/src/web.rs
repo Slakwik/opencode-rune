@@ -4,7 +4,7 @@
 //! shared link never traps the module. The page (index.html) takes a password out of its address
 //! before it loads this, and hands it to [`start`].
 
-use opencode_desktop::{App, web_api};
+use vcode_desktop::{App, web_api};
 use wasm_bindgen::{JsCast, closure::Closure, prelude::wasm_bindgen};
 
 use crate::browser_history;
@@ -29,17 +29,17 @@ extern "C" {
 pub fn start(password: Option<String>) {
     rune::task::start_runners();
     let pointer = initial_pointer();
-    opencode_ui::style::set_pointer(pointer & 1 != 0, pointer & 2 != 0);
+    vcode_ui::style::set_pointer(pointer & 1 != 0, pointer & 2 != 0);
     let cpu_only = initial_cpu_canvas_only();
-    opencode_ui::style::set_permanent_cpu_canvas(cpu_only);
+    vcode_ui::style::set_permanent_cpu_canvas(cpu_only);
     // The dictionaries beside the page (`spell/`, scripts/web.ps1).
     rune::spell::set_web_dictionaries(&["en-US"]);
     // The page's arguments first: the storage and the app's spec read them.
     let args = page_args();
     rune::tooling::Args::parse_from(args.clone());
     if let Some(password) = password.filter(|p| !p.is_empty()) {
-        let server = web_api::arg("--server").unwrap_or_else(|| opencode_kit::client::DEFAULT_SERVER.to_owned());
-        opencode_kit::local_service::remember_page_password(&server, &password);
+        let server = web_api::arg("--server").unwrap_or_else(|| vcode_kit::client::DEFAULT_SERVER.to_owned());
+        vcode_kit::local_service::remember_page_password(&server, &password);
     }
     // The app's state: the browser's storage, as the database is natively.
     web_api::init_features();
@@ -52,7 +52,7 @@ pub fn start(password: Option<String>) {
     let handle = app.handle();
     let wake = web_api::launch_inbox_waker(handle.clone());
     let i18n_wake = wake.clone();
-    opencode_i18n::on_loaded(move || i18n_wake());
+    vcode_i18n::on_loaded(move || i18n_wake());
     browser_history::listen(handle.clone());
     sync_keyboard_dismiss(handle.clone());
     if !cpu_only {
@@ -63,7 +63,7 @@ pub fn start(password: Option<String>) {
         let mut s = web_api::new_app();
         if let Some(dpr) = web_sys::window().map(|w| w.device_pixel_ratio() as f32).filter(|&v| v > 0.0) {
             web_api::set_window_scale(&mut s, dpr);
-            opencode_ui::scroller::set_device_scale(web_api::view_scale(&s));
+            vcode_ui::scroller::set_device_scale(web_api::view_scale(&s));
         }
         web_api::set_inbox_wake(&mut s, wake);
         s
@@ -90,7 +90,7 @@ fn poll(s: &mut App, now: f64, tx: &mut rune::Tx) -> bool {
 fn sync_keyboard_dismiss(handle: rune::AppHandle<App>) {
     let on_dismiss = Closure::<dyn FnMut()>::new(move || {
         handle.update_if(|s, _| {
-            if !opencode_ui::style::touch_controls() {
+            if !vcode_ui::style::touch_controls() {
                 return false;
             }
             web_api::dismiss_touch_keyboard(s)
@@ -105,10 +105,10 @@ fn sync_keyboard_dismiss(handle: rune::AppHandle<App>) {
 fn sync_permanent_cpu_canvas(handle: rune::AppHandle<App>) {
     let on_permanent = Closure::<dyn FnMut()>::new(move || {
         handle.update_if(|_, _| {
-            if opencode_ui::style::permanent_cpu_canvas() {
+            if vcode_ui::style::permanent_cpu_canvas() {
                 return false;
             }
-            opencode_ui::style::set_permanent_cpu_canvas(true);
+            vcode_ui::style::set_permanent_cpu_canvas(true);
             true
         });
     });
@@ -123,7 +123,7 @@ fn flush_on_pagehide() {
     let Some(window) = web_sys::window() else { return };
     let on_hide = Closure::<dyn FnMut()>::new(|| {
         web_api::terminal_flush();
-        web_api::storage_flush(opencode_storage::FlushReason::Close, false);
+        web_api::storage_flush(vcode_storage::FlushReason::Close, false);
     });
     let _ = window.add_event_listener_with_callback("pagehide", on_hide.as_ref().unchecked_ref());
     on_hide.forget();

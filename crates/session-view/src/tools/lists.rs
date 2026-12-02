@@ -23,12 +23,12 @@ pub fn column(session: &str) -> f32 {
 /// the instructions it loaded. An image it returned shows under the group.
 pub fn read<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.read").into(), subtitle: path(c.input).map(|x| file_name(x).to_owned()), args: read_args(c.input), ..Default::default() };
+    let t = Trigger { title: vcode_i18n::t!("ui.tool.read").into(), subtitle: path(c.input).map(|x| file_name(x).to_owned()), args: read_args(c.input), ..Default::default() };
     let mut out = still(trigger(s, p, cx, c, d, t, Press::None, None));
-    if *c.status == opencode_kit::model::ToolStatus::Completed {
+    if *c.status == vcode_kit::model::ToolStatus::Completed {
         let loaded: Vec<&str> = c.metadata["loaded"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|x| super::session_relative(s, cx.session, x)).collect();
         if !loaded.is_empty() {
-            out = out.child(loaded_item(s, p, opencode_i18n::t!("ui.tool.loaded"), &[(loaded.join(", "), false)], None));
+            out = out.child(loaded_item(s, p, vcode_i18n::t!("ui.tool.loaded"), &[(loaded.join(", "), false)], None));
         }
     }
     out
@@ -58,12 +58,12 @@ pub fn read_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> E
         }
     }
     let pending = calls.iter().any(|c| busy(c.status, cx.live));
-    let title_w = rune::text::measure(opencode_i18n::t!("ui.tool.read"), &[], UI, None).0;
+    let title_w = rune::text::measure(vcode_i18n::t!("ui.tool.read"), &[], UI, None).0;
     // Wider than the row shows it in one line: Desktop measures the clip, this measures the words.
     let long = rune::text::measure(&list, &[], UI, None).0 > column(cx.session) - 24.0 - 24.0 - title_w - 8.0;
     let k = super::key(first.id);
     let open = long && s.expanded().contains(&k);
-    let title = if pending { crate::working::shimmer(s, p, opencode_i18n::t!("ui.tool.read"), UI, 0.0).key("title") } else { text(opencode_i18n::t!("ui.tool.read")).key("title").font(UI).color(p.muted) };
+    let title = if pending { crate::working::shimmer(s, p, vcode_i18n::t!("ui.tool.read"), UI, 0.0).key("title") } else { text(vcode_i18n::t!("ui.tool.read")).key("title").font(UI).color(p.muted) };
     let words = text(list).key("subtitle").font(if open { UI.lh(20.0) } else { UI }).color(p.text).spans(args);
     let words = if open { words.wrap() } else { words.truncate_fade() };
     let mut r = row()
@@ -82,7 +82,7 @@ pub fn read_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> E
         r = r
             .child(if open || crate::style::hover_none() { a } else { a.group_opacity(0.0, 1.0) })
             .role("button")
-            .label_static(opencode_i18n::t!("ui.tool.read"))
+            .label_static(vcode_i18n::t!("ui.tool.read"))
             .expanded(open)
             .radius(4.0)
             .cursor(rune::Cursor::Pointer)
@@ -104,9 +104,9 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     // returned, so it has nothing to open (`timeline-next/tools/explore.tsx`, `SearchItem`).
     let d = Display::of(s, cx, c, false);
     let (title, count) = match c.name {
-        "list" => (opencode_i18n::t!("ui.tool.list"), None),
-        "glob" => (opencode_i18n::t!("ui.tool.glob"), c.metadata["count"].as_u64()),
-        _ => (opencode_i18n::t!("ui.tool.grep"), c.metadata["matches"].as_u64()),
+        "list" => (vcode_i18n::t!("ui.tool.list"), None),
+        "glob" => (vcode_i18n::t!("ui.tool.glob"), c.metadata["count"].as_u64()),
+        _ => (vcode_i18n::t!("ui.tool.grep"), c.metadata["matches"].as_u64()),
     };
     let mut args = Vec::new();
     if c.name != "list" {
@@ -115,7 +115,7 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     if c.name == "grep" {
         args.extend(field(c.input, "include").map(|x| format!("include={x}")));
     }
-    let tag = count.filter(|n| *n > 0).map(|n| (opencode_i18n::plural!("ui.messagePart.context.matchCount", n), false));
+    let tag = count.filter(|n| *n > 0).map(|n| (vcode_i18n::plural!("ui.messagePart.context.matchCount", n), false));
     let searched = path(c.input).or_else(|| s.session_directory(cx.session)).unwrap_or("/");
     let t = Trigger { title: title.into(), subtitle: directory(s, cx.session, searched), args, tag, ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
@@ -125,7 +125,7 @@ pub fn search<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
 pub fn webfetch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let url = field(c.input, "url").filter(|_| d.phase != super::Phase::Pending);
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.fetch").into(), link: url.map(|u| webfetch_link::<S>(p, u).key("subtitle")), ..Default::default() };
+    let t = Trigger { title: vcode_i18n::t!("ui.tool.fetch").into(), link: url.map(|u| webfetch_link::<S>(p, u).key("subtitle")), ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
 }
 
@@ -191,7 +191,7 @@ pub fn websearch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let opens = !busy(c.status, cx.live) && (large || !super::plain::urls(out).is_empty());
     let d = Display::of(s, cx, c, opens);
     // Named by what it did rather than the provider (`WebSearchTool`).
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.searchWeb").into(), subtitle: field(c.input, "query").map(str::to_owned), ..Default::default() };
+    let t = Trigger { title: vcode_i18n::t!("ui.tool.searchWeb").into(), subtitle: field(c.input, "query").map(str::to_owned), ..Default::default() };
     let press = if opens { Press::Toggle(super::key(c.id)) } else { Press::None };
     disclosure(s, trigger(s, p, cx, c, d, t, press, None), d, || {
         if large {
@@ -211,7 +211,7 @@ pub fn websearch<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
             list = list.child(row().key(format!("link-{n}")).w_full().child(link::<S>(p, u)));
         }
         if shown < links.len() {
-            let more = opencode_i18n::plural!("ui.common.moreCount", links.len() - shown);
+            let more = vcode_i18n::plural!("ui.common.moreCount", links.len() - shown);
             let words = el()
                 .key("more")
                 .role("button")
@@ -235,12 +235,12 @@ pub fn skill_group<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call]) -> 
     let names: Vec<(String, bool)> = calls.iter().filter_map(|c| skill_name(c).map(|n| (n.to_owned(), busy(c.status, cx.live)))).collect();
     if names.is_empty() {
         let d = Display::of(s, cx, first, false);
-        let title = if d.busy() { crate::working::shimmer(s, p, opencode_i18n::t!("ui.tool.skill"), UI, 0.0) } else { text(opencode_i18n::t!("ui.tool.skill")).font(UI).color(p.muted) };
+        let title = if d.busy() { crate::working::shimmer(s, p, vcode_i18n::t!("ui.tool.skill"), UI, 0.0) } else { text(vcode_i18n::t!("ui.tool.skill")).font(UI).color(p.muted) };
         return row().key(format!("tool-{}", first.id)).w_full().h(28.0).center_y().child(title.key("title"));
     }
     // `ui.tool.loadedSkills` around its name: "Loaded" before it and "skill" or "skills" after.
-    let template = opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.tool.loadedSkills"), names.len() as u64);
-    let (before, after) = template.split_once("{{name}}").unwrap_or((opencode_i18n::t!("ui.tool.loaded"), ""));
+    let template = vcode_i18n::plural_text(vcode_i18n::plural_key!("ui.tool.loadedSkills"), names.len() as u64);
+    let (before, after) = template.split_once("{{name}}").unwrap_or((vcode_i18n::t!("ui.tool.loaded"), ""));
     let after = after.replace("{{count}}", &names.len().to_string());
     let item = loaded_item(s, p, before.trim(), &names, Some(after.trim()).filter(|a| !a.is_empty()));
     let repeat = (calls.len() == 1).then(|| crate::turns::codemode::repeat_count_of(first.metadata)).flatten();
@@ -298,6 +298,6 @@ pub fn generic<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
         })
         .take(3)
         .collect();
-    let t = Trigger { title: opencode_i18n::t!("ui.basicTool.called", tool = c.name).into(), subtitle, args, ..Default::default() };
+    let t = Trigger { title: vcode_i18n::t!("ui.basicTool.called", tool = c.name).into(), subtitle, args, ..Default::default() };
     still(trigger(s, p, cx, c, d, t, Press::None, None))
 }

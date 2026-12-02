@@ -55,7 +55,7 @@ fn read(file: &Path) -> Option<Sidecar> {
 }
 
 fn now_ms() -> i64 {
-    opencode_platform::wall_ms()
+    vcode_platform::wall_ms()
 }
 
 fn post_pty(info: &Info, path: &str, timeout: Duration) -> Result<Value, String> {
@@ -153,19 +153,19 @@ pub(super) fn prepare(file: &Path, info: &Info, timeout: Duration) {
 }
 
 /// `PtyHandoff.environment` (`packages/client/src/pty-handoff.ts:74-84`): adds
-/// `OPENCODE_PTY_HANDOFF` to `base_env` when a valid handoff ticket matches the replaced owner.
+/// `VCODE_PTY_HANDOFF` to `base_env` when a valid handoff ticket matches the replaced owner.
 pub(super) fn environment(file: &Path, base_env: &BTreeMap<String, String>) -> BTreeMap<String, String> {
     let mut env = base_env.clone();
     let Some(record) = read(file) else {
-        env.remove("OPENCODE_PTY_HANDOFF");
+        env.remove("VCODE_PTY_HANDOFF");
         return env;
     };
     let current = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<Info>(&t).ok());
     let valid = record.expires_at > now_ms() && current.as_ref().is_none_or(|c| same_source(&record.source, c));
     if valid && let Some(handoff) = &record.handoff && let Ok(json) = serde_json::to_string(handoff) {
-        env.insert("OPENCODE_PTY_HANDOFF".into(), json);
+        env.insert("VCODE_PTY_HANDOFF".into(), json);
     } else {
-        env.remove("OPENCODE_PTY_HANDOFF");
+        env.remove("VCODE_PTY_HANDOFF");
     }
     env
 }

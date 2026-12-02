@@ -3,7 +3,7 @@
 use rune_kit::shell::TabItemStatus;
 
 use super::*;
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 pub(crate) fn muted_mark(p: &Pal) -> El {
     // `MutedIcon`, tab-nav.tsx.

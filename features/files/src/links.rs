@@ -4,7 +4,7 @@
 //!
 //! | Link | Opens |
 //! | --- | --- |
-//! | `https:`, `mailto:`, `opencode-rune:`, any scheme but `file:` | The browser or the app that owns it (live runs only) |
+//! | `https:`, `mailto:`, `vcode:`, any scheme but `file:` | The browser or the app that owns it (live runs only) |
 //! | `docs/plan.md`, `./x.md`, `../x.md`, `/abs/in/folder`, `~/…`, `file://…` | The file's tab, at `#L12`, `#L12-L20`, `:12` or `:12-20`; a `#heading` scrolls a rendered file to it |
 //! | An HTML file in the session's folder, on the app's own server with the browser on and the window wide | A page in the browser pane (`fileOrPage`, [`FilesHost::opens_as_page`]) |
 //! | A file outside the session's folder | Revealed in the file manager on a local fixed drive (never executed; UNC/device paths refused before touching disk) |
@@ -15,7 +15,7 @@
 //! Relative links resolve against the session's folder in a reply, and against the file's own
 //! folder in a rendered file.
 
-use opencode_kit::path::is_absolute;
+use vcode_kit::path::is_absolute;
 use rune::Tx;
 
 use crate::{FilesHost, LinkOpen, code_paths, data, markdown, ops};
@@ -124,7 +124,7 @@ pub(crate) fn is_bare_word(path: &str) -> bool {
         && !path.contains(char::is_whitespace)
 }
 
-/// Whether `href` starts with a URL scheme (`https:`, `mailto:`, `opencode-rune:`) rather than a path
+/// Whether `href` starts with a URL scheme (`https:`, `mailto:`, `vcode:`) rather than a path
 /// with a line (`README.md:12`).
 fn scheme(href: &str) -> bool {
     let Some((head, rest)) = href.split_once(':') else { return false };
@@ -263,14 +263,14 @@ pub fn open_reply_link(host: &mut dyn FilesHost, href: &str, tx: &mut Tx) {
 pub fn click_reply_link(host: &mut dyn FilesHost, href: &str, click: ReplyFileClick, tx: &mut Tx) {
     // Refuse raw UNC/SMB/device paths BEFORE anything touches the filesystem or invokes plugins.
     if browser_policy::is_raw_unc_href(href) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         return;
     }
     if tx.button() == rune::PointerButton::Middle {
         return open_middle_link(host, href, tx);
     }
     // Inline code naming a file (`code_paths`).
-    if let Some(code) = href.strip_prefix(opencode_ui::style::CODE_LINK) {
+    if let Some(code) = href.strip_prefix(vcode_ui::style::CODE_LINK) {
         return code_paths::open_code_path(host, code, tx);
     }
     // A plugin's link handler (`LinkHandler`) takes the links it matches first.
@@ -305,15 +305,15 @@ pub fn click_reply_link(host: &mut dyn FilesHost, href: &str, click: ReplyFileCl
         Link::Heading(_) => {}
         Link::Inside { path, .. } if !is_file_uri => {
             let Some(root) = draft_phys else {
-                host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), path);
+                host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), path);
                 return;
             };
-            let abs = opencode_kit::path::absolute(&root, &path);
+            let abs = vcode_kit::path::absolute(&root, &path);
             reveal_outside_file(host, &abs);
         }
         Link::Outside { path } if !is_file_uri => reveal_outside_file(host, &path),
         Link::Inside { .. } | Link::Outside { .. } | Link::Skill { .. } => {
-            host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+            host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         }
     }
 }
@@ -326,7 +326,7 @@ fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str) -> bool {
     // A `file:` URL names a local file only with no host, as the link menu checks
     // (`reply::target`): a foreign or UNC host is refused before anything touches disk.
     if browser_policy::is_file_scheme(href) && browser_policy::local_file_path(href).is_none() {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         return true;
     }
     let dir = link_directory(host, sid);
@@ -345,7 +345,7 @@ fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str) -> bool {
     match classified {
         Link::Inside { path, .. } => {
             if !host.can_reveal_outside() {
-                host.toast_fail(opencode_i18n::t!("rune.openIn.failed").to_owned(), path);
+                host.toast_fail(vcode_i18n::t!("rune.openIn.failed").to_owned(), path);
                 return true;
             }
             // `session_physical_directory` is `None` where the pin refused a broad folder such as
@@ -354,7 +354,7 @@ fn reveal_reply_file(host: &mut dyn FilesHost, sid: &str, href: &str) -> bool {
             // (`verify_local_path`: `O_NOFOLLOW`, local fixed drive), so a symlinked, UNC or
             // network root stays refused.
             let root = phys.unwrap_or(dir);
-            reveal_outside_file(host, &opencode_kit::path::absolute(&root, &path));
+            reveal_outside_file(host, &vcode_kit::path::absolute(&root, &path));
             true
         }
         Link::Outside { path } => {
@@ -387,7 +387,7 @@ fn open_web(host: &mut dyn FilesHost, sid: Option<&str>, url: &str, from_file: b
 pub fn open_link(host: &mut dyn FilesHost, sid: &str, from: Option<&str>, href: &str, tx: &mut Tx) {
     // Refuse raw UNC/SMB/device paths BEFORE anything touches the filesystem or invokes plugins.
     if browser_policy::is_raw_unc_href(href) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), href.trim().to_owned());
         return;
     }
     if tx.button() == rune::PointerButton::Middle {
@@ -396,7 +396,7 @@ pub fn open_link(host: &mut dyn FilesHost, sid: &str, from: Option<&str>, href: 
     if from.is_some() && host.plugin_open_link(href, tx) {
         return;
     }
-    let base = from.map_or("", opencode_kit::path::parent);
+    let base = from.map_or("", vcode_kit::path::parent);
     let dir = link_directory(host, sid);
     let home = host.home_directory().into_owned();
     let mut classified = classify(href, base, &dir, &home);
@@ -445,12 +445,12 @@ pub fn open_link(host: &mut dyn FilesHost, sid: &str, from: Option<&str>, href: 
 fn open_outside_file(host: &mut dyn FilesHost, sid: &str, path: &str, tx: &mut Tx) {
     let drive = path.as_bytes().get(1) == Some(&b':');
     if !is_absolute(path) || browser_policy::is_unc_or_device_path_for(path, drive) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), path.to_owned());
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), path.to_owned());
         return;
     }
     let ext = path.rsplit_once('.').map_or("", |(_, e)| e);
     if ["html", "htm"].iter().any(|e| ext.eq_ignore_ascii_case(e)) {
-        host.toast_fail(opencode_i18n::t!("plugin.file.preview.outside").to_owned(), String::new());
+        host.toast_fail(vcode_i18n::t!("plugin.file.preview.outside").to_owned(), String::new());
         return;
     }
     if crate::video::is_video(path) {
@@ -523,9 +523,9 @@ pub(crate) fn finish_file_link(host: &mut dyn FilesHost, sid: &str, path: &str, 
     if missing {
         tx.instant();
         let title = if is_bare_word(path) {
-            opencode_i18n::t!("rune.files.link.nowhere")
+            vcode_i18n::t!("rune.files.link.nowhere")
         } else {
-            opencode_i18n::t!("rune.files.link.notFound")
+            vcode_i18n::t!("rune.files.link.notFound")
         };
         host.toast_say(title.to_owned(), path.to_owned());
         return;
@@ -544,11 +544,11 @@ pub(crate) fn finish_file_link(host: &mut dyn FilesHost, sid: &str, path: &str, 
 /// `open -R`).
 pub(crate) fn reveal_outside_file(host: &mut dyn FilesHost, path: &str) {
     let Some(clean) = browser_policy::safe_local_reveal_path(path) else {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), path.to_owned());
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), path.to_owned());
         return;
     };
     if !host.can_reveal_outside() {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), clean);
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), clean);
         return;
     }
     host.open_in_reveal_abs(&clean);

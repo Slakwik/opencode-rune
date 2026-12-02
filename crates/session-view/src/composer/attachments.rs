@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use opencode_kit::model::{Attachment, Message, Transcript};
+use vcode_kit::model::{Attachment, Message, Transcript};
 use rune::{ClipboardContent, El, Live, ScrollPos, SurfaceFit, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -75,7 +75,7 @@ pub fn from_path(path: &Path) -> Result<Attachment, String> {
     Ok(Attachment { mime: mime.into(), name, bytes: bytes.into(), media: None })
 }
 
-pub use opencode_kit::prompt::{attachment_inputs as inputs, path_lines};
+pub use vcode_kit::prompt::{attachment_inputs as inputs, path_lines};
 
 /// Pastes files or an image from the clipboard into the host's composer attachments.
 pub fn paste<S: ComposerHost>(s: &mut S, content: &ClipboardContent, _: &mut Tx) -> bool {
@@ -180,7 +180,7 @@ pub fn chips<S: ComposerHost>(s: &S, p: &Pal) -> Option<El> {
     // An upload's card and its cancel (`editor.tsx:880-899`).
     for (id, name, percent) in uploading {
         let gone = id.clone();
-        let cancel = remove_button(p, &name, 160.0, move |s: &mut S| s.composer_cancel_upload(&gone)).label_static(opencode_i18n::t!("ui.promptInput.cancelUpload"));
+        let cancel = remove_button(p, &name, 160.0, move |s: &mut S| s.composer_cancel_upload(&gone)).label_static(vcode_i18n::t!("ui.promptInput.cancelUpload"));
         r = r.child(el().key(format!("uploading-{id}")).hover_group_focus().hover_motion(crate::style::INSTANT, crate::style::INSTANT).child(upload_card(p, &name, percent)).child(cancel));
     }
     // One row that scrolls sideways with no bar (`editor.tsx:758-910`), and a 24 pt bg-base
@@ -232,7 +232,7 @@ pub fn remove_button<S: 'static>(
     el()
         .key("remove")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.promptInput.removeAttachment"))
+        .label_static(vcode_i18n::t!("ui.promptInput.removeAttachment"))
         .absolute(w - 12.0, -4.0)
         .size(16.0, 16.0)
         .radius(8.0)
@@ -274,7 +274,7 @@ pub fn upload_card(p: &Pal, title: &str, percent: u32) -> El {
         .gap(4.0)
         .center_y()
         .child(progress_circle(p, percent))
-        .child(text(opencode_i18n::t!("ui.promptInput.uploading", percent = percent)).font(CARD_SUBTITLE).color(p.muted).truncate_fade());
+        .child(text(vcode_i18n::t!("ui.promptInput.uploading", percent = percent)).font(CARD_SUBTITLE).color(p.muted).truncate_fade());
     col()
         .key("card")
         .w(160.0)
@@ -338,10 +338,10 @@ pub fn context_card(p: &Pal, title: &str, icon: El, label: String) -> El {
 /// Desktop's `typeLabel` (`message-file.ts`): a source file's language by its extension, any
 /// other extension in capitals, and File without one (a dotfile has none).
 pub fn type_label(name: &str) -> String {
-    let base = opencode_kit::path::basename(name);
+    let base = vcode_kit::path::basename(name);
     let ext = match base.rfind('.') {
         Some(i) if i > 0 => base[i + 1..].to_ascii_lowercase(),
-        _ => return opencode_i18n::t!("ui.common.file").into(),
+        _ => return vcode_i18n::t!("ui.common.file").into(),
     };
     if ext == "pdf" {
         return "PDF".into();

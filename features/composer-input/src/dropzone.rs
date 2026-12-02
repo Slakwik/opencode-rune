@@ -77,7 +77,7 @@ pub enum Effect {
 }
 
 /// Object-safe host boundary for file drag-and-drop overlay transitions and rendering.
-pub trait DropzoneHost: opencode_kernel::AppEnv {
+pub trait DropzoneHost: vcode_kernel::AppEnv {
     /// Current dropzone state (must not dirty `Tracked` cells).
     fn dropzone(&self) -> Dropzone;
     /// Mutable access to the dropzone state.
@@ -156,10 +156,10 @@ pub fn poll(host: &mut dyn DropzoneHost, tx: &mut Tx) -> bool {
 /// The overlay's words for what the model reads (`dropzone.tsx:15-23`).
 pub fn label(input: AttachmentInput) -> &'static str {
     match (input.image, input.pdf) {
-        (false, false) => opencode_i18n::t!("ui.promptInput.dropFiles"),
-        (true, false) => opencode_i18n::t!("ui.promptInput.dropFiles.image"),
-        (false, true) => opencode_i18n::t!("ui.promptInput.dropFiles.pdf"),
-        (true, true) => opencode_i18n::t!("ui.promptInput.dropFiles.imagePdf"),
+        (false, false) => vcode_i18n::t!("ui.promptInput.dropFiles"),
+        (true, false) => vcode_i18n::t!("ui.promptInput.dropFiles.image"),
+        (false, true) => vcode_i18n::t!("ui.promptInput.dropFiles.pdf"),
+        (true, true) => vcode_i18n::t!("ui.promptInput.dropFiles.imagePdf"),
     }
 }
 

@@ -1,15 +1,15 @@
-//! Shared OpenCode session composer (`p254`): OpenCode (Rune)'s auto-growing editor (`180pt` cap
+//! Shared OpenCode session composer (`p254`): vcode's auto-growing editor (`180pt` cap
 //! with internal edge-faded scroll), attachment chips & image paste, prompt history (`history`),
 //! `+` attach button, and instant Send / Stop button with `stop_glyph_swap()`.
 
 pub mod attachments;
-pub use opencode_runtime::composer_mode as mode;
-pub use opencode_ui::prompt_history as history;
+pub use vcode_runtime::composer_mode as mode;
+pub use vcode_ui::prompt_history as history;
 
 use std::cell::Cell;
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::Attachment;
+use vcode_kit::client::PathAttachment;
+use vcode_kit::model::Attachment;
 use rune::{
     Color, El, KeyEvent, MotionIntent, Shadow, Spring, SpringPair, TextEdit, TextStyle,
     Transition, Tx, col, el, icon, row, spacer, text,
@@ -72,7 +72,7 @@ pub fn land_in_place<S: TimelineHost>(s: &mut S, session: &str, local: &str, fro
 
 /// The composer box's corner radius: Desktop's form is `rounded-xl`, 10 px (`editor.tsx:254`).
 /// The new-session Easter egg's paddle grows out of the composer from this radius.
-pub use opencode_ui::style::COMPOSER_RADIUS as RADIUS;
+pub use vcode_ui::style::COMPOSER_RADIUS as RADIUS;
 
 /// Renders the shared composer in its bottom dock (`12pt` side and bottom inset, matching
 /// `jump-lane` so the timeline runs right down to its top edge).
@@ -86,7 +86,7 @@ pub fn dock<S: ComposerHost>(s: &S, p: &Pal) -> El {
         .child(composer(s, p))
 }
 
-pub use opencode_ui::style::composer_fill;
+pub use vcode_ui::style::composer_fill;
 
 /// The two glyphs of the submit button changing places: the leaving one shrinks away as the
 /// arriving one grows in, quickly and without bounce.
@@ -151,8 +151,8 @@ pub fn attach_button<S: ComposerHost>(p: &Pal) -> El {
     el()
         .key("add")
         .role("button")
-        .label_static(opencode_i18n::t!("ui.promptInput.add"))
-        .help(format!("{} {}", opencode_i18n::t!("ui.promptInput.add"), crate::keymap::Bind::Attach.label()))
+        .label_static(vcode_i18n::t!("ui.promptInput.add"))
+        .help(format!("{} {}", vcode_i18n::t!("ui.promptInput.add"), crate::keymap::Bind::Attach.label()))
         .size(28.0, 28.0)
         .mr(2.0)
         .radius(6.0)
@@ -229,7 +229,7 @@ impl ComposerState {
 
 /// Host hooks for the shared session composer. Defaults give a minimal host auto-grow,
 /// attachment chips, image paste, `+` attach button, and Send / Stop with ~20 lines of glue,
-/// while letting OpenCode (Rune) plug in its pickers, slash/mention menus, queue face, and dictation.
+/// while letting vcode plug in its pickers, slash/mention menus, queue face, and dictation.
 /// The prompt's name and the suggestion row it names, for a screen reader: built only while one
 /// reads the window, so a keystroke without one makes nothing for them.
 fn named_prompt<S: ComposerHost>(s: &S, prompt: El) -> El {
@@ -237,7 +237,7 @@ fn named_prompt<S: ComposerHost>(s: &S, prompt: El) -> El {
         return prompt;
     }
     // Nothing highlighted names no row.
-    prompt.label_static(opencode_i18n::t!("ui.promptInput.label")).active_descendant(s.composer_active_option().unwrap_or_default())
+    prompt.label_static(vcode_i18n::t!("ui.promptInput.label")).active_descendant(s.composer_active_option().unwrap_or_default())
 }
 pub trait ComposerHost: TimelineHost {
     fn composer_edit(&self) -> &TextEdit;
@@ -291,7 +291,7 @@ pub trait ComposerHost: TimelineHost {
         None
     }
     fn composer_placeholder(&self) -> String {
-        opencode_i18n::t!("ui.promptInput.placeholder.normal", slash = "/", at = "@")
+        vcode_i18n::t!("ui.promptInput.placeholder.normal", slash = "/", at = "@")
     }
     /// Optional inline plugin ghost text `(text, kind)` (`"suggestion" | "hint" | "status"`),
     /// hidden while IME composing and rendered without shifting composer layout height.
@@ -537,7 +537,7 @@ pub fn composer_in<S: ComposerHost>(s: &S, p: &Pal, scope: &str) -> El {
     // Send finishes a dictation and sends its words, so it stays live while one runs.
     let submit = (!docked).then(|| {
         let live = ready || stop || s.composer_dictating();
-        let label = if stop { opencode_i18n::t!("ui.promptInput.stop") } else { opencode_i18n::t!("ui.promptInput.send") };
+        let label = if stop { vcode_i18n::t!("ui.promptInput.stop") } else { vcode_i18n::t!("ui.promptInput.send") };
         let b = submit_button(p, live).label(label).child(glyph.color(p.q.submit_text).transition(stop_glyph_swap()));
         // Official `<Tooltip placement="top" inactive={!stopping && disabled}>` and
         // `tabIndex={mode === "normal" ? undefined : -1}` (`editor.tsx:1546-1569`).

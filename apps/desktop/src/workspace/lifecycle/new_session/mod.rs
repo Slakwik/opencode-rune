@@ -10,8 +10,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::pickers::PickerHost as _;
-use opencode_kit::client::{Prompt, Request, Write};
-use opencode_kit::model::{Message, SessionInfo};
+use vcode_kit::client::{Prompt, Request, Write};
+use vcode_kit::model::{Message, SessionInfo};
 use rune::Tx;
 use rune::machine::{Attempt, Seq};
 
@@ -147,8 +147,8 @@ impl Starts {
     /// The pending session's status line (`viewNewSessionStart`).
     pub fn status(&self, session: &str) -> Option<&'static str> {
         match self.starts.get(session)? {
-            Start::Worktree { .. } => Some(opencode_i18n::t!("session.new.worktree.creating")),
-            Start::Mcp { .. } | Start::Creating { .. } => Some(opencode_i18n::t!("session.new.starting")),
+            Start::Worktree { .. } => Some(vcode_i18n::t!("session.new.worktree.creating")),
+            Start::Mcp { .. } | Start::Creating { .. } => Some(vcode_i18n::t!("session.new.starting")),
         }
     }
 
@@ -189,7 +189,7 @@ impl Starts {
                 Ok(directory) => self.prepare(session, attempt, draft, held, directory, true, Vec::new(), now),
                 // No worktree: the draft comes back in the folder its session showed in.
                 Err(message) => {
-                    let why = Why::Failed { title: opencode_i18n::t!("prompt.toast.worktreeCreateFailed.title"), message };
+                    let why = Why::Failed { title: vcode_i18n::t!("prompt.toast.worktreeCreateFailed.title"), message };
                     vec![Effect::Rollback { directory: String::new(), draft, held: Some(held), worktree: false, why }]
                 }
             },
@@ -242,11 +242,11 @@ impl Starts {
             }
             // A phase's time only ends that phase; a later phase has its own.
             (Some(Start::Worktree { draft, held, due, .. }), Event::Tick { now }) if now + 1e-9 >= due => {
-                let why = Why::TimedOut { title: opencode_i18n::t!("prompt.toast.worktreeCreateFailed.title") };
+                let why = Why::TimedOut { title: vcode_i18n::t!("prompt.toast.worktreeCreateFailed.title") };
                 vec![Effect::Rollback { directory: String::new(), draft, held: Some(held), worktree: false, why }]
             }
             (Some(Start::Mcp { draft, held, directory, created, due, .. }), Event::Tick { now }) if now + 1e-9 >= due => {
-                let why = Why::TimedOut { title: opencode_i18n::t!("session.summary.mcp.prepareFailed") };
+                let why = Why::TimedOut { title: vcode_i18n::t!("session.summary.mcp.prepareFailed") };
                 vec![Effect::Rollback { directory, draft, held: Some(held), worktree: created, why }]
             }
             (Some(Start::Creating { directory, draft, created, held, due, .. }), Event::Tick { now }) if now + 1e-9 >= due => {
@@ -537,7 +537,7 @@ impl App {
                         Box::new(move |s: &mut App, tx: &mut Tx| {
                             crate::servers::runtime::with_server(s, &key, |s| {
                                 if let Ok(dir) = &result {
-                                    opencode_kit::model::add_project_sandbox(&project, dir.clone());
+                                    vcode_kit::model::add_project_sandbox(&project, dir.clone());
                                     s.worktree_updated(&project);
                                 }
                                 let now = *s.clock;
@@ -634,7 +634,7 @@ impl App {
     /// `Incoming::SendFailed` for a start: the session goes (the server has deleted whatever it
     /// made), and the new-session page comes back with the prompt in its composer. False when
     /// `session` isn't starting.
-    pub(crate) fn start_failed(&mut self, session: &str, prompt: &str, error: &opencode_kit::wire_error::WireError, tx: &mut Tx) -> bool {
+    pub(crate) fn start_failed(&mut self, session: &str, prompt: &str, error: &vcode_kit::wire_error::WireError, tx: &mut Tx) -> bool {
         let effects = self.queue.starts.step(session, Event::Failed);
         let Some(Effect::Rollback { directory, draft, worktree, .. }) = effects.into_iter().next() else { return false };
         let held = Some(Held { id: prompt.to_owned() });
@@ -699,12 +699,12 @@ impl App {
             && !self.kernel.slots.get(&crate::quote::QUOTE).any()
         {
             let caret = text.len();
-            opencode_ui::prompt_history::Entry { text, pills: Vec::new() }.put(&mut self.composer, caret);
+            vcode_ui::prompt_history::Entry { text, pills: Vec::new() }.put(&mut self.composer, caret);
         }
         match why {
             Why::Quiet => {}
             Why::Failed { title, message } => crate::status_toast::fail(self, title, crate::status_toast::plain(&message)),
-            Why::TimedOut { title } => crate::status_toast::fail(self, title, opencode_i18n::t!("session.new.timedOut")),
+            Why::TimedOut { title } => crate::status_toast::fail(self, title, vcode_i18n::t!("session.new.timedOut")),
         }
     }
 }

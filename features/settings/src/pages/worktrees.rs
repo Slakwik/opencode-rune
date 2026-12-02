@@ -7,17 +7,17 @@
 pub mod delete;
 mod dialog;
 
-use opencode_i18n::t;
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::path;
-use opencode_search::query::percent_encode;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use vcode_i18n::t;
+use vcode_kit::client::Server;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::path;
+use vcode_search::query::percent_encode;
+use vcode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
 use rune::{Align, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::Value;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::Pal;
 
 pub use self::delete::{Effect, Event, Inspection, Machine, Phase, Preflight, Run, Scope, Skip, Target};
 pub use self::dialog::dialog;
@@ -229,7 +229,7 @@ fn toolbar<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal, list: &[Worktr
             popup::open(s, menu, "settings-workspaces-more", tx, move |s: &mut H, picked, tx| pick_bulk_delete(s, picked, &unused, &all, &active, tx));
         })
     };
-    let count = text(opencode_i18n::plural!("settings.workspaces.count", list.len())).font(NAME).color(p.text);
+    let count = text(vcode_i18n::plural!("settings.workspaces.count", list.len())).font(NAME).color(p.text);
     let filter_el = filter.and_then(|f| project_menu(s, p, f));
     if crate::rows_wrap() {
         let mut actions = row().key("settings-workspaces-toolbar-actions").w_full().gap(4.0).center_y();
@@ -328,9 +328,9 @@ fn worktree_row<H: SettingsHost + 'static>(s: &H, p: &Pal, w: &Worktree, active:
         delete.hover(p.hover).press(p.pressed).on_press_tx(move |s: &mut H, tx: &mut Tx| open_delete_one(s, active_dir.clone(), target.clone(), tx))
     };
     let meta = if filtered {
-        row().child(text(opencode_i18n::plural!("settings.workspaces.sessions.filtered", linked.len())).font(BODY).color(p.faint))
+        row().child(text(vcode_i18n::plural!("settings.workspaces.sessions.filtered", linked.len())).font(BODY).color(p.faint))
     } else {
-        let label = opencode_i18n::plural!("settings.workspaces.sessions", linked.len(), project = w.name);
+        let label = vcode_i18n::plural!("settings.workspaces.sessions", linked.len(), project = w.name);
         let (before, after) = label.rfind(&w.name).map_or((label.as_str(), ""), |at| (&label[..at], &label[at + w.name.len()..]));
         row()
             .gap(0.0)
@@ -562,8 +562,8 @@ pub fn relative_time(now: i64, then: i64) -> String {
         _ if d < 7 => t!("common.time.daysAgo.short", count = d),
         _ => {
             let (at, today) = (rune::LocalTime::at(then), rune::LocalTime::at(now));
-            let style = if at.year == today.year { opencode_i18n::date::Style::MonthDay } else { opencode_i18n::date::Style::MonthDayYear };
-            opencode_i18n::date::format(style, opencode_ui::style::moment(at))
+            let style = if at.year == today.year { vcode_i18n::date::Style::MonthDay } else { vcode_i18n::date::Style::MonthDayYear };
+            vcode_i18n::date::format(style, vcode_ui::style::moment(at))
         }
     }
 }

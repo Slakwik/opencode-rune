@@ -14,7 +14,7 @@ use super::grouping::{self as m, Grouping, Group, Kind, Row, Status, ViewState};
 use super::rows::{HEADER, Lead, SessionRow, ghost_button, group_header, session_row};
 use super::*;
 use crate::view::tab_strip::Sections;
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune_kit::shell::TabBreak;
 
 /// Rows a group's footer shows before Show more, and in one ungrouped list (`RECENT_STEP`,
@@ -25,7 +25,7 @@ const STEP_UNGROUPED: usize = 10;
 /// What a row is beyond the view's fields: its tab, its session and its project.
 struct Item<'a> {
     tab: Option<usize>,
-    server: opencode_kit::servers::ServerKey,
+    server: vcode_kit::servers::ServerKey,
     session: Option<&'a SessionInfo>,
     project: Option<&'a model::Project>,
 }
@@ -296,14 +296,14 @@ impl Ctx<'_, '_> {
         let s = self.s;
         let project = (g.kind == Kind::Project).then(|| self.items.iter().find_map(|it| it.project.filter(|p| p.id == g.id))).flatten();
         let (label, lead) = match (g.kind, project) {
-            (Kind::Server, _) => (crate::servers::registry::label_of(s, &opencode_kit::servers::ServerKey::new(&g.id)), Lead::Server),
+            (Kind::Server, _) => (crate::servers::registry::label_of(s, &vcode_kit::servers::ServerKey::new(&g.id)), Lead::Server),
             (_, Some(proj)) => (proj.name.clone(), Lead::Project(proj)),
             _ => (t!("sidebar.view.other").to_owned(), Lead::Other),
         };
         // A group's server, or the first of its rows' servers, takes its new sessions.
         let new_session = project.map(|proj| {
             let server = g.server.clone().or_else(|| g.rows.first().map(|&i| self.rows[i].server.clone())).unwrap_or_else(|| crate::servers::runtime::active(s).as_str().to_owned());
-            (proj.directory.clone(), opencode_kit::servers::ServerKey::new(&server))
+            (proj.directory.clone(), vcode_kit::servers::ServerKey::new(&server))
         });
         group_header(s, self.p, &g.key, label, lead, section, first, g.collapsed, g.open, new_session)
     }

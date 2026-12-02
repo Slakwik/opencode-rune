@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::UNIX_EPOCH;
 
 use mlua::{FromLua, Lua, MultiValue, Table, Value};
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune_luau::{Completer, Data, Host};
 
 use super::{async_method, map, method};
@@ -152,7 +152,7 @@ fn write_file(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
 #[cfg(not(target_arch = "wasm32"))]
 fn write_confined_atomic(root: &str, path: &str, bytes: &[u8], create_dirs: bool) -> Result<(), String> {
     use std::io::Write as _;
-    let (canon_root, target) = opencode_plugin_runtime::watcher::confine_path(root, path, true)?;
+    let (canon_root, target) = vcode_plugin_runtime::watcher::confine_path(root, path, true)?;
     if target == canon_root || target.is_dir() {
         return Err("target path is a directory".into());
     }
@@ -246,10 +246,10 @@ fn list_dir(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn list_dir_confined(root: &str, rel: &str) -> Vec<Data> {
-    let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, rel, false) else {
+    let Ok((canon_root, target)) = vcode_plugin_runtime::watcher::confine_path(root, rel, false) else {
         return Vec::new();
     };
-    let Some(dir_rel) = opencode_plugin_runtime::watcher::relative_slash(&canon_root, &target) else {
+    let Some(dir_rel) = vcode_plugin_runtime::watcher::relative_slash(&canon_root, &target) else {
         return Vec::new();
     };
     let Ok(read_dir) = std::fs::read_dir(&target) else {
@@ -314,7 +314,7 @@ fn missing_stat() -> Data {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn stat_confined(root: &str, rel: &str) -> Data {
-    let Ok((canon_root, target)) = opencode_plugin_runtime::watcher::confine_path(root, rel, false) else {
+    let Ok((canon_root, target)) = vcode_plugin_runtime::watcher::confine_path(root, rel, false) else {
         return missing_stat();
     };
     let Ok(canon) = std::fs::canonicalize(&target) else {
@@ -344,11 +344,11 @@ fn mtime_ms(meta: &std::fs::Metadata) -> f64 {
 }
 
 /// Server file search distinguishing HTTP failure (`None`) from legitimate 0 matches (`Some([])`).
-fn try_live_find(server: &opencode_kit::client::Server, directory: &str, query: &str, limit: usize) -> Option<Vec<String>> {
+fn try_live_find(server: &vcode_kit::client::Server, directory: &str, query: &str, limit: usize) -> Option<Vec<String>> {
     let url = format!(
         "/api/fs/find?location%5Bdirectory%5D={}&query={}&type=file&limit={limit}",
-        opencode_search::query::percent_encode(directory),
-        opencode_search::query::percent_encode(query)
+        vcode_search::query::percent_encode(directory),
+        vcode_search::query::percent_encode(query)
     );
     let v = server.get(&url).ok()?;
     let arr = v["data"].as_array().or_else(|| v.as_array())?;
@@ -427,7 +427,7 @@ fn search_files(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> {
-    let Ok((canon_root, _)) = opencode_plugin_runtime::watcher::confine_path(root, "", false) else {
+    let Ok((canon_root, _)) = vcode_plugin_runtime::watcher::confine_path(root, "", false) else {
         return Vec::new();
     };
     let mut files = Vec::new();
@@ -454,7 +454,7 @@ fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> 
             if ft.is_dir() {
                 stack.push(path);
             } else if ft.is_file()
-                && let Some(rel) = opencode_plugin_runtime::watcher::relative_slash(&canon_root, &path)
+                && let Some(rel) = vcode_plugin_runtime::watcher::relative_slash(&canon_root, &path)
             {
                 files.push(rel);
             }
@@ -466,7 +466,7 @@ fn search_local_workspace(root: &str, query: &str, limit: usize) -> Vec<String> 
         files.truncate(limit);
         return files;
     }
-    let mut ranked = opencode_search::file_rank::rank_file_query_with(&files, q, rune::text::compare_names);
+    let mut ranked = vcode_search::file_rank::rank_file_query_with(&files, q, rune::text::compare_names);
     ranked.truncate(limit);
     ranked
 }

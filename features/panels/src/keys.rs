@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_ui::keymap::Bind;
+use vcode_ui::keymap::Bind;
 use rune::{Ime, Key, KeyEvent, Tx};
 
 use crate::SessionPane;

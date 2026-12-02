@@ -6,11 +6,11 @@
 //! as it was. If the server delivers or drops the prompt meanwhile, the composer gets its draft
 //! back, with what was typed into the edit after it.
 
-use opencode_kit::client::rewrite::{edited_admission, is_composer_file, queued_text};
-use opencode_kit::client::{Prompt, message_id};
-use opencode_kit::model::{self, Delivery};
+use vcode_kit::client::rewrite::{edited_admission, is_composer_file, queued_text};
+use vcode_kit::client::{Prompt, message_id};
+use vcode_kit::model::{self, Delivery};
 use rune::{Key, KeyEvent, Tx};
-use opencode_ui::prompt_history::Entry;
+use vcode_ui::prompt_history::Entry;
 
 use super::QueueHost;
 use super::machine::{Draft, Effect, Event, Queue, Row, merged_text};
@@ -49,13 +49,13 @@ pub fn edit_queued(host: &mut dyn QueueHost, session: &str, id: &str) -> bool {
         Some(payload) => {
             let text = queued_text(&payload);
             let files = payload["files"].as_array().into_iter().flatten().filter(|f| is_composer_file(f)).filter_map(model::parse_attachment).collect();
-            let paths = opencode_kit::mention::path_attachments(&payload["metadata"]).unwrap_or_default();
+            let paths = vcode_kit::mention::path_attachments(&payload["metadata"]).unwrap_or_default();
             Draft { caret: text.len(), entry: Entry { text, pills: Vec::new() }, files, paths, shell: false }
         }
         None => {
             let files = model::user_files(id);
             let files = if files.is_empty() { item.files.clone() } else { files.to_vec() };
-            let paths = opencode_kit::mention::user_path_attachments(id).to_vec();
+            let paths = vcode_kit::mention::user_path_attachments(id).to_vec();
             Draft { caret: item.text.len(), entry: Entry { text: item.text.clone(), pills: Vec::new() }, files, paths, shell: false }
         }
     };
@@ -79,8 +79,8 @@ pub fn confirm_edit(host: &mut dyn QueueHost, alternate: bool) {
     let wire = host.edit_wire();
     let refs = host.composer_paths().to_vec();
     let prompt = Prompt {
-        text: opencode_kit::prompt::path_lines(&wire.text, &refs),
-        files: wire.files.into_iter().chain(opencode_kit::prompt::attachment_inputs(host.composer_files())).collect(),
+        text: vcode_kit::prompt::path_lines(&wire.text, &refs),
+        files: wire.files.into_iter().chain(vcode_kit::prompt::attachment_inputs(host.composer_files())).collect(),
         agents: wire.agents,
         skills: wire.skills,
         display_text: Some(wire.display),
@@ -164,7 +164,7 @@ fn put_draft(host: &mut dyn QueueHost, draft: Draft, focus: bool) {
     let caret = draft.caret.min(draft.entry.text.len());
     draft.entry.put(host.composer_mut(), caret);
     host.set_composer_attachments(draft.files, draft.paths);
-    if focus && !opencode_ui::style::touch_controls() {
+    if focus && !vcode_ui::style::touch_controls() {
         host.composer_mut().focused = true;
     }
 }
@@ -202,7 +202,7 @@ pub(super) fn apply_draft_effect(host: &mut dyn QueueHost, session: &str, effect
             let composer = host.composer_mut();
             composer.replace_text(merged);
             composer.set_caret(caret);
-            if !opencode_ui::style::touch_controls() {
+            if !vcode_ui::style::touch_controls() {
                 composer.focused = true;
             }
             host.extend_composer_attachments(files, paths);

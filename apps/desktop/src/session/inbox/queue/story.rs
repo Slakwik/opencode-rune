@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use opencode_kit::model::{Attachment, Delivery, InboxItem};
+use vcode_kit::model::{Attachment, Delivery, InboxItem};
 use rune::Play;
 
 use super::{QueueHost, base_rows, machine, rows};

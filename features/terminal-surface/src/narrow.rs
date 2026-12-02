@@ -2,13 +2,13 @@
 //! placement): a 49 pt bar of the session's terminals as panel tabs with `+` after them, over the
 //! selected terminal. Shown on a session with none, it starts the first.
 
-use opencode_i18n::t;
-use opencode_ui::keymap::TERMINAL_NEW;
+use vcode_i18n::t;
+use vcode_ui::keymap::TERMINAL_NEW;
 use rune::{Color, El, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{INSTANT, UI};
-use opencode_ui::tab::TabExt;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{INSTANT, UI};
+use vcode_ui::tab::TabExt;
 
 use crate::{TerminalSurfaceHost, grid, ops, side_ops};
 

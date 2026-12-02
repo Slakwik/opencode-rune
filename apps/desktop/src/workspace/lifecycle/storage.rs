@@ -1,5 +1,5 @@
 //! The app's own state in one SQLite database, as Desktop keeps its (`packages/desktop/AGENTS.md:22`,
-//! `src/main/storage/index.ts`): `opencode_storage` opens `opencode.sqlite` on its own thread as
+//! `src/main/storage/index.ts`): `vcode_storage` opens `vcode.sqlite` on its own thread as
 //! the first thing `main` does, hands the first frame its state in one read (the boot packet),
 //! and from then on every read comes from memory and every write goes behind, coalesced on the
 //! storage thread, at its next turn: every state, document and window row set here asks for a
@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
-use opencode_storage::{AppStorage, BootPacket, FlushReason, ImportGroup, Lookup, Opening, PluginRecord, Storage, StorageConfig, WindowFrame};
+use vcode_storage::{AppStorage, BootPacket, FlushReason, ImportGroup, Lookup, Opening, PluginRecord, Storage, StorageConfig, WindowFrame};
 use rune::Waker;
 use serde_json::Value;
 
@@ -64,9 +64,9 @@ enum Opened {
 }
 
 impl Opened {
-    fn of(report: opencode_storage::BootReport) -> Opened {
+    fn of(report: vcode_storage::BootReport) -> Opened {
         match (report.error, report.damaged) {
-            (Some(why), _) if why == opencode_storage::IN_USE => Opened::InUse,
+            (Some(why), _) if why == vcode_storage::IN_USE => Opened::InUse,
             (Some(why), _) => Opened::Memory(why),
             (None, Some(kept)) => Opened::Fresh(kept),
             (None, None) => {
@@ -119,7 +119,7 @@ pub enum Notice {
     /// The file came free and still holds what the windows show, or writes that failed succeed
     /// again: changes are saved again.
     Saving,
-    /// Writes to the database fail (`opencode_storage::write_trouble`): what changes stays in memory
+    /// Writes to the database fail (`vcode_storage::write_trouble`): what changes stays in memory
     /// and is written once a write succeeds. `full` when the disk is full, else the failure's words.
     NotSaving { full: bool, why: String },
     /// Some Official Desktop drafts could not be migrated (missing chunk/attachment blob).
@@ -192,17 +192,17 @@ impl BootNotice {
 enum WriteStatus { Saving, Failed, DiskFull }
 
 impl WriteStatus {
-    fn step(&mut self, trouble: Option<opencode_storage::WriteTrouble>) -> Option<Notice> {
+    fn step(&mut self, trouble: Option<vcode_storage::WriteTrouble>) -> Option<Notice> {
         let next = match &trouble {
             None => Self::Saving,
-            Some(opencode_storage::WriteTrouble::Failed(_)) => Self::Failed,
-            Some(opencode_storage::WriteTrouble::DiskFull) => Self::DiskFull,
+            Some(vcode_storage::WriteTrouble::Failed(_)) => Self::Failed,
+            Some(vcode_storage::WriteTrouble::DiskFull) => Self::DiskFull,
         };
         if next == *self { return None; }
         let was = std::mem::replace(self, next);
         match trouble {
-            Some(opencode_storage::WriteTrouble::DiskFull) => Some(Notice::NotSaving { full: true, why: String::new() }),
-            Some(opencode_storage::WriteTrouble::Failed(why)) => Some(Notice::NotSaving { full: false, why }),
+            Some(vcode_storage::WriteTrouble::DiskFull) => Some(Notice::NotSaving { full: true, why: String::new() }),
+            Some(vcode_storage::WriteTrouble::Failed(why)) => Some(Notice::NotSaving { full: false, why }),
             None if was != Self::Saving => Some(Notice::Saving),
             None => None,
         }
@@ -234,8 +234,8 @@ fn step(phase: Phase, event: Event) -> (Phase, Option<Effect>) {
             rune::marks::mark("storage.boot");
             if boot.source.held() {
                 let notice = match boot.source {
-                    opencode_storage::BootSource::Checkpoint | opencode_storage::BootSource::Denied if opencode_storage::held_by_another_copy() => Notice::Waiting,
-                    opencode_storage::BootSource::Checkpoint => Notice::Checkpoint,
+                    vcode_storage::BootSource::Checkpoint | vcode_storage::BootSource::Denied if vcode_storage::held_by_another_copy() => Notice::Waiting,
+                    vcode_storage::BootSource::Checkpoint => Notice::Checkpoint,
                     _ => Notice::FirstRun,
                 };
                 told().boot.step(BootNoticeEvent::Held(notice));
@@ -324,7 +324,7 @@ fn send(event: Event) {
         // Before the lock goes: a window that sees the storage ready sees why it's in memory too.
         if let Some(Effect::Adopt(_, _, opened, _)) = &mut effect {
             let was_opened = std::mem::replace(opened, Opened::Saving { drafts_replayed: false, dropped_drafts: None });
-            let held_by_another_copy = matches!(was_opened, Opened::Memory(_)) && opencode_storage::held_by_another_copy();
+            let held_by_another_copy = matches!(was_opened, Opened::Memory(_)) && vcode_storage::held_by_another_copy();
             told().boot.step(BootNoticeEvent::Adopted { opened: was_opened, held_by_another_copy });
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -336,9 +336,9 @@ fn send(event: Event) {
     };
     match effect {
         Some(Effect::Join(opening)) => {
-            let spawned = std::thread::Builder::new().name("opencode-storage-join".into()).spawn(move || joined(opening));
+            let spawned = std::thread::Builder::new().name("vcode-storage-join".into()).spawn(move || joined(opening));
             if let Err(e) = spawned {
-                eprintln!("opencode-storage: couldn't start the join thread: {e}");
+                eprintln!("vcode-storage: couldn't start the join thread: {e}");
             }
         }
         Some(Effect::JoinNow(opening)) => joined(opening),
@@ -371,7 +371,7 @@ pub fn take_notice() -> Option<Notice> {
         return Some(n);
     }
     // Writes that start or stop failing, told once each way (by the first window to poll).
-    t.writes.step(opencode_storage::write_trouble())
+    t.writes.step(vcode_storage::write_trouble())
 }
 
 /// This process is the app's one instance: the open may take the database's lock now (the
@@ -414,7 +414,7 @@ fn config() -> Option<StorageConfig> {
     if !crate::attended() || crate::arg("--fixture").is_some() || crate::demo::requested() {
         return None;
     }
-    let mut sidecar = vec![opencode_kit::client::DEFAULT_SERVER.to_owned()];
+    let mut sidecar = vec![vcode_kit::client::DEFAULT_SERVER.to_owned()];
     sidecar.extend(crate::arg("--server"));
     // Every group of legacy files is cut over: the app reads and writes none of them.
     let groups = ImportGroup::ALL.to_vec();
@@ -487,8 +487,8 @@ fn with<R>(ready: impl FnOnce(&Storage) -> R, booting: impl FnOnce(&BootPacket, 
     }
 }
 
-/// A `state` value (JSON text): `name` is Desktop's storage name (`opencode.global.dat`, a
-/// window's `opencode.window.<id>.dat`, `plugin.file`), `key` its key.
+/// A `state` value (JSON text): `name` is Desktop's storage name (`vcode.global.dat`, a
+/// window's `vcode.window.<id>.dat`, `plugin.file`), `key` its key.
 pub fn text(name: &str, key: &str) -> Option<Arc<str>> {
     with(|s| s.state().text(name, key), |boot, queued| queued.state(name, key).unwrap_or_else(|| boot.state(name, key).map(Arc::from)))
 }
@@ -560,15 +560,15 @@ pub fn doc(key: &str) -> Lookup {
 /// Sets or removes a document. An unchanged one writes nothing. A draft goes into the draft
 /// journal first (a memory copy), so a kill keeps it even while the database's commit waits.
 pub fn set_doc(key: &str, value: Option<String>) {
-    let rev = opencode_storage::journal::record(key, value.as_deref());
+    let rev = vcode_storage::journal::record(key, value.as_deref());
     put_doc(key, value, rev);
 }
 
 /// A draft whose words a prompt takes (`send_failed`): removed without a journal record, since
 /// until the prompt's row is committed the words are only there. Returns the revision the row
-/// settles ([`opencode_storage::OutboxPut::clear_documents`]).
+/// settles ([`vcode_storage::OutboxPut::clear_documents`]).
 pub fn hand_off_doc(key: &str) -> u64 {
-    let rev = opencode_storage::journal::latest(key);
+    let rev = vcode_storage::journal::latest(key);
     put_doc(key, None, 0);
     rev
 }
@@ -601,12 +601,12 @@ pub fn load_docs(keys: &[&str], done: Box<dyn FnOnce() + Send>) {
 
 /// The window ids saved at the last quit, in order; none when no list was ever saved.
 pub fn window_ids() -> Option<Vec<String>> {
-    let ids: Vec<String> = serde_json::from_str(&text("opencode.settings", "windowIds")?).ok()?;
+    let ids: Vec<String> = serde_json::from_str(&text("vcode.settings", "windowIds")?).ok()?;
     Some(ids.into_iter().filter(|id| !id.is_empty()).collect())
 }
 
 pub fn save_window_ids(ids: &[String]) {
-    set_json("opencode.settings", "windowIds", &serde_json::json!(ids));
+    set_json("vcode.settings", "windowIds", &serde_json::json!(ids));
 }
 
 /// Window `id`'s frame as last saved.
@@ -693,7 +693,7 @@ pub fn plugin_records() -> Option<(BTreeMap<String, bool>, BTreeMap<String, Stri
 
 /// Writes plugin `id`'s enabled override and trust in one durable commit; `done` runs on the
 /// storage thread once it is (or with why not).
-pub fn plugin_record(id: &str, record: PluginRecord, done: opencode_storage::Done) {
+pub fn plugin_record(id: &str, record: PluginRecord, done: vcode_storage::Done) {
     let id = id.to_owned();
     with_storage(move |s| s.plugins().record(&id, record, Some(done)));
 }
@@ -733,10 +733,10 @@ pub fn forget_window(id: &str) {
     );
 }
 
-/// Window `id`'s own namespace (`opencode.window.<id>.dat`), every row of it: what the packet
+/// Window `id`'s own namespace (`vcode.window.<id>.dat`), every row of it: what the packet
 /// holds before stage B, everything after.
 pub fn window_rows(id: &str) -> BTreeMap<String, Arc<str>> {
-    let name = opencode_storage::window_namespace(id);
+    let name = vcode_storage::window_namespace(id);
     with(
         |s| s.state().items(&name).unwrap_or_default().into_iter().collect(),
         |boot, queued| {

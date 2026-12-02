@@ -6,14 +6,14 @@ use crate::App;
 use crate::files::{FilesHost, Link, links, video};
 use crate::popup::{self, Item, Menu};
 use browser_policy::{destination_origin, file_url_within, is_file_scheme};
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{PointerPress, Tx};
 
 fn target(app: &App, href: &str) -> Option<(String, Link)> {
     if browser_policy::is_raw_unc_href(href) {
         return None;
     }
-    let href = href.strip_prefix(opencode_ui::style::CODE_LINK).unwrap_or(href).trim();
+    let href = href.strip_prefix(vcode_ui::style::CODE_LINK).unwrap_or(href).trim();
     let raw_dir = links::link_directory(app, app.active_session_id()?);
     let pinned = if app.can_reveal_outside() {
         app.pinned_local_root(&raw_dir)
@@ -93,7 +93,7 @@ pub(crate) fn video(app: &App, href: &str) -> Option<String> {
                 // shows no Play control. Pure lexical pre-check on display; full
                 // `verify_within_root` runs in `load_video` only when the user clicks Play.
                 let root = app.pinned_local_root(&dir)?;
-                let abs = opencode_kit::path::absolute(&root, &path);
+                let abs = vcode_kit::path::absolute(&root, &path);
                 browser_policy::safe_local_reveal_path(&abs).map(display_local_path)
             }
         }
@@ -107,10 +107,10 @@ pub(crate) fn video(app: &App, href: &str) -> Option<String> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn keep_reply_temp_media(temp: opencode_kit::client::TempMediaFile) -> Option<String> {
+fn keep_reply_temp_media(temp: vcode_kit::client::TempMediaFile) -> Option<String> {
     use std::collections::VecDeque;
     use std::sync::{Mutex, OnceLock};
-    static CACHE: OnceLock<Mutex<VecDeque<opencode_kit::client::TempMediaFile>>> = OnceLock::new();
+    static CACHE: OnceLock<Mutex<VecDeque<vcode_kit::client::TempMediaFile>>> = OnceLock::new();
     let path = temp.path_str()?.to_owned();
     let mut guard = CACHE.get_or_init(|| Mutex::new(VecDeque::new())).lock().unwrap_or_else(|e| e.into_inner());
     guard.push_back(temp);
@@ -201,7 +201,7 @@ pub(crate) fn menu(app: &mut App, href: &str, press: PointerPress, tx: &mut Tx) 
         // does for videos. `verify_local_path` below still walks every component of the file's
         // path (`O_NOFOLLOW`, local fixed drive / `MNT_LOCAL`), so a symlinked, UNC or network
         // root shows no file menu.
-        Link::Inside { path, .. } => (true, opencode_kit::path::absolute(&dir, &path)),
+        Link::Inside { path, .. } => (true, vcode_kit::path::absolute(&dir, &path)),
         Link::Outside { path } => (false, path),
         _ => return false,
     };

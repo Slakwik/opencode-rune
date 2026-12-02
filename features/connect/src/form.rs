@@ -2,7 +2,7 @@
 //! sees every earlier answer (Desktop's `providers/connect/form-machine.ts`). Browser opens take
 //! attempt numbers from `issued`, so a result for an earlier open or step is stale.
 
-use opencode_kit::integration::{Field, FieldKind};
+use vcode_kit::integration::{Field, FieldKind};
 use serde_json::{Map, Value};
 
 pub type Answer = Map<String, Value>;
@@ -236,8 +236,8 @@ impl Form {
         let f = &self.step.field;
         if f.kind == FieldKind::Boolean {
             let rows = vec![
-                ("true".to_owned(), opencode_i18n::t!("provider.connect.form.yes").to_owned(), None),
-                ("false".to_owned(), opencode_i18n::t!("provider.connect.form.no").to_owned(), None),
+                ("true".to_owned(), vcode_i18n::t!("provider.connect.form.yes").to_owned(), None),
+                ("false".to_owned(), vcode_i18n::t!("provider.connect.form.no").to_owned(), None),
             ];
             return if f.default == Some(Value::Bool(false)) { rows.into_iter().rev().collect() } else { rows };
         }

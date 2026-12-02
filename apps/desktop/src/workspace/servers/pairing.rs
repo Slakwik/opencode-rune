@@ -1,12 +1,12 @@
 //! Server addresses and pairing links (Desktop's `servers/connect/pairing.ts`,
-//! `normalizeServerUrl`): pure URL/link parsing lives in `opencode_runtime::pairing`, while this
+//! `normalizeServerUrl`): pure URL/link parsing lives in `vcode_runtime::pairing`, while this
 //! module handles HTTP redemption of a link's single-use code for the server token.
 
 use std::time::Duration;
 
 use serde_json::Value;
 
-pub use opencode_runtime::pairing::*;
+pub use vcode_runtime::pairing::*;
 
 /// A redeemed pairing: the address it reached and the token that signs in there.
 #[derive(Clone, Debug, PartialEq, Eq)]

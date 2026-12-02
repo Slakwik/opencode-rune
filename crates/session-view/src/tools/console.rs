@@ -24,17 +24,17 @@ pub fn shell<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let writing = command.is_empty() && d.phase == Phase::Pending;
     let subtitle = match (d.open() && out.len() <= log::INLINE, writing) {
         (true, _) => None,
-        (false, true) => Some(opencode_i18n::t!("ui.tool.shell.writingCommand").to_owned()),
+        (false, true) => Some(vcode_i18n::t!("ui.tool.shell.writingCommand").to_owned()),
         (false, false) => Some(one_line(command)),
     };
-    let t = Trigger { title: opencode_i18n::t!("ui.tool.shell").into(), compact: true, subtitle, code: !writing, tag: outcome(c), ..Default::default() };
+    let t = Trigger { title: vcode_i18n::t!("ui.tool.shell").into(), compact: true, subtitle, code: !writing, tag: outcome(c), ..Default::default() };
     if let Excerpt::Ends {first, last, bytes} = Excerpt::new(out) {
         // Size and the recovery action are useful even while shut. Opening this card changes
         // only its two actual excerpts, never mounts another scrolling console or its chrome.
         let partial = c.metadata["truncated"].as_bool()==Some(true) || d.phase!=Phase::Completed;
-        let measure = format!("{}{} B", if partial { "≥ " } else { "" }, opencode_i18n::integer(bytes as i64));
-        let label = opencode_i18n::t!("rune.scale.tooLarge", size = measure);
-        let save = if partial {format!("{} · {}",opencode_i18n::t!("ui.message.copy"),opencode_i18n::t!("plugin.file.view.preview"))} else {opencode_i18n::t!("rune.scale.save").into()};
+        let measure = format!("{}{} B", if partial { "≥ " } else { "" }, vcode_i18n::integer(bytes as i64));
+        let label = vcode_i18n::t!("rune.scale.tooLarge", size = measure);
+        let save = if partial {format!("{} · {}",vcode_i18n::t!("ui.message.copy"),vcode_i18n::t!("plugin.file.view.preview"))} else {vcode_i18n::t!("rune.scale.save").into()};
         let (session,id)=(cx.session.to_owned(),c.id.to_owned());
         let action=row().key(if partial {"copy-preview"} else {"save-raw"}).role("button").label(save.clone()).focusable(true).focus_default(p).px(8.0).min_h(28.0).center().radius(6.0).fill(p.layer2).hover(p.hover)
             .on_press_tx(move |s:&mut S,tx| if partial {if let Some(value)=super::raw_output(s,&session,&id){tx.copy(value);}} else {s.save_tool_output(&session,&id,tx)})
@@ -61,12 +61,12 @@ pub fn shell<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
 fn outcome(c: &Call) -> Option<(String, bool)> {
     let m = c.metadata;
     if m["interrupted"] == true || m["status"] == "killed" || crate::activity::rules::stopped(c.status, m) {
-        return Some((opencode_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
+        return Some((vcode_i18n::t!("ui.timeline.shell.stopped").to_owned(), false));
     }
     if m["timeout"] == true || m["status"] == "timeout" {
-        return Some((opencode_i18n::t!("ui.timeline.shell.timedOut").to_owned(), true));
+        return Some((vcode_i18n::t!("ui.timeline.shell.timedOut").to_owned(), true));
     }
-    m["exit"].as_i64().filter(|e| *e != 0).map(|e| (opencode_i18n::t!("ui.timeline.shell.exit", code = e), true))
+    m["exit"].as_i64().filter(|e| *e != 0).map(|e| (vcode_i18n::t!("ui.timeline.shell.exit", code = e), true))
 }
 
 /// The shell a shell call's console reads its output from, and whether it reads it again each
@@ -77,10 +77,10 @@ fn outcome(c: &Call) -> Option<(String, bool)> {
 pub fn follow<'a>(c: &Call<'a>, running: impl Fn(&str) -> bool) -> Option<(&'a str, bool)> {
     let id = field(c.metadata, "shellID")?;
     let saved = c.metadata["status"].as_str().is_some_and(|s| matches!(s, "completed" | "exited" | "timeout" | "killed"));
-    if saved || *c.status == opencode_kit::model::ToolStatus::Pending {
+    if saved || *c.status == vcode_kit::model::ToolStatus::Pending {
         return None;
     }
-    Some((id, *c.status == opencode_kit::model::ToolStatus::Running || running(id)))
+    Some((id, *c.status == vcode_kit::model::ToolStatus::Running || running(id)))
 }
 
 /// Whether shell call `c`'s console shows: Desktop reads a shell's output only while its
@@ -123,12 +123,12 @@ pub fn console<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, command
     let mut stack = col().key("bash-body").w_full();
     if let Some(cmd) = command {
         let words = text(cmd.to_owned()).font(TOOL_CODE).color(p.text).wrap_anywhere();
-        stack = stack.child(section(s, p, session, id, Part { name: "command", fill: p.bg_base, label: opencode_i18n::t!("ui.message.copy"), rule: false }, words));
+        stack = stack.child(section(s, p, session, id, Part { name: "command", fill: p.bg_base, label: vcode_i18n::t!("ui.message.copy"), rule: false }, words));
     }
     if result {
         // A line break that ends the output opens no empty line, as in a `pre`.
         let words = output_view::<S>(p, session, id, out, true);
-        stack = stack.child(section(s, p, session, id, Part { name: "result", fill: p.layer1, label: opencode_i18n::t!("ui.message.copyOutput"), rule: command.is_some() }, words));
+        stack = stack.child(section(s, p, session, id, Part { name: "result", fill: p.layer1, label: vcode_i18n::t!("ui.message.copyOutput"), rule: command.is_some() }, words));
     }
     // `bash-scroll`: one region at most `MAX_H` tall scrolling command and output together, with
     // no scroll bar (`message-part.css:727-730,815-824`, `tool-renderer.tsx:1988`, `opencode#65785`):
@@ -145,7 +145,7 @@ pub fn console<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, command
             .tab_index(-1)
             .no_focus_ring()
             .role("region")
-            .label_static(opencode_i18n::t!("ui.scrollView.ariaLabel")),
+            .label_static(vcode_i18n::t!("ui.scrollView.ariaLabel")),
         stack,
     );
     card.child(viewport)
@@ -153,7 +153,7 @@ pub fn console<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, command
 
 /// Resolve by identity on a user action; mounting the card never clones a whole raw output.
 pub fn with_call<S: TimelineHost, R>(s: &S, session: &str, id: &str, f: impl FnOnce(Call<'_>) -> R) -> Option<R> {
-    use opencode_kit::model::{Message, Part};
+    use vcode_kit::model::{Message, Part};
     s.with_transcript(session, |t| {
         for m in &t.messages {
             let a = match m { Message::Assistant(a) => a, Message::Note { step, .. } => step, _ => continue };
@@ -178,8 +178,8 @@ pub fn output_view<S: TimelineHost>(p: &Pal, session: &str, id: &str, raw: &str,
         Excerpt::Whole(t) => view(t),
         Excerpt::Ends { first, last, bytes } => {
             let (session, id) = (session.to_owned(), id.to_owned());
-            let save = opencode_i18n::t!("rune.scale.save");
-            let notice = opencode_i18n::t!("rune.scale.tooLarge", size = format!("{} B", opencode_i18n::integer(bytes as i64)));
+            let save = vcode_i18n::t!("rune.scale.save");
+            let notice = vcode_i18n::t!("rune.scale.tooLarge", size = format!("{} B", vcode_i18n::integer(bytes as i64)));
             col().w_full().padding(12.0).radius(6.0).fill(p.bg_base).border(0.5,p.ring).gap(4.0)
                 .child(row().w_full().gap(8.0).center_y().child(text(notice).font(crate::style::UI).color(p.muted).wrap())
                     .child(row().key("save-raw").role("button").focusable(true).focus_default(p).label_static(save).px(8.0).min_h(28.0).center().radius(6.0).fill(p.layer2).hover(p.hover)
@@ -202,7 +202,7 @@ pub fn capped(content: El) -> El {
             .tab_index(-1)
             .no_focus_ring()
             .role("region")
-            .label_static(opencode_i18n::t!("ui.scrollView.ariaLabel")),
+            .label_static(vcode_i18n::t!("ui.scrollView.ariaLabel")),
         content,
     )
 }
@@ -226,8 +226,8 @@ fn section<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, part: Part,
     let button = row()
         .key("copy")
         .role("button")
-        .label(if done { opencode_i18n::t!("ui.message.copied") } else { label })
-        .help(if done { opencode_i18n::t!("ui.message.copied") } else { label })
+        .label(if done { vcode_i18n::t!("ui.message.copied") } else { label })
+        .help(if done { vcode_i18n::t!("ui.message.copied") } else { label })
         .help_above()
         .help_open(done)
         .size(24.0, 24.0)

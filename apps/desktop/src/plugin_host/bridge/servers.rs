@@ -7,15 +7,15 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use opencode_kit::servers::HttpBase;
-use opencode_servers::plugin_server::{self, PluginEntry, PluginStage};
-use opencode_plugin_spec::ServerState;
+use vcode_kit::servers::HttpBase;
+use vcode_servers::plugin_server::{self, PluginEntry, PluginStage};
+use vcode_plugin_spec::ServerState;
 use rune::Tx;
 use rune::machine::Attempt;
 
 use crate::App;
 
-pub use opencode_plugin_runtime::server_sources::ServerRec;
+pub use vcode_plugin_runtime::server_sources::ServerRec;
 
 /// A server in the registry with what the app knows of it.
 #[derive(Clone, Debug)]
@@ -61,7 +61,7 @@ pub fn changed(app: &mut App, tx: &mut Tx) {
         app.plugins.checking.insert(s.key.clone());
         let deliver = app.deliverer();
         crate::plugin_host::tasks::run(move || {
-            let server = opencode_kit::client::Server::new(&s.rec.url).with_password(&s.rec.password);
+            let server = vcode_kit::client::Server::new(&s.rec.url).with_password(&s.rec.password);
             let version = server.get("/api/info").ok().and_then(|v| v["version"].as_str().map(str::to_owned));
             deliver(Box::new(move |app: &mut App, tx: &mut Tx| {
                 app.plugins.checking.remove(&s.key);
@@ -105,7 +105,7 @@ pub fn connect(app: &mut App, key: &str, tx: &mut Tx) {
     if !all(app).into_iter().any(|s| !s.by_address() && s.key == key && s.rec.listed && s.rec.state == ServerState::Ready) {
         return;
     }
-    app.focus_server(&opencode_kit::servers::ServerKey::new(key), tx);
+    app.focus_server(&vcode_kit::servers::ServerKey::new(key), tx);
 }
 
 /// A plugin server's stage (any state but ready).
@@ -182,7 +182,7 @@ pub fn authenticating(key: &str) -> bool {
 
 /// A managed plugin server's SSE stream opened/reconnected: mark `Link::Up` so any later
 /// drop triggers `reconnect` again.
-pub fn on_stream_up(app: &App, key: &opencode_kit::servers::ServerKey) {
+pub fn on_stream_up(app: &App, key: &vcode_kit::servers::ServerKey) {
     if key.is_sidecar() || key.as_str().starts_with("http://") || key.as_str().starts_with("https://") {
         return;
     }
@@ -197,7 +197,7 @@ pub fn on_stream_up(app: &App, key: &opencode_kit::servers::ServerKey) {
 /// A managed plugin server's SSE stream dropped: call its plugin's `reconnect` immediately
 /// (`packages/app/src/runtime/server/client.tsx:100-118`, `resolveEndpoint`), entering
 /// `Link::Reconnecting` so stale `Healthy` probes do not reset it and trigger 1 s storms.
-pub fn on_stream_down(app: &mut App, key: &opencode_kit::servers::ServerKey, tx: &mut Tx) {
+pub fn on_stream_down(app: &mut App, key: &vcode_kit::servers::ServerKey, tx: &mut Tx) {
     let key_str = key.as_str();
     if key.is_sidecar() || key_str.starts_with("http://") || key_str.starts_with("https://") {
         return;
@@ -252,17 +252,17 @@ pub fn poll_actions(app: &mut App, tx: &mut Tx) {
         a.iter_mut()
             .filter_map(|(key, slot)| {
                 let is_managed = managed.contains(key);
-                let health = crate::servers::health::get(&opencode_kit::servers::ServerKey::new(key));
+                let health = crate::servers::health::get(&vcode_kit::servers::ServerKey::new(key));
                 match (slot.link, health) {
-                    (Link::Reconnecting { since_health_version }, Some(opencode_servers::health::Health::Probe(opencode_servers::health::ProbeResult::Healthy { .. }))) if hv != since_health_version => {
+                    (Link::Reconnecting { since_health_version }, Some(vcode_servers::health::Health::Probe(vcode_servers::health::ProbeResult::Healthy { .. }))) if hv != since_health_version => {
                         slot.link = Link::Up;
                         None
                     }
-                    (Link::Unknown, Some(opencode_servers::health::Health::Probe(opencode_servers::health::ProbeResult::Healthy { .. }))) => {
+                    (Link::Unknown, Some(vcode_servers::health::Health::Probe(vcode_servers::health::ProbeResult::Healthy { .. }))) => {
                         slot.link = Link::Up;
                         None
                     }
-                    (Link::Up, Some(opencode_servers::health::Health::Probe(opencode_servers::health::ProbeResult::Unreachable))) if is_managed => {
+                    (Link::Up, Some(vcode_servers::health::Health::Probe(vcode_servers::health::ProbeResult::Unreachable))) if is_managed => {
                         slot.link = Link::Reconnecting { since_health_version: hv };
                         Some(key.clone())
                     }
@@ -390,8 +390,8 @@ pub fn cover(app: &App, p: &crate::palette::Pal) -> Option<rune::El> {
 pub fn row(app: &App, p: &crate::palette::Pal, c: &Contributed) -> Option<rune::El> {
     if c.by_address() {
         return crate::servers::list().into_iter().find(|s| s.url == c.key).map(|s| {
-            let key = opencode_servers::ServerConn::http_server(&s.url)
-                .map_or_else(|| opencode_kit::servers::ServerKey::new(&s.url), |conn| conn.key());
+            let key = vcode_servers::ServerConn::http_server(&s.url)
+                .map_or_else(|| vcode_kit::servers::ServerKey::new(&s.url), |conn| conn.key());
             let health = crate::servers::health::get(&key);
             let http = crate::settings::HttpServer { url: s.url, password: s.password, name: s.name };
             crate::settings::pages::servers::http_row::<App>(p, &http, health.as_ref())

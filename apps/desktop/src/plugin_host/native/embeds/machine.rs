@@ -682,7 +682,7 @@ pub struct EmbedEntry {
     pub plugin_id: Rc<str>,
     pub vm_id: Option<u64>,
     pub phase: EmbedPhase,
-    pub background_color: Option<opencode_plugin_spec::ColorSpec>,
+    pub background_color: Option<vcode_plugin_spec::ColorSpec>,
     pub injected_css: BTreeMap<String, String>,
     pub pending_messages: Vec<String>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -763,4 +763,4 @@ impl PluginEmbeds {
 }
 
 /// Per-window kernel state slot for plugin-owned embeds.
-pub static EMBEDS: opencode_kernel::Slot<PluginEmbeds> = opencode_kernel::Slot::new();
+pub static EMBEDS: vcode_kernel::Slot<PluginEmbeds> = vcode_kernel::Slot::new();

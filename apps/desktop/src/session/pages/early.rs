@@ -6,7 +6,7 @@ use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::time::Instant;
 use serde_json::Value;
 

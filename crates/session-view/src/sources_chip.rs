@@ -3,7 +3,7 @@
 //! with the first three sites' tiles, opening the turn in the Sources plugin's tab through a
 //! link only that plugin takes. Off unless Knobs › Experiments › Sources is on.
 
-use opencode_kit::model::{Message, Part, ToolStatus, Transcript, tool_output};
+use vcode_kit::model::{Message, Part, ToolStatus, Transcript, tool_output};
 use rune::{El, Shadow, Tx, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -109,8 +109,8 @@ fn page(url: &str) -> Option<(String, String, String)> {
 /// muted ink; hovered, the pressed overlay and base ink.
 pub fn chip<S: TimelineHost>(s: &S, p: &Pal, chip: &Chip) -> El {
     let label = match chip.count {
-        0 => opencode_i18n::t!("ui.sources.none").to_owned(),
-        n => opencode_i18n::plural!("ui.sources.count", n),
+        0 => vcode_i18n::t!("ui.sources.none").to_owned(),
+        n => vcode_i18n::plural!("ui.sources.count", n),
     };
     let token = |name: &str| crate::palette::token(p.dark, name);
     // The chip's own surface: the hover overlay over the page.

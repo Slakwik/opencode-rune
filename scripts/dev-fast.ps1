@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Fast edit-compile-run loop for OpenCode (Rune) on Windows.
+  Fast edit-compile-run loop for vcode on Windows.
 
 .DESCRIPTION
-  Runs `opencode-desktop` with the `dev-fast` profile (no PDB, 64 codegen units),
+  Runs `vcode-desktop` with the `dev-fast` profile (no PDB, 64 codegen units),
   skips optional stories and the office feature crate via `--no-default-features --features knobs`,
   and enables Luau hot reload (`--plugin-hot`).
 
@@ -17,11 +17,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$features = if ($Office -or $env:OPENCODE_DEV_OFFICE -eq '1') { 'knobs,office' } else { 'knobs' }
+$features = if ($Office -or $env:VCODE_DEV_OFFICE -eq '1') { 'knobs,office' } else { 'knobs' }
 
 Push-Location $root
 try {
-  & cargo run --profile dev-fast -p opencode-desktop --no-default-features --features $features '--' --live --plugin-hot @Args
+  & cargo run --profile dev-fast -p vcode-desktop --no-default-features --features $features '--' --live --plugin-hot @Args
   exit $LASTEXITCODE
 } finally {
   Pop-Location

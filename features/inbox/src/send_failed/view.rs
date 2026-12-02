@@ -7,8 +7,8 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use rune::{El, Tx, row, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI_SMALL;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::UI_SMALL;
 
 use super::{AfterCheck, Phase, SendFailedHost, State};
 
@@ -31,7 +31,7 @@ fn footer_spec(host: &dyn SendFailedHost, id: &str) -> Option<FooterSpec> {
             Phase::Sending { then: Some(AfterCheck::Edit), .. } | Phase::Unconfirmed { then: Some(AfterCheck::Edit), .. } => "Checking delivery before editing".into(),
             Phase::Sending { then: Some(AfterCheck::Delete), .. } | Phase::Unconfirmed { then: Some(AfterCheck::Delete), .. } => "Checking delivery before deleting".into(),
             // Past `SLOW_SEND` it says why the wait goes on: the server hasn't answered yet.
-            Phase::Sending { then: None, slow: super::SlowSend::Slow, .. } => opencode_i18n::t!("rune.send.slow").into(),
+            Phase::Sending { then: None, slow: super::SlowSend::Slow, .. } => vcode_i18n::t!("rune.send.slow").into(),
             Phase::Sending { then: None, .. } => "Sending…".into(),
             Phase::Waiting { why } if why == "waiting for connection" => "Waiting for connection…".into(),
             Phase::Waiting { why } if !why.is_empty() => format!("Retrying · {why}"),
@@ -46,8 +46,8 @@ fn footer_spec(host: &dyn SendFailedHost, id: &str) -> Option<FooterSpec> {
         return Some(FooterSpec { label, actions });
     }
     let label = match state {
-        State::Unconfirmed => opencode_i18n::t!("rune.send.unconfirmed").to_owned(),
-        State::Failed => opencode_i18n::t!("rune.send.failed").to_owned(),
+        State::Unconfirmed => vcode_i18n::t!("rune.send.unconfirmed").to_owned(),
+        State::Failed => vcode_i18n::t!("rune.send.failed").to_owned(),
         _ => return None,
     };
     let actions = if state == State::Failed {
@@ -103,14 +103,14 @@ pub fn footer<H: SendFailedHost + 'static>(host: &H, p: &Pal, id: &str) -> Optio
         FooterActions::None => {}
         FooterActions::OutboxRetry => {
             let id = id.to_owned();
-            line = line.child(action::<H>(p, "retry-send", opencode_i18n::t!("rune.send.retry"), move |s, tx| on_outbox_retry(s, &id, tx)));
+            line = line.child(action::<H>(p, "retry-send", vcode_i18n::t!("rune.send.retry"), move |s, tx| on_outbox_retry(s, &id, tx)));
         }
         FooterActions::LocalFailed { can_edit } => {
             let retry = id.to_owned();
-            line = line.child(action::<H>(p, "retry-send", opencode_i18n::t!("rune.send.retry"), move |s, tx| on_retry_send(s, &retry, tx)));
+            line = line.child(action::<H>(p, "retry-send", vcode_i18n::t!("rune.send.retry"), move |s, tx| on_retry_send(s, &retry, tx)));
             if can_edit {
                 let edit = id.to_owned();
-                line = line.child(action::<H>(p, "edit-send", opencode_i18n::t!("common.edit"), move |s, tx| on_edit_failed_send(s, &edit, tx)));
+                line = line.child(action::<H>(p, "edit-send", vcode_i18n::t!("common.edit"), move |s, tx| on_edit_failed_send(s, &edit, tx)));
             }
         }
     }

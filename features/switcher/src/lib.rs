@@ -23,16 +23,16 @@ pub mod view;
 
 use std::cell::RefCell;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::file_rank::parse_path_and_line;
-use opencode_search::fulltext::{Kind as FullTextKind, Snippet};
-use opencode_search::query::{Highlight, HighlightEvent};
-use opencode_ui::keymap::Bind;
+use vcode_kit::client::Server;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
+use vcode_search::file_rank::parse_path_and_line;
+use vcode_search::fulltext::{Kind as FullTextKind, Snippet};
+use vcode_search::query::{Highlight, HighlightEvent};
+use vcode_ui::keymap::Bind;
 use rune::machine::Seq;
 use rune::{Chord, Direction, El, Key, KeyEvent, Latest, Phase, PointerEvent, TextEdit, Tx, Waker};
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 
 pub use entries::{
     Action, COMMAND_SEARCH_ID, COMMON, COMMON_VIEW, Entry, HOME_COMMON, MATCHES, Move, RECENT, RECENT_SESSIONS, active, entries, matches, merged_roots, merged_roots_for, move_for, project_label,
@@ -47,9 +47,9 @@ pub use search_index::{
 pub use servers::RemoteSeed;
 pub use view::{dialog, highlighted, relative_time, snippet_line, snippet_line_parts, view};
 
-/// Overlay stack identifier for the command/file/session switcher (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the command/file/session switcher (`vcode_kernel::OverlayStack`).
 pub const OVERLAY_ID: &str = "dialog.switcher";
-/// Overlay stack identifier for the project/worktree/branch switcher (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the project/worktree/branch switcher (`vcode_kernel::OverlayStack`).
 pub const PROJECT_OVERLAY_ID: &str = "dialog.project_switcher";
 
 /// `SESSION_RESTORE_TIMEOUT_MS`: how long the dialog waits for a restore before it gives
@@ -115,7 +115,7 @@ pub struct SessionMarks {
 }
 
 /// Object-safe host boundary for the command/file/session palette and shared session search index.
-pub trait SwitcherHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait SwitcherHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_kernel::AppOverlays {
     fn switcher(&self) -> &Switcher;
     fn switcher_mut(&mut self) -> &mut Switcher;
     fn session_search(&self) -> &SessionSearch;
@@ -158,7 +158,7 @@ pub trait SwitcherHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback +
     fn view_runs(&self) -> u64 {
         2
     }
-    /// Shared peer waker for multi-window session index builds (defaults to [`opencode_kernel::AppEnv::waker`]).
+    /// Shared peer waker for multi-window session index builds (defaults to [`vcode_kernel::AppEnv::waker`]).
     fn peer_waker(&self) -> Option<Waker> {
         self.waker()
     }
@@ -603,7 +603,7 @@ pub fn restore_replied(host: &mut dyn SwitcherHost, id: String, ok: bool, why: &
     }
     host.switcher_mut().restore = Restore::Idle;
     if !ok {
-        let title = opencode_i18n::t!("common.requestFailed");
+        let title = vcode_i18n::t!("common.requestFailed");
         host.toast_fail(title.to_owned(), (if why.is_empty() { title } else { why }).to_owned());
         return;
     }
@@ -703,13 +703,13 @@ pub fn nav(host: &mut dyn SwitcherHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
 
 /// Percent-encodes a query parameter's value.
 pub fn encode(s: &str) -> String {
-    opencode_search::query::percent_encode(s)
+    vcode_search::query::percent_encode(s)
 }
 
 /// The message to open session `id` at from palette full-text results for `query`.
 fn found_message(host: &dyn SwitcherHost, id: &str, query: &str) -> Option<String> {
     let q = query.trim();
-    let fold = opencode_search::SearchFold::for_query(q);
+    let fold = vcode_search::SearchFold::for_query(q);
     let rows = host.palette_fulltext_rows();
     let row = rows.iter().find(|r| r.session == id)?;
     let titled = host.session(id).is_some_and(|s| fold.fold(&s.title).contains(&fold.fold(q)));
@@ -768,26 +768,26 @@ pub(crate) fn unhide_and_close(host: &mut dyn SwitcherHost, server: &ServerKey, 
 // --- Shared pure display/path helpers ---
 
 pub(crate) fn ui_direction() -> Direction {
-    match opencode_i18n::direction() {
-        opencode_i18n::Direction::Ltr => Direction::Ltr,
-        opencode_i18n::Direction::Rtl => Direction::Rtl,
+    match vcode_i18n::direction() {
+        vcode_i18n::Direction::Ltr => Direction::Ltr,
+        vcode_i18n::Direction::Rtl => Direction::Rtl,
     }
 }
 
 pub(crate) fn title_of(s: &SessionInfo) -> String {
-    if s.title.is_empty() { opencode_i18n::t!("rune.session.untitled").into() } else { s.title.clone() }
+    if s.title.is_empty() { vcode_i18n::t!("rune.session.untitled").into() } else { s.title.clone() }
 }
 
 pub(crate) fn project_or_dir(project: Option<&Project>, dir: &str) -> String {
-    project.map(|p| p.name.clone()).unwrap_or_else(|| opencode_kit::path::basename(dir).to_owned())
+    project.map(|p| p.name.clone()).unwrap_or_else(|| vcode_kit::path::basename(dir).to_owned())
 }
 
 pub(crate) fn clean_dir(raw: &str) -> String {
-    opencode_kit::path::trim(raw.trim()).to_owned()
+    vcode_kit::path::trim(raw.trim()).to_owned()
 }
 
 pub(crate) fn folder_name(dir: &str) -> String {
-    Some(opencode_kit::path::basename(dir)).filter(|n| !n.is_empty()).unwrap_or(dir).to_owned()
+    Some(vcode_kit::path::basename(dir)).filter(|n| !n.is_empty()).unwrap_or(dir).to_owned()
 }
 
 pub(crate) fn is_automation(title: &str) -> bool {
@@ -795,5 +795,5 @@ pub(crate) fn is_automation(title: &str) -> bool {
 }
 
 pub(crate) fn search_fold() -> rune_kit::search::Fold {
-    rune_kit::search::Fold::for_language(opencode_i18n::locale().tag())
+    rune_kit::search::Fold::for_language(vcode_i18n::locale().tag())
 }

@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-timeline-extras::auto_accept`
+//! Desktop host adapter for `vcode-feature-timeline-extras::auto_accept`
 //! (`features/timeline-extras`).
 
-pub use opencode_feature_timeline_extras::auto_accept::*;
+pub use vcode_feature_timeline_extras::auto_accept::*;
 
-use opencode_kit::model::Pending;
+use vcode_kit::model::Pending;
 use rune::Tx;
 
 use crate::App;
@@ -50,26 +50,26 @@ impl AutoAcceptHost for App {
 
 impl App {
     pub fn set_auto_accept(&mut self, on: bool) {
-        opencode_feature_timeline_extras::auto_accept::set_auto_accept(self, on);
+        vcode_feature_timeline_extras::auto_accept::set_auto_accept(self, on);
     }
 
     pub fn set_project_auto_accept(&mut self, project: &str, on: Option<bool>) {
-        opencode_feature_timeline_extras::auto_accept::set_project_auto_accept(self, project, on);
+        vcode_feature_timeline_extras::auto_accept::set_project_auto_accept(self, project, on);
     }
 
     pub fn auto_accepts(&self, session: &str) -> bool {
-        opencode_feature_timeline_extras::auto_accept::auto_accepts(self, session)
+        vcode_feature_timeline_extras::auto_accept::auto_accepts(self, session)
     }
 
     pub(crate) fn auto_accepting(&self) -> bool {
-        opencode_feature_timeline_extras::auto_accept::auto_accepting(self)
+        vcode_feature_timeline_extras::auto_accept::auto_accepting(self)
     }
 
     pub fn toggle_auto_accept(&mut self, tx: &mut Tx) {
-        opencode_feature_timeline_extras::auto_accept::toggle_auto_accept(self, tx);
+        vcode_feature_timeline_extras::auto_accept::toggle_auto_accept(self, tx);
     }
 
     pub(crate) fn auto_answer(&mut self, id: &str) {
-        opencode_feature_timeline_extras::auto_accept::auto_answer(self, id);
+        vcode_feature_timeline_extras::auto_accept::auto_answer(self, id);
     }
 }

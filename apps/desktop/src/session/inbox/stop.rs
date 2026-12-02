@@ -10,8 +10,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::{Ticket, TicketKind, Write};
-use opencode_kit::model::Message;
+use vcode_kit::client::{Ticket, TicketKind, Write};
+use vcode_kit::model::Message;
 use rune::machine::{Attempt, Effects, Seq};
 use serde_json::json;
 
@@ -252,14 +252,14 @@ pub fn confirmed(s: &mut App, sid: &str) {
 
 /// Stop `attempt`'s interrupt failed (`Incoming::Settled`): when it's still the session's stop,
 /// the run shows again and the toast says why.
-pub fn failed(s: &mut App, sid: &str, attempt: u32, e: &opencode_kit::wire_error::WireError) {
+pub fn failed(s: &mut App, sid: &str, attempt: u32, e: &vcode_kit::wire_error::WireError) {
     for effect in s.stops.step(sid, Event::Failed { attempt: Attempt(attempt) }) {
         if effect == (Effect::Resume { failed: true }) {
             s.running.insert(sid.to_owned());
             s.tail_moves(sid);
             crate::rewind::take_back::forget(s, sid);
             crate::windows::peer::touch(s);
-            crate::status_toast::failed_wire(s, opencode_i18n::t!("rune.stop.failed"), e);
+            crate::status_toast::failed_wire(s, vcode_i18n::t!("rune.stop.failed"), e);
         }
     }
 }
@@ -279,7 +279,7 @@ pub fn poll(s: &mut App, _clock: f64, tx: &mut rune::Tx) -> bool {
                 late = true;
                 s.running.insert(sid.clone());
                 s.tail_moves(&sid);
-                let why = if crate::reconnect::down(s) { opencode_i18n::t!("rune.stop.unreachable") } else { opencode_i18n::t!("rune.stop.unconfirmed") };
+                let why = if crate::reconnect::down(s) { vcode_i18n::t!("rune.stop.unreachable") } else { vcode_i18n::t!("rune.stop.unconfirmed") };
                 crate::status_toast::fail(s, why, "");
             }
         }

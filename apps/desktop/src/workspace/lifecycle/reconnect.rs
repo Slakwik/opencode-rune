@@ -2,9 +2,9 @@
 //! [`STREAM_IDLE`], or a read or write failed on the way (a timeout, a refusal). Everything stays
 //! on screen; once it has lasted [`QUIET`] a quiet session header label says so, and it leaves
 //! the moment the server answers again (`Incoming::Reconnected` also resyncs). The stream thread
-//! in `opencode_kit::client` retries on its own with backoff.
+//! in `vcode_kit::client` retries on its own with backoff.
 //!
-//! One [`Link`] per server (`opencode_kit::servers::link`), many at once (`Links`), as OpenCode
+//! One [`Link`] per server (`vcode_kit::servers::link`), many at once (`Links`), as OpenCode
 //! Desktop keeps one event stream and one sync state per server
 //! (`packages/app/src/runtime/server/server-sync/machine.ts`: `idle | disconnected |
 //! awaiting-handshake | live`, and `packages/client/src/solid/connection.ts`). What the stream,
@@ -14,15 +14,15 @@
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{self, Message, Part, ToolStatus};
-use opencode_kit::servers::link::{Event, Link};
+use vcode_kit::client::Request;
+use vcode_kit::model::{self, Message, Part, ToolStatus};
+use vcode_kit::servers::link::{Event, Link};
 use rune::Tx;
 
 use crate::{App, Route, Source};
 
 /// A short drop says nothing; the stream thread retries after 1 s (official `reconnectDelay`).
-pub const QUIET: f64 = opencode_kit::servers::link::QUIET;
+pub const QUIET: f64 = vcode_kit::servers::link::QUIET;
 /// The event stream is reopened after this long with nothing on it, matching official
 /// `defaultIdleTimeout = 45_000` (`packages/client/src/solid/connection.ts:35`). The server
 /// writes a keepalive every 15 s, so a healthy remote link tolerates two missed heartbeats.
@@ -118,13 +118,13 @@ pub fn request_active(s: &mut App, reset_synced: bool) {
 }
 
 /// Records a transient `Request::Active` failure and schedules an exponential-backoff retry.
-pub fn active_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn active_failed(s: &mut App, e: &vcode_kit::wire_error::WireError, tx: &mut Tx) {
     call_failed(s, e, tx);
     let delay = s.stops.active_sync.failed(*s.clock);
     tx.wake_after(Duration::from_secs_f64(delay));
 }
 
-/// A server's key (`opencode_kit::servers::ServerKey`'s text: `"sidecar"`, an address, `wsl:…`).
+/// A server's key (`vcode_kit::servers::ServerKey`'s text: `"sidecar"`, an address, `wsl:…`).
 pub type ServerId = String;
 
 /// After a reconnect, the subagents read again: their step logs give way to the fresh page when
@@ -137,7 +137,7 @@ pub enum CatchUp {
     AwaitingActive,
 }
 
-/// Every server's link (`opencode_kit::servers::link`), many at once, and the catch-up after a
+/// Every server's link (`vcode_kit::servers::link`), many at once, and the catch-up after a
 /// reconnect.
 #[derive(Default)]
 pub struct Links {
@@ -171,9 +171,9 @@ fn server_of(s: &App) -> Option<ServerId> {
     crate::launch::window_server(s)
 }
 
-/// Steps server `server`'s link (`opencode_kit::servers::link`) and carries out what it asks.
-pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::Event, tx: &mut Tx) -> bool {
-    use opencode_kit::servers::link::Effect;
+/// Steps server `server`'s link (`vcode_kit::servers::link`) and carries out what it asks.
+pub fn step_link(s: &mut App, server: &str, event: vcode_kit::servers::link::Event, tx: &mut Tx) -> bool {
+    use vcode_kit::servers::link::Effect;
     let mut state = s.services.server_links.state(server);
     let was = state.dropped();
     let opened = matches!(event, Event::StreamUp);
@@ -188,7 +188,7 @@ pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::
     // the health poll leaves it be; its dropping is the first word that the server went, and the
     // poll asks at once and again every 10 s.
     if opened || was != dropped {
-        crate::servers::health::streaming(s, &opencode_kit::servers::ServerKey::new(server), !dropped, tx);
+        crate::servers::health::streaming(s, &vcode_kit::servers::ServerKey::new(server), !dropped, tx);
     }
     let mut changed = false;
     for effect in effects {
@@ -199,8 +199,8 @@ pub fn step_link(s: &mut App, server: &str, event: opencode_kit::servers::link::
             }
             Effect::WakeAt(at) => tx.wake_after(Duration::from_secs_f64((at - *s.clock).max(0.0))),
             Effect::Reconnect => {
-                opencode_kit::client::Server::wake_reconnects();
-                crate::servers::health::nudge(s, &opencode_kit::servers::ServerKey::new(server), tx);
+                vcode_kit::client::Server::wake_reconnects();
+                crate::servers::health::nudge(s, &vcode_kit::servers::ServerKey::new(server), tx);
             }
         }
     }
@@ -213,7 +213,7 @@ pub fn link_of(s: &App, server: &str) -> Link {
 }
 
 /// The event stream dropped or failed to open (`Incoming::StreamDown`), with its typed error.
-pub fn stream_down(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn stream_down(s: &mut App, e: vcode_kit::wire_error::WireError, tx: &mut Tx) {
     let Some(server) = server_of(s) else { return };
     let now = *s.clock;
     // What was mid-text when it dropped grows again only from whole text (the barrier).
@@ -229,7 +229,7 @@ pub fn stream_down(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut
 
 /// After a network change or a wake, the server didn't answer a check (`client::streams`):
 /// offline now, said at once.
-pub fn unanswered(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+pub fn unanswered(s: &mut App, e: vcode_kit::wire_error::WireError, tx: &mut Tx) {
     let Some(server) = server_of(s) else { return };
     let now = *s.clock;
     *s.diag.status = e.to_string();
@@ -238,8 +238,8 @@ pub fn unanswered(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut 
 
 /// Another call failed: one that failed on the link itself (no connection, no answer in time,
 /// dropped), not on the server's answer, makes the link suspect.
-pub fn call_failed(s: &mut App, e: &opencode_kit::wire_error::WireError, tx: &mut Tx) {
-    use opencode_kit::wire_error::WireKind;
+pub fn call_failed(s: &mut App, e: &vcode_kit::wire_error::WireError, tx: &mut Tx) {
+    use vcode_kit::wire_error::WireKind;
     let Some(server) = server_of(s) else { return };
     if matches!(e.kind, WireKind::Unreachable(_) | WireKind::TimedOut | WireKind::Dropped(_)) {
         let now = *s.clock;
@@ -311,7 +311,7 @@ fn probed(s: &mut App, tx: &mut Tx) -> bool {
     let active_key = crate::servers::runtime::active(s).clone();
     for key in s.checkout.keys() {
         let server = key.as_str().to_owned();
-        let healthy = crate::servers::health::get(&key).is_some_and(|h| opencode_servers::health::is_healthy(Some(&h)));
+        let healthy = crate::servers::health::get(&key).is_some_and(|h| vcode_servers::health::is_healthy(Some(&h)));
         // Only treat launch's Offline phase as authoritative over a healthy probe for the active
         // server (or when the server is Unlisted); a parked server's healthy probe clears it.
         let launch_offline = s.launch.phase(&server).is_some_and(|p| {

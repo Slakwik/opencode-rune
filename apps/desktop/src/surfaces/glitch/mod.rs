@@ -8,16 +8,16 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::prompt::PathAttachment;
-use opencode_kit::prompt::Prompt;
+use vcode_kit::prompt::PathAttachment;
+use vcode_kit::prompt::Prompt;
 use rune::KeyEvent;
 use rune::rewind::{Keyed, Rewind, Scrub, Sent};
 use rune::{El, Tx};
 
 use crate::palette::Pal;
-use opencode_kit::model::Transcript;
+use vcode_kit::model::Transcript;
 
 use crate::{App, Route, Source};
 
@@ -213,12 +213,12 @@ pub fn wrap(s: &App, app: El) -> El {
         .child(overlay)
 }
 
-/// Where a bundle goes: `<data dir>/rune-opencode/glitches/<ms>`, or the temp folder in tests
+/// Where a bundle goes: `<data dir>/vcode/glitches/<ms>`, or the temp folder in tests
 /// and headless runs.
 #[cfg(not(target_arch = "wasm32"))]
 fn bundle_dir(s: &App) -> PathBuf {
     let base = if s.persists() { crate::dirs::data() } else { None };
-    base.unwrap_or_else(|| std::env::temp_dir().join("rune-opencode")).join("glitches").join(crate::wall_ms().to_string())
+    base.unwrap_or_else(|| std::env::temp_dir().join("vcode")).join("glitches").join(crate::wall_ms().to_string())
 }
 
 /// The session the bundle goes to: the open one, or the last tab from Home.
@@ -241,7 +241,7 @@ pub fn prompt(bundle: &rune::rewind::Bundle) -> Prompt {
     ];
     let summary = bundle.summary().trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(vcode_kit::client::message_id()),
         text: crate::attachments::path_lines(&summary, &attachments),
         display_text: Some(summary),
         attachments,
@@ -279,7 +279,7 @@ fn web_prompt(sent: &Sent) -> Prompt {
     }
     let summary = out.trim_end().to_owned();
     Prompt {
-        id: Some(opencode_kit::client::message_id()),
+        id: Some(vcode_kit::client::message_id()),
         text: summary.clone(),
         display_text: Some(summary),
         ..Default::default()

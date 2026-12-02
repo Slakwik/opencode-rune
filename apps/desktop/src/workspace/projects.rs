@@ -1,14 +1,14 @@
-//! Desktop host adapter for `opencode-feature-projects` (`features/projects`).
+//! Desktop host adapter for `vcode-feature-projects` (`features/projects`).
 
-pub use opencode_feature_projects::*;
+pub use vcode_feature_projects::*;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::{Request, Server, Write};
-use opencode_kit::model::{LocationInfo, Project, SessionInfo, Transcript};
-use opencode_kit::servers::{Route as KitRoute, ServerKey};
-use opencode_servers::ServerConn;
-use opencode_servers::health::Health;
-use opencode_kit::wire_error::WireError;
+use vcode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_kit::client::{Request, Server, Write};
+use vcode_kit::model::{LocationInfo, Project, SessionInfo, Transcript};
+use vcode_kit::servers::{Route as KitRoute, ServerKey};
+use vcode_servers::ServerConn;
+use vcode_servers::health::Health;
+use vcode_kit::wire_error::WireError;
 use rune::{El, FileDialogOptions, Tx};
 use serde_json::Value;
 use session_view::palette::Pal;
@@ -215,7 +215,7 @@ impl ProjectsHost for App {
         crate::servers::runtime::sidecar_stamp().hash(&mut h);
         crate::plugin_host::server_sources::version().hash(&mut h);
         crate::servers::health::version().hash(&mut h);
-        opencode_i18n::I18N.locale().hash(&mut h);
+        vcode_i18n::I18N.locale().hash(&mut h);
         match Tracked::untracked(&self.source) {
             Source::Live { server, .. } => (true, server.base.as_str()).hash(&mut h),
             Source::Fixture => (false, "").hash(&mut h),
@@ -446,7 +446,7 @@ impl App {
     }
 
     pub fn project_for_session_in(&self, s: &SessionInfo, dir: &str) -> Option<&Project> {
-        opencode_feature_projects::project_for_session_in(self, s, dir)
+        vcode_feature_projects::project_for_session_in(self, s, dir)
     }
 
     pub fn open_project_dialog(&mut self, tx: &mut Tx) {
@@ -502,7 +502,7 @@ impl Feature<App> for ProjectsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "open-project",
-                opencode_i18n::key!("command.project.open"),
+                vcode_i18n::key!("command.project.open"),
                 crate::commands::order::OPEN_PROJECT,
                 |s, tx| s.open_project_dialog(tx),
             ),
@@ -510,7 +510,7 @@ impl Feature<App> for ProjectsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "project.copyID",
-                opencode_i18n::key!("command.project.copyID"),
+                vcode_i18n::key!("command.project.copyID"),
                 crate::commands::order::COPY_PROJECT,
                 |s, tx| {
                     let id = s.active_session_id().and_then(|id| s.session(id)).map(|i| i.project.clone());

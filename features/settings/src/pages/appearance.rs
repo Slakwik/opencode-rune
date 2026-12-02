@@ -5,10 +5,10 @@
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
-use opencode_i18n::t;
-use opencode_ui::popup::PopupHost;
+use vcode_i18n::t;
+use vcode_ui::popup::PopupHost;
 use rune::{El, Family, Link, LinkPaint, Span, TextEdit, TextStyle, Tx, text};
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 
 use super::{BODY, header, page, select, select_some, text_field};
 use crate::host::SettingsHost;
@@ -136,7 +136,7 @@ fn pick_text_renderer(s: &mut dyn SettingsHost, id: &str, _tx: &mut Tx) {
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let st = s.settings();
     let f = &s.settings_pages().fonts;
-    let themes = opencode_ui::themes::all();
+    let themes = vcode_ui::themes::all();
     let desc = t!("settings.general.row.theme.description");
     let more = t!("common.learnMore");
     let theme_text = format!("{desc} {more}");
@@ -153,15 +153,15 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let zoom_pct = st.zoom_percent(current_zoom);
     let mut levels: Vec<(String, String)> = ZOOM_LEVELS
         .iter()
-        .map(|l| (format!("{}", (l * 100.0).round() as i32), opencode_i18n::percent(f64::from(*l))))
+        .map(|l| (format!("{}", (l * 100.0).round() as i32), vcode_i18n::percent(f64::from(*l))))
         .collect();
     if !levels.iter().any(|(id, _)| *id == zoom_pct) {
-        levels.push((zoom_pct.clone(), opencode_i18n::percent(f64::from(current_zoom))));
+        levels.push((zoom_pct.clone(), vcode_i18n::percent(f64::from(current_zoom))));
         levels.sort_by_key(|(id, _)| id.parse::<i32>().unwrap_or(0));
     }
     let current_theme = themes
-        .get(opencode_ui::themes::index(&st.theme))
-        .map_or(opencode_ui::themes::DEFAULT, |t| t.id.as_str());
+        .get(vcode_ui::themes::index(&st.theme))
+        .map_or(vcode_ui::themes::DEFAULT, |t| t.id.as_str());
     let face = |family: Family| {
         let mut t = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);
         t.family = family;

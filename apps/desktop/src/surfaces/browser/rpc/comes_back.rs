@@ -4,9 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use opencode_kit::browser_rpc::{AttachEffect, AttachEvent, AttachMachine, AttachState, BlockReason};
-use opencode_kit::model::BrowserGrant;
-use opencode_kit::servers::ServerKey;
+use vcode_kit::browser_rpc::{AttachEffect, AttachEvent, AttachMachine, AttachState, BlockReason};
+use vcode_kit::model::BrowserGrant;
+use vcode_kit::servers::ServerKey;
 use rune::time::Instant;
 
 use super::{BROWSER_RPC, BrowserRpcState, apply_batch_effects, session_directory};

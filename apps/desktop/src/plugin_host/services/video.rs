@@ -1,5 +1,5 @@
 //! `Video` service and `ui.video`: hardware-accelerated native video playback backed by
-//! `opencode_plugin_runtime::video::Videos` and `rune::Player`. Supports `http:`/`https:` URLs,
+//! `vcode_plugin_runtime::video::Videos` and `rune::Player`. Supports `http:`/`https:` URLs,
 //! live server `/api/...` paths, plugin-relative files, and local workspace-confined files, with
 //! optional poster images and native overlay playback controls.
 
@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_plugin_runtime::video::{ScrubEvent, VideoIntent, VideoSource, VideoStatus};
+use vcode_plugin_runtime::video::{ScrubEvent, VideoIntent, VideoSource, VideoStatus};
 use rune::{Color, Drag, El, Icon, Phase, SurfaceFit, TextStyle, Transition, Tx, el, icon, row, text};
 use rune_luau::{Data, NodeArgs};
 
@@ -178,7 +178,7 @@ pub(crate) enum ResolvedMedia {
     #[cfg(not(target_arch = "wasm32"))]
     File(PathBuf),
     #[cfg(not(target_arch = "wasm32"))]
-    AuthServer { server: opencode_kit::client::Server, path: String, ext: String },
+    AuthServer { server: vcode_kit::client::Server, path: String, ext: String },
     Invalid(String),
 }
 
@@ -431,7 +431,7 @@ fn format_time(seconds: f64) -> String {
     format!("{mins}:{secs:02}")
 }
 
-fn controls_bar(plugin: &Rc<str>, id: u32, info: &opencode_plugin_runtime::video::VideoInfo) -> El {
+fn controls_bar(plugin: &Rc<str>, id: u32, info: &vcode_plugin_runtime::video::VideoInfo) -> El {
     let playing = info.playing;
     let muted = info.muted;
     let duration = info.duration;

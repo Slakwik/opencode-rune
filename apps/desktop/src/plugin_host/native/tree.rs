@@ -209,7 +209,7 @@ pub fn view(a: &mut NodeArgs) -> Result<El, String> {
             let mut list = col().key(format!("custom-tree-{cid}")).w_full();
             for path in shown {
                 let is_sel = selected.as_deref() == Some(path.as_str());
-                let name = opencode_kit::path::basename(&path).to_owned();
+                let name = vcode_kit::path::basename(&path).to_owned();
                 let mut r = row()
                     .key(format!("ct:{path}"))
                     .w_full()
@@ -256,7 +256,7 @@ fn workspace(app: &App, p: &Pal, a: &NodeArgs, sid: &str, kinds: Rc<HashMap<Stri
     let empty = crate::files::SessionFiles::default();
     let ws = app.kernel.slots.get(&crate::files::FILES).sessions.get(sid).unwrap_or(&empty);
     if !ws.tree_load.is_ready() {
-        return col().key("files-tree-loading").w_full().grow(1.0).px(10.0).pt(8.0).child(text(opencode_i18n::t!("ui.sessionReview.image.loading")).font(UI_SMALL).color(p.muted));
+        return col().key("files-tree-loading").w_full().grow(1.0).px(10.0).pt(8.0).child(text(vcode_i18n::t!("ui.sessionReview.image.loading")).font(UI_SMALL).color(p.muted));
     }
     if filter.is_empty() {
         // Probe installed external apps off-thread as soon as the tree mounts, matching
@@ -296,7 +296,7 @@ fn workspace(app: &App, p: &Pal, a: &NodeArgs, sid: &str, kinds: Rc<HashMap<Stri
         };
         return rune::memo(
             "files-workspace-tree",
-            (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), session_view::scroller::device_scale().to_bits(), sid, selected.as_deref(), tree_hash),
+            (p.theme, p.generation, p.dark, vcode_i18n::locale().id(), session_view::scroller::device_scale().to_bits(), sid, selected.as_deref(), tree_hash),
             || crate::files::view::workspace_tree_view::<App>(p, sid, ws, selected.as_deref(), Some(kinds)),
         );
     }
@@ -343,7 +343,7 @@ fn change_tree(app: &App, p: &Pal, sid: &str, kinds: Rc<HashMap<String, String>>
         .pb(8.0)
         .growth(GrowthSpec::default())
         .role("tree")
-        .label_static(opencode_i18n::t!("settings.timeline.row.turnDiffs.title"))
+        .label_static(vcode_i18n::t!("settings.timeline.row.turnDiffs.title"))
         // One Tab stop; Up and Down move through the rows, Right and Left open, close, step in and out.
         .focus_group()
         .on_key({
@@ -423,7 +423,7 @@ fn filtered(app: &App, p: &Pal, sid: &str, query: &str, _kinds: Rc<HashMap<Strin
     let all: Vec<String> = app.kernel.slots.get(&crate::review::REVIEW).sessions.get(sid).map(|r| r.meta.iter().map(|m| m.path.clone()).collect()).unwrap_or_default();
     let found = filter_review_files(&all, query);
     if found.is_empty() {
-        return col().key("review-filter-empty").w_full().grow(1.0).px(10.0).pt(8.0).child(text(opencode_i18n::t!("rune.files.noMatches")).font(UI_SMALL).color(p.muted));
+        return col().key("review-filter-empty").w_full().grow(1.0).px(10.0).pt(8.0).child(text(vcode_i18n::t!("rune.files.noMatches")).font(UI_SMALL).color(p.muted));
     }
     let effective_highlight = highlighted
         .or_else(|| {
@@ -449,7 +449,7 @@ fn filtered(app: &App, p: &Pal, sid: &str, query: &str, _kinds: Rc<HashMap<Strin
             let meta = s.kernel.slots.get(&crate::review::REVIEW).sessions.get(&sid_rows).and_then(|sr| sr.meta.iter().find(|m| &m.path == path));
             let is_highlighted = effective_highlight.as_deref().map_or(i == 0, |h| h == path);
             let on = selected.as_deref() == Some(path.as_str()) || is_highlighted;
-            let (dir, name) = (Some(opencode_kit::path::parent(path)).filter(|d| !d.is_empty()), opencode_kit::path::basename(path));
+            let (dir, name) = (Some(vcode_kit::path::parent(path)).filter(|d| !d.is_empty()), vcode_kit::path::basename(path));
             let t = tree_icons::file(name);
             let mut r = row()
                 .w_full()

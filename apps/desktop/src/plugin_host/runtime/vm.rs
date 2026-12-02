@@ -1,4 +1,4 @@
-//! What every plugin VM gets: the `@opencode/plugin` and `@opencode/ui` modules, the app's
+//! What every plugin VM gets: the `@vcode/plugin` and `@vcode/ui` modules, the app's
 //! palette, elevations and type, its host nodes, and the hooks that start a half's setup and
 //! put the app within the bindings' reach around every entry from the UI.
 
@@ -11,8 +11,8 @@ use mlua::{Function, Lua, Table};
 use rune::{TextStyle, Tx};
 use rune_luau::{Host, LogLevel, ScriptOptions};
 
-pub use opencode_plugin_runtime::theme::palette;
-use opencode_plugin_runtime::theme::shadows;
+pub use vcode_plugin_runtime::theme::palette;
+use vcode_plugin_runtime::theme::shadows;
 
 use super::plugin::{Contribs, Half, Kind};
 use crate::App;
@@ -75,12 +75,12 @@ pub fn options(half: Rc<Half>) -> ScriptOptions {
 
 fn setup(host: &Host<'_>, half: &Rc<Half>) -> mlua::Result<()> {
     let lua = host.lua();
-    let hot = opencode_plugin_runtime::contribs::register_modules(host)?;
+    let hot = vcode_plugin_runtime::contribs::register_modules(host)?;
     let asyncs = lua.create_table()?;
     services::asyncs(host, &asyncs, half)?;
     let vmx = Rc::new(Vmx { half: half.clone(), vm: Cell::new(0), script_signal: host.script_signal()?, asyncs, warned: RefCell::default() });
     ui::virtual_list::wrap(lua, &vmx)?;
-    lua.set_named_registry_value("opencode.hot", hot)?;
+    lua.set_named_registry_value("vcode.hot", hot)?;
     lua.set_app_data(vmx);
     Ok(())
 }
@@ -89,12 +89,12 @@ fn setup(host: &Host<'_>, half: &Rc<Half>) -> mlua::Result<()> {
 fn start(lua: &Lua, module: &Table, vm: u64, kind: Kind) -> mlua::Result<()> {
     let vmx = lua.app_data_ref::<Rc<Vmx>>().map(|v| v.clone()).ok_or_else(|| mlua::Error::runtime("the plugin host isn't set up"))?;
     vmx.vm.set(vm);
-    opencode_plugin_runtime::contribs::verify_module_half(module, kind)?;
-    let fire: Function = opencode_plugin_runtime::chunk::load(lua, "return function(signal, ...) signal:Fire(...) end").call(())?;
+    vcode_plugin_runtime::contribs::verify_module_half(module, kind)?;
+    let fire: Function = vcode_plugin_runtime::chunk::load(lua, "return function(signal, ...) signal:Fire(...) end").call(())?;
     vmx.half.fire.borrow_mut().insert(vm, fire);
     *vmx.half.made.borrow_mut() = Some((vm, Contribs::default()));
     vmx.half.editors_made.set(0);
-    let hot: Table = lua.named_registry_value("opencode.hot")?;
+    let hot: Table = lua.named_registry_value("vcode.hot")?;
     let ctx = bridge::ctx::build(lua, &vmx, &hot)?;
     let setup: Function = module.raw_get("__setup")?;
     setup.call::<()>(ctx)?;
@@ -105,7 +105,7 @@ fn start(lua: &Lua, module: &Table, vm: u64, kind: Kind) -> mlua::Result<()> {
         let old_sig = vmx.half.signals.borrow().get(&(old_vm, "ctx.Disposing".to_owned())).cloned();
         if let (Some(old_fire), Some(old_sig)) = (old_fire, old_sig) {
             old_fire
-                .call::<()>((old_sig, opencode_plugin_spec::DisposeReason::Reload.as_str()))
+                .call::<()>((old_sig, vcode_plugin_spec::DisposeReason::Reload.as_str()))
                 .ok();
         }
     }

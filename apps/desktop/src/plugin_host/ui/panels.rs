@@ -6,7 +6,7 @@
 //! Its `session.panel` menu items are its entries in the `+` menu and the New tab view.
 
 use mlua::Function;
-use opencode_plugin_spec::{PanelPane, PanelSpec, PanelTab};
+use vcode_plugin_spec::{PanelPane, PanelSpec, PanelTab};
 use rune::{El, Tx, col};
 use rune_luau::Data;
 
@@ -66,7 +66,7 @@ pub fn providers(app: &App) -> Vec<PanelRegistration> {
         .listed()
         .filter_map(|(_, p)| {
             let c = p.half.contribs.borrow();
-            let items = c.menu_items.iter().any(|m| m.spec.menu == opencode_plugin_spec::MenuName::SessionPanel);
+            let items = c.menu_items.iter().any(|m| m.spec.menu == vcode_plugin_spec::MenuName::SessionPanel);
             if c.panels.is_empty() && !items {
                 return None;
             }
@@ -196,7 +196,7 @@ fn listed(app: &App, owner: &Plugin, list: &Function, plugin: &str, panel: &str,
 fn instance_tab(plugin: &str, spec: &PanelSpec, group: &'static str, t: PanelTab) -> PanelTabDesc {
     let icon = match (&t.icon, &t.file) {
         (Some(name), _) => resolve(plugin, name),
-        (None, Some(file)) => rune_theme_opencode::file_icons::file(opencode_kit::path::basename(file)),
+        (None, Some(file)) => rune_theme_opencode::file_icons::file(vcode_kit::path::basename(file)),
         (None, None) => icon_of(plugin, spec),
     };
     let mut tab = PanelTabDesc::new(t.instance, t.title).icon(icon).group(group).missing(t.missing == Some(true));
@@ -430,7 +430,7 @@ pub fn closed_info(app: &App, plugin: &str, session: &str, tab: &PanelTabDesc) -
         Some(f) => {
             let props = props(app, &all[k], session, &tab.id, false, "side", (0.0, 0.0));
             let answer = app.plugins.list[i].adopted_script().and_then(|s| cx::enter(app, || s.eval_fn::<Data>(f, props).ok()));
-            match answer.and_then(|d| d.decode::<opencode_plugin_spec::ClosedTab>().ok()) {
+            match answer.and_then(|d| d.decode::<vcode_plugin_spec::ClosedTab>().ok()) {
                 Some(c) => c,
                 None => return ClosedTabInfo::Deny,
             }
@@ -484,7 +484,7 @@ pub fn home_pane(app: &App, plugin: &str) -> Option<SessionPane> {
 
 /// The narrow-window views the plugins' panels offer the routed session (`PanelSpec.mobile`),
 /// each keyed by its panel's tab key, `<plugin>:<panel>`.
-pub fn narrow_views(app: &App) -> Vec<(String, opencode_plugin_spec::PanelMobileView)> {
+pub fn narrow_views(app: &App) -> Vec<(String, vcode_plugin_spec::PanelMobileView)> {
     let session = app.active_session_id().unwrap_or_default();
     let ids: Vec<String> = app.plugins.running().map(|(_, p)| p.manifest.id.clone()).collect();
     ids.iter()

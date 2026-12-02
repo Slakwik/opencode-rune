@@ -11,8 +11,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::attachment_id;
+use vcode_kit::client::Server;
+use vcode_kit::persistent_pty::attachment_id;
 use rune::Waker;
 use tungstenite::Message;
 use tungstenite::protocol::CloseFrame;
@@ -72,7 +72,7 @@ pub(crate) fn start(
         shared.set_status(SessionStatus::Connected);
         waker();
 
-        let console = opencode_kit::path::windows(&snapshot.info.cwd);
+        let console = vcode_kit::path::windows(&snapshot.info.cwd);
         let mut worker = Worker { conn: &mut conn, sizing: &mut sizing, grid: &mut grid, screen: &mut screen, shared: &shared, waker: &waker, id: &id, console, unflushed: false };
         let end = loop {
             let (flow, more) = worker.step(&cmd_rx, &mut socket);

@@ -2,15 +2,15 @@
 //! server can't be reached keeps its header and the switcher, and shows instead of its body
 //! "Can't reach <server>", Retry and Edit server.
 
-use opencode_i18n::t;
-use opencode_servers::settings::{self, RetryEffect, RetryEvent};
-use opencode_ui::popup::PopupHost;
-use opencode_ui::widgets;
+use vcode_i18n::t;
+use vcode_servers::settings::{self, RetryEffect, RetryEvent};
+use vcode_ui::popup::PopupHost;
+use vcode_ui::widgets;
 use rune::machine::Attempt;
 use rune::{El, Tx, col, icon, row, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::palette::{Pal, kit};
 
 use super::inventory::{self, Kind};
 use crate::host::SettingsHost;

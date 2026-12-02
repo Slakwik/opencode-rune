@@ -4,7 +4,7 @@
 //! command's keys or the menu's own accelerator, and runs what Desktop's does.
 
 use crate::popup::MenuButton as _;
-use opencode_ui::focus::FocusExt;
+use vcode_ui::focus::FocusExt;
 use rune::{El, Key, KeyEvent, Mods, Tx, icon};
 
 use rune_theme_opencode::icons as ic;
@@ -71,65 +71,65 @@ enum Keys {
 }
 
 /// One item, or a separator (`None`).
-type Row = Option<(opencode_i18n::Key, Act, Keys)>;
+type Row = Option<(vcode_i18n::Key, Act, Keys)>;
 
-const fn it(title: opencode_i18n::Key, act: Act, keys: Keys) -> Row {
+const fn it(title: vcode_i18n::Key, act: Act, keys: Keys) -> Row {
     Some((title, act, keys))
 }
 
 /// `DESKTOP_MENU`, as Windows shows it: the app menu is macOS's alone. A submenu's English
 /// name is what plugins' menubar items name it by.
-const MENUS: [(&str, opencode_i18n::Key, &[Row]); 6] = [
-    ("File", opencode_i18n::key!("desktop.menu.file"), &[
-        it(opencode_i18n::key!("desktop.menu.newSession"), Act::NewSession, Keys::Command(Bind::TabNew)),
-        it(opencode_i18n::key!("desktop.menu.settings"), Act::Settings, Keys::Command(Bind::Settings)),
-        it(opencode_i18n::key!("desktop.menu.newWindow"), Act::NewWindow, Keys::Fixed("Ctrl+Shift+N")),
+const MENUS: [(&str, vcode_i18n::Key, &[Row]); 6] = [
+    ("File", vcode_i18n::key!("desktop.menu.file"), &[
+        it(vcode_i18n::key!("desktop.menu.newSession"), Act::NewSession, Keys::Command(Bind::TabNew)),
+        it(vcode_i18n::key!("desktop.menu.settings"), Act::Settings, Keys::Command(Bind::Settings)),
+        it(vcode_i18n::key!("desktop.menu.newWindow"), Act::NewWindow, Keys::Fixed("Ctrl+Shift+N")),
         None,
-        it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::Fixed("Ctrl+Shift+W")),
+        it(vcode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::Fixed("Ctrl+Shift+W")),
     ]),
-    ("Edit", opencode_i18n::key!("desktop.menu.edit"), &[
-        it(opencode_i18n::key!("desktop.menu.undo"), Act::Edit(EditKey::Undo), Keys::Fixed("Ctrl+Z")),
-        it(opencode_i18n::key!("desktop.menu.redo"), Act::Edit(EditKey::Redo), Keys::Fixed("Ctrl+Y")),
+    ("Edit", vcode_i18n::key!("desktop.menu.edit"), &[
+        it(vcode_i18n::key!("desktop.menu.undo"), Act::Edit(EditKey::Undo), Keys::Fixed("Ctrl+Z")),
+        it(vcode_i18n::key!("desktop.menu.redo"), Act::Edit(EditKey::Redo), Keys::Fixed("Ctrl+Y")),
         None,
-        it(opencode_i18n::key!("desktop.menu.cut"), Act::Edit(EditKey::Cut), Keys::Fixed("Ctrl+X")),
-        it(opencode_i18n::key!("desktop.menu.copy"), Act::Edit(EditKey::Copy), Keys::Fixed("Ctrl+C")),
-        it(opencode_i18n::key!("desktop.menu.paste"), Act::Edit(EditKey::Paste), Keys::Fixed("Ctrl+V")),
-        it(opencode_i18n::key!("desktop.menu.delete"), Act::Edit(EditKey::Delete), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.selectAll"), Act::Edit(EditKey::SelectAll), Keys::Fixed("Ctrl+A")),
+        it(vcode_i18n::key!("desktop.menu.cut"), Act::Edit(EditKey::Cut), Keys::Fixed("Ctrl+X")),
+        it(vcode_i18n::key!("desktop.menu.copy"), Act::Edit(EditKey::Copy), Keys::Fixed("Ctrl+C")),
+        it(vcode_i18n::key!("desktop.menu.paste"), Act::Edit(EditKey::Paste), Keys::Fixed("Ctrl+V")),
+        it(vcode_i18n::key!("desktop.menu.delete"), Act::Edit(EditKey::Delete), Keys::None),
+        it(vcode_i18n::key!("desktop.menu.selectAll"), Act::Edit(EditKey::SelectAll), Keys::Fixed("Ctrl+A")),
     ]),
-    ("View", opencode_i18n::key!("desktop.menu.view"), &[
-        it(opencode_i18n::key!("desktop.menu.toggleSidebar"), Act::ToggleSidebar, Keys::Command(Bind::Sidebar)),
-        it(opencode_i18n::key!("desktop.menu.toggleTerminal"), Act::ToggleTerminal, Keys::Plugin(crate::keymap::TERMINAL_TOGGLE)),
+    ("View", vcode_i18n::key!("desktop.menu.view"), &[
+        it(vcode_i18n::key!("desktop.menu.toggleSidebar"), Act::ToggleSidebar, Keys::Command(Bind::Sidebar)),
+        it(vcode_i18n::key!("desktop.menu.toggleTerminal"), Act::ToggleTerminal, Keys::Plugin(crate::keymap::TERMINAL_TOGGLE)),
         None,
-        it(opencode_i18n::key!("desktop.menu.reload"), Act::Reload, Keys::None),
-        it(opencode_i18n::key!("desktop.menu.toggleDeveloperTools"), Act::DevTools, Keys::None),
+        it(vcode_i18n::key!("desktop.menu.reload"), Act::Reload, Keys::None),
+        it(vcode_i18n::key!("desktop.menu.toggleDeveloperTools"), Act::DevTools, Keys::None),
         None,
-        it(opencode_i18n::key!("desktop.menu.actualSize"), Act::ActualSize, Keys::Fixed("Ctrl+0")),
-        it(opencode_i18n::key!("desktop.menu.zoomIn"), Act::ZoomIn, Keys::Fixed("Ctrl++")),
-        it(opencode_i18n::key!("desktop.menu.zoomOut"), Act::ZoomOut, Keys::Fixed("Ctrl+-")),
+        it(vcode_i18n::key!("desktop.menu.actualSize"), Act::ActualSize, Keys::Fixed("Ctrl+0")),
+        it(vcode_i18n::key!("desktop.menu.zoomIn"), Act::ZoomIn, Keys::Fixed("Ctrl++")),
+        it(vcode_i18n::key!("desktop.menu.zoomOut"), Act::ZoomOut, Keys::Fixed("Ctrl+-")),
         None,
-        it(opencode_i18n::key!("desktop.menu.toggleFullScreen"), Act::FullScreen, Keys::None),
+        it(vcode_i18n::key!("desktop.menu.toggleFullScreen"), Act::FullScreen, Keys::None),
     ]),
-    ("Go", opencode_i18n::key!("desktop.menu.go"), &[
-        it(opencode_i18n::key!("desktop.menu.back"), Act::Back, Keys::Command(Bind::GoBack)),
-        it(opencode_i18n::key!("desktop.menu.forward"), Act::Forward, Keys::Command(Bind::GoForward)),
+    ("Go", vcode_i18n::key!("desktop.menu.go"), &[
+        it(vcode_i18n::key!("desktop.menu.back"), Act::Back, Keys::Command(Bind::GoBack)),
+        it(vcode_i18n::key!("desktop.menu.forward"), Act::Forward, Keys::Command(Bind::GoForward)),
         None,
-        it(opencode_i18n::key!("desktop.menu.previousSession"), Act::PreviousSession, Keys::Command(Bind::SessionPrev)),
-        it(opencode_i18n::key!("desktop.menu.nextSession"), Act::NextSession, Keys::Command(Bind::SessionNext)),
+        it(vcode_i18n::key!("desktop.menu.previousSession"), Act::PreviousSession, Keys::Command(Bind::SessionPrev)),
+        it(vcode_i18n::key!("desktop.menu.nextSession"), Act::NextSession, Keys::Command(Bind::SessionNext)),
     ]),
-    ("Window", opencode_i18n::key!("desktop.menu.window"), &[
-        it(opencode_i18n::key!("desktop.menu.minimize"), Act::Minimize, Keys::None),
-        it(opencode_i18n::key!("desktop.menu.maximize"), Act::Maximize, Keys::None),
+    ("Window", vcode_i18n::key!("desktop.menu.window"), &[
+        it(vcode_i18n::key!("desktop.menu.minimize"), Act::Minimize, Keys::None),
+        it(vcode_i18n::key!("desktop.menu.maximize"), Act::Maximize, Keys::None),
         None,
-        it(opencode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
+        it(vcode_i18n::key!("desktop.menu.closeWindow"), Act::CloseWindow, Keys::None),
     ]),
-    ("Help", opencode_i18n::key!("desktop.menu.help"), &[
-        it(opencode_i18n::key!("desktop.menu.documentation"), Act::Open("https://opencode.ai/docs"), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode"), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
+    ("Help", vcode_i18n::key!("desktop.menu.help"), &[
+        it(vcode_i18n::key!("desktop.menu.documentation"), Act::Open("https://opencode.ai/docs"), Keys::None),
+        it(vcode_i18n::key!("desktop.menu.supportForum"), Act::Open("https://discord.com/invite/opencode"), Keys::None),
+        it(vcode_i18n::key!("desktop.menu.exportLogs"), Act::ExportLogs, Keys::None),
         None,
-        it(opencode_i18n::key!("desktop.menu.shareFeedback"), Act::Open("https://github.com/anomalyco/opencode/issues/new?template=feature_request.yml"), Keys::None),
-        it(opencode_i18n::key!("desktop.menu.reportBug"), Act::Open("https://github.com/anomalyco/opencode/issues/new?template=bug_report.yml"), Keys::None),
+        it(vcode_i18n::key!("desktop.menu.shareFeedback"), Act::Open("https://github.com/anomalyco/opencode/issues/new?template=feature_request.yml"), Keys::None),
+        it(vcode_i18n::key!("desktop.menu.reportBug"), Act::Open("https://github.com/anomalyco/opencode/issues/new?template=bug_report.yml"), Keys::None),
     ]),
 ];
 
@@ -144,7 +144,7 @@ fn glyph_button(s: &App, p: &Pal) -> El {
     rune::el()
         .key(KEY)
         .role("button")
-        .label_static(opencode_i18n::t!("desktop.menu.ariaLabel"))
+        .label_static(vcode_i18n::t!("desktop.menu.ariaLabel"))
         .expanded(open)
         .size(28.0, 28.0)
         .radius(6.0)
@@ -184,7 +184,7 @@ const PLUGIN: &str = "app-menu-plugin-";
 fn menu(s: &App) -> Menu {
     let plugin_items = crate::plugin_host::menubar_items_in(Some(s));
     let menus = MENUS.iter().enumerate().map(|(m, (name, title, rows))| {
-        let title = opencode_i18n::I18N.text(*title);
+        let title = vcode_i18n::I18N.text(*title);
         let theirs: Vec<_> = plugin_items.iter().filter(|e| e.menu.eq_ignore_ascii_case(name)).collect();
         let mut placed = vec![false; theirs.len()];
         let make_plugin_item = |e: &crate::plugin_host::contrib::MenubarEntry| {
@@ -218,7 +218,7 @@ fn menu(s: &App) -> Menu {
             match row {
                 None => sub = sub.separator(),
                 Some((row_title, act, keys)) => {
-                    sub = sub.item(Item::new(id(m, r), opencode_i18n::I18N.text(*row_title)).shortcut(label(*keys)).enabled(enabled(s, *act)));
+                    sub = sub.item(Item::new(id(m, r), vcode_i18n::I18N.text(*row_title)).shortcut(label(*keys)).enabled(enabled(s, *act)));
                     let slug = act_slug(*act);
                     for (idx, entry) in theirs.iter().enumerate() {
                         if !placed[idx]
@@ -247,7 +247,7 @@ fn menu(s: &App) -> Menu {
         }
         (m, title, sub)
     });
-    menus.fold(Menu::new(opencode_i18n::t!("desktop.menu.app")).standard(W).remembers_focus().group(opencode_i18n::t!("desktop.menu.app")), |menu, (m, title, sub)| {
+    menus.fold(Menu::new(vcode_i18n::t!("desktop.menu.app")).standard(W).remembers_focus().group(vcode_i18n::t!("desktop.menu.app")), |menu, (m, title, sub)| {
         menu.submenu(format!("app-menu-{m}"), title, sub)
     })
 }

@@ -1,7 +1,7 @@
 //! Home across servers (`home/model.ts`, `home/projects/controller.tsx`,
 //! `home/sessions/load-machine.ts`):
 //! - **Selection:** which server Home focuses and which of its used projects is selected, run by
-//!   MS-1's [`opencode_kit::servers::home`] machine against the servers Home lists. The window
+//!   MS-1's [`vcode_kit::servers::home`] machine against the servers Home lists. The window
 //!   works against the selected server while Home shows (`servers::runtime::desired`).
 //! - **Servers:** each listed server's name, badge, health and used projects, read once a poll
 //!   ([`Home::servers`]) for the projects column, and each one's collapse state and whether it's
@@ -15,13 +15,13 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::{self as server_health, Health, ProbeResult};
-use opencode_servers::home::{self as machine, Selection};
-use opencode_servers::home_load::{self, Connection, Target, Timer, Unavailable};
-use opencode_platform::storage;
+use vcode_kit::model::Project;
+use vcode_kit::servers::ServerKey;
+use vcode_servers::ServerConn;
+use vcode_servers::health::{self as server_health, Health, ProbeResult};
+use vcode_servers::home::{self as machine, Selection};
+use vcode_servers::home_load::{self, Connection, Target, Timer, Unavailable};
+use vcode_platform::storage;
 use rune::machine::{Attempt, Effects};
 use rune::{TextEdit, Tx};
 use serde_json::{Map, Value, json};
@@ -159,7 +159,7 @@ thread_local! {
 }
 
 /// Desktop's global keys: `layout.home.selection`, `home.servers.collapsed` and `server.hidden`.
-pub const GLOBAL: &str = "opencode.global.dat";
+pub const GLOBAL: &str = "vcode.global.dat";
 
 fn parse_store(read: impl Fn(&str, &str) -> Option<Value>) -> Store {
     let json = |key: &str| read(GLOBAL, key).unwrap_or(Value::Null);
@@ -307,7 +307,7 @@ pub fn set_hidden(key: &ServerKey, hide: bool) {
 }
 
 /// Same as [`set_hidden`], persisting through `host` directly even when
-/// [`opencode_platform::storage::configure`] was not called.
+/// [`vcode_platform::storage::configure`] was not called.
 pub fn set_hidden_on(host: &mut dyn ProjectsHost, key: &ServerKey, hide: bool) {
     write_host(host, |s| {
         if hide {

@@ -11,9 +11,9 @@ use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
+use vcode_kernel::Slot;
+use vcode_kit::model::Project;
+use vcode_kit::servers::ServerKey;
 use rune::Tracked;
 use serde_json::json;
 
@@ -213,7 +213,7 @@ pub fn mark(s: &App, g: &Group) -> Option<Mark> {
 
 /// Reads the window's `tabs.autoGroups` row.
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = vcode_storage::window_namespace(&s.window.id);
     let collapsed: BTreeMap<String, bool> = crate::storage::json(&ns, ROW)
         .and_then(|v| v["collapsed"].as_object().map(|o| o.iter().filter_map(|(k, b)| Some((k.clone(), b.as_bool()?))).collect()))
         .unwrap_or_default();

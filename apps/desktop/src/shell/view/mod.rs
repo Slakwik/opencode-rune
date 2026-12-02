@@ -9,9 +9,9 @@ use rune::{
 };
 
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::tab::TabExt;
-use opencode_kit::model::{self, SessionInfo, Transcript};
+use vcode_ui::focus::FocusExt;
+use vcode_ui::tab::TabExt;
+use vcode_kit::model::{self, SessionInfo, Transcript};
 use crate::palette::{Elevate as _, Pal, pal};
 use crate::{App, Route, TabStatus};
 use crate::pickers::Kind;
@@ -104,9 +104,9 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     // A system contrast theme draws them in its text colour, as Desktop's `window-text` (opencode#65324).
     cx.caption_color(if p.forced { p.text } else { caption_color(p.bg_deep) });
     // Text and fields left uncoloured take the theme's text, and focusable controls without a
-    // ring of their own draw the shared one (`opencode_ui::focus`, base.css `:focus-visible`).
+    // ring of their own draw the shared one (`vcode_ui::focus`, base.css `:focus-visible`).
     cx.foreground(p.text);
-    cx.focus_ring(opencode_ui::focus::WIDTH, opencode_ui::focus::OFFSET, opencode_ui::focus::color(p));
+    cx.focus_ring(vcode_ui::focus::WIDTH, vcode_ui::focus::OFFSET, vcode_ui::focus::color(p));
     // Every button, link and tab is a Tab stop in document order, and dialogs open focused, as
     // in Desktop's DOM.
     cx.web_focus();
@@ -117,8 +117,8 @@ pub fn app(s: &App, cx: &mut Cx<App>) -> El {
     // Tooltips are Desktop's compact `Tooltip` (`tooltip.css`, `opencode#66789`), placed and timed
     // as its Kobalte: 4px 6px padding and `--line-height-compact` (16px) line-height.
     let tip = rune_kit::TooltipStyle::from_kit(crate::palette::kit(p), rune_kit::TooltipAppearance::Compact);
-    let tip_font = opencode_ui::tooltip::compact_text_style(tip.text_style());
-    let (tip_px, tip_py) = opencode_ui::tooltip::COMPACT_PADDING;
+    let tip_font = vcode_ui::tooltip::compact_text_style(tip.text_style());
+    let (tip_px, tip_py) = vcode_ui::tooltip::COMPACT_PADDING;
     cx.help_look(tip.padding(tip_px, tip_py).font(tip_font).help_look());
     // A quote's source stays lit in the timeline while its comment is written.
     cx.mark_texts(crate::quote::marks(s));
@@ -237,7 +237,7 @@ fn shell(s: &App, cx: &mut Cx<App>) -> El {
     let bar_inputs = (
         (p.theme, p.generation, p.dark),
         format!("{:?} {:?}", chrome(), cx.chrome_insets()),
-        opencode_i18n::locale().id(),
+        vcode_i18n::locale().id(),
         s.zoom.to_bits(),
         *s.sidebar_open,
         s.can_tear(),
@@ -401,26 +401,26 @@ fn shell(s: &App, cx: &mut Cx<App>) -> El {
 /// CSS `text-left` in a right-to-left window: the left edge, which a right-to-left text's
 /// `End` is. `Start` left to right.
 pub(crate) fn text_left() -> Align {
-    match opencode_i18n::direction() {
-        opencode_i18n::Direction::Ltr => Align::Start,
-        opencode_i18n::Direction::Rtl => Align::End,
+    match vcode_i18n::direction() {
+        vcode_i18n::Direction::Ltr => Align::Start,
+        vcode_i18n::Direction::Rtl => Align::End,
     }
 }
 
 /// The window's layout direction: the language's (`language.direction()`).
 pub(crate) fn ui_direction() -> rune::Direction {
-    match opencode_i18n::direction() {
-        opencode_i18n::Direction::Ltr => rune::Direction::Ltr,
-        opencode_i18n::Direction::Rtl => rune::Direction::Rtl,
+    match vcode_i18n::direction() {
+        vcode_i18n::Direction::Ltr => rune::Direction::Ltr,
+        vcode_i18n::Direction::Rtl => rune::Direction::Rtl,
     }
 }
 
 pub(crate) fn title_of(s: &SessionInfo) -> String {
-    if s.title.is_empty() { opencode_i18n::t!("rune.session.untitled").into() } else { s.title.clone() }
+    if s.title.is_empty() { vcode_i18n::t!("rune.session.untitled").into() } else { s.title.clone() }
 }
 
 pub(crate) fn project_or_dir(project: Option<&model::Project>, dir: &str) -> String {
-    project.map(|p| p.name.clone()).unwrap_or_else(|| opencode_kit::path::basename(dir).to_owned())
+    project.map(|p| p.name.clone()).unwrap_or_else(|| vcode_kit::path::basename(dir).to_owned())
 }
 
 /// The sidebar as a region: a keystroke elsewhere builds none of it. Everything it shows is
@@ -430,7 +430,7 @@ fn sidebar_region(s: &App, p: &Pal) -> El {
     let inputs = (
         (p.theme, p.generation, p.dark),
         format!("{:?}", chrome()),
-        opencode_i18n::locale().id(),
+        vcode_i18n::locale().id(),
         crate::plugin_host::surfaces_version(s),
         crate::plugin_host::ui::tooltip::slot_version_any(s, &["slot:sidebar.header:", "slot:sidebar.section:", "titlebar:"]),
         crate::keymap::overrides::version(),

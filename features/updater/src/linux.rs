@@ -17,8 +17,8 @@ use super::platform::Platform;
 use super::protocol::{APP_NAME, ARTIFACT_NAME, DEFAULT_SERVICE_URL};
 
 /// What the `.deb` and `.rpm` install as (`apps/desktop/scripts/package-linux.sh`).
-const PACKAGE: &str = "opencode-rune";
-const PACKAGED_EXE: &str = "/usr/bin/opencode-rune";
+const PACKAGE: &str = "vcode";
+const PACKAGED_EXE: &str = "/usr/bin/vcode";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Format {
@@ -53,7 +53,7 @@ pub fn platform(exe: &Path, version: &str, build_channel: &str, updates: PathBuf
     }
     let service = match feed::debug_release_url() {
         Some(url) => url,
-        None if build_channel != "local" => DEFAULT_SERVICE_URL.to_owned(),
+        None if build_channel != "local" && !DEFAULT_SERVICE_URL.is_empty() => DEFAULT_SERVICE_URL.to_owned(),
         None => return None,
     };
     if !feed::allowed_update_url(&service) {

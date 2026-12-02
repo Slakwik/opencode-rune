@@ -261,7 +261,7 @@ function extractUpstreamPrRefs(title: string, body: string): number[] {
   const text = `${title}\n${body}`
   const found = new Set<number>()
   for (const m of text.matchAll(/anomalyco\/opencode#(\d+)/gi)) found.add(Number(m[1]))
-  // Upstream opencode PRs are 5+ digits (60000+); opencode-rune PRs are 1-4 digits.
+  // Upstream opencode PRs are 5+ digits (60000+); vcode PRs are 1-4 digits.
   for (const m of text.matchAll(/(?<![A-Za-z0-9/])#(\d{5,})\b/g)) found.add(Number(m[1]))
   return [...found].sort((a, b) => a - b)
 }

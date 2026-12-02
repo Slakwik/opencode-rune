@@ -1,9 +1,9 @@
-//! Desktop host adapter for `opencode-feature-narrow` (`features/narrow`).
+//! Desktop host adapter for `vcode-feature-narrow` (`features/narrow`).
 
-pub use opencode_feature_narrow::*;
+pub use vcode_feature_narrow::*;
 
-use opencode_kernel::{Feature, KernelBuilder};
-use opencode_plugin_spec::PanelMobileKind;
+use vcode_kernel::{Feature, KernelBuilder};
+use vcode_plugin_spec::PanelMobileKind;
 use rune::{El, PointerPress, Tx};
 use session_view::palette::Pal;
 
@@ -237,7 +237,7 @@ impl Feature<App> for NarrowFeature {
 
     fn register(&self, builder: &mut KernelBuilder<App>) {
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("narrow.sheet")
+            vcode_kernel::OverlayRegistration::<App>::new("narrow.sheet")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     sheet::layer(s, p, cx)

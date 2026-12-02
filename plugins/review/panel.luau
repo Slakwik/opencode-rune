@@ -5,7 +5,7 @@
 -- unchanged lines and Unified / Split; and the preview of one file: the one picked, else the
 -- newest change. With no changes, Desktop's empty view.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local kinds = require("./kinds")
 
 local panel = {}

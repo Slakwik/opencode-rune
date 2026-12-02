@@ -7,9 +7,9 @@
 use rune::{Color, Cx, El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, el, icon, row, spacer, text};
 use rune_kit::TextInput;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::dialog::DialogSize;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::{Pal, kit};
 
 use crate::catalog;
 use crate::dialog::{self, BackTarget, Event, Frame};
@@ -35,7 +35,7 @@ fn popular_rank(id: &str) -> usize {
 
 /// Muted note beside OpenCode Go while unconnected (`providerNote`, `#65466`).
 fn provider_note(id: &str) -> Option<&'static str> {
-    (id == "opencode-go").then(|| opencode_i18n::t!("dialog.provider.opencodeGo.tagline"))
+    (id == "opencode-go").then(|| vcode_i18n::t!("dialog.provider.opencodeGo.tagline"))
 }
 
 pub struct Row {
@@ -78,9 +78,9 @@ pub fn groups(host: &dyn ConnectHost) -> Vec<(&'static str, Vec<Row>)> {
     popular.sort_by_key(|r| POPULAR.iter().position(|p| *p == r.id));
     services.sort_by(|a, b| rune::text::compare_names(&a.name, &b.name));
     [
-        (opencode_i18n::t!("dialog.provider.connected"), connected_rows),
-        (opencode_i18n::t!("dialog.provider.group.popular"), popular),
-        (opencode_i18n::t!("dialog.provider.group.services"), services),
+        (vcode_i18n::t!("dialog.provider.connected"), connected_rows),
+        (vcode_i18n::t!("dialog.provider.group.popular"), popular),
+        (vcode_i18n::t!("dialog.provider.group.services"), services),
     ]
     .into_iter()
     .filter(|(_, r)| !r.is_empty())
@@ -123,11 +123,11 @@ pub fn picker_key(host: &mut dyn ConnectHost, ev: &KeyEvent, tx: &mut Tx) -> boo
 /// The dialog's name: the list's, or the step's title.
 pub fn title(host: &dyn ConnectHost) -> String {
     let Some(open) = host.connect().dialog() else { return String::new() };
-    let Some(p) = &open.dialog.provider else { return opencode_i18n::t!("dialog.provider.title").into() };
+    let Some(p) = &open.dialog.provider else { return vcode_i18n::t!("dialog.provider.title").into() };
     let name = step_name(host, &p.id);
     match dialog::body(&open.dialog) {
-        dialog::Body::Models => opencode_i18n::t!("provider.connect.models.title", provider = name),
-        _ => opencode_i18n::t!("provider.connect.title", provider = name),
+        dialog::Body::Models => vcode_i18n::t!("provider.connect.models.title", provider = name),
+        _ => vcode_i18n::t!("provider.connect.title", provider = name),
     }
 }
 
@@ -164,7 +164,7 @@ fn set_active_on_hover(host: &mut dyn ConnectHost, id: &str, inside: bool, tx: &
 
 fn step_name(host: &dyn ConnectHost, id: &str) -> String {
     if id == dialog::CONSOLE {
-        opencode_i18n::t!("provider.connect.opencode.name").into()
+        vcode_i18n::t!("provider.connect.opencode.name").into()
     } else {
         crate::provider_name(host, id)
     }
@@ -175,7 +175,7 @@ fn remote_label(host: &dyn ConnectHost, p: &Pal, id: &str) -> Option<El> {
         return None;
     }
     let AuthHost::Remote(name) = &host.connect().dialog()?.auth_host else { return None };
-    let label = opencode_i18n::t!("provider.connect.remote.label", server = name);
+    let label = vcode_i18n::t!("provider.connect.remote.label", server = name);
     Some(
         row()
             .key("connect-remote")
@@ -184,7 +184,7 @@ fn remote_label(host: &dyn ConnectHost, p: &Pal, id: &str) -> Option<El> {
             .mr(12.0)
             .center_y()
             .gap(6.0)
-            .help(opencode_i18n::t!("provider.connect.remote.description"))
+            .help(vcode_i18n::t!("provider.connect.remote.description"))
             .child(icon(&ic::SERVER, 14.0).color(p.icon_muted))
             .child(text(label).font(TITLE).color(p.muted).truncate()),
     )
@@ -270,7 +270,7 @@ fn close_button<H: ConnectHost + 'static>(p: &Pal) -> El {
 fn close_button_shell(p: &Pal) -> El {
     el().key("connect-close")
         .role("button")
-        .label_static(opencode_i18n::t!("common.close"))
+        .label_static(vcode_i18n::t!("common.close"))
         .size(20.0, 20.0)
         .radius(4.0)
         .center()
@@ -295,7 +295,7 @@ fn header<H: ConnectHost + 'static>(s: &H, open: &Open, p: &Pal, frame: Frame) -
         Frame::Models => el(),
         Frame::Provider | Frame::Accounts => {
             let Some(provider) = open.dialog.provider.as_ref() else { return row() };
-            let root = opencode_i18n::t!("provider.connect.breadcrumb.root");
+            let root = vcode_i18n::t!("provider.connect.breadcrumb.root");
             let name = step_name(s, &provider.id);
             let target = dialog::back_target(&open.dialog).filter(|t| *t != BackTarget::Picker);
             let root_crumb = crumb::<H>(
@@ -334,8 +334,8 @@ fn build_picker_header(p: &Pal, close: El) -> El {
                 .grow(1.0)
                 .shrink()
                 .gap(2.0)
-                .child(text(opencode_i18n::t!("dialog.provider.title")).font(TITLE).color(p.text))
-                .child(text(opencode_i18n::t!("dialog.provider.description")).font(DESCRIPTION).color(p.muted)),
+                .child(text(vcode_i18n::t!("dialog.provider.title")).font(TITLE).color(p.text))
+                .child(text(vcode_i18n::t!("dialog.provider.description")).font(DESCRIPTION).color(p.muted)),
         )
         .child(close.mr(-2.0))
 }
@@ -343,7 +343,7 @@ fn build_picker_header(p: &Pal, close: El) -> El {
 fn build_provider_header(p: &Pal, root_crumb: El, provider_crumb: El, remote: Option<El>, close: El) -> El {
     let nav = row()
         .role("navigation")
-        .label_static(opencode_i18n::t!("provider.connect.breadcrumb.label"))
+        .label_static(vcode_i18n::t!("provider.connect.breadcrumb.label"))
         .grow(1.0)
         .shrink()
         .min_w(0.0)
@@ -366,8 +366,8 @@ fn build_provider_header(p: &Pal, root_crumb: El, provider_crumb: El, remote: Op
 /// The searchable list (`ProviderPicker`).
 fn picker<H: ConnectHost + 'static>(s: &H, open: &Open, p: &Pal) -> El {
     let field = TextInput::new(&open.search)
-        .placeholder(opencode_i18n::t!("common.search.placeholder"))
-        .label(opencode_i18n::t!("dialog.provider.search.placeholder"))
+        .placeholder(vcode_i18n::t!("common.search.placeholder"))
+        .label(vcode_i18n::t!("dialog.provider.search.placeholder"))
         .spellcheck(s.spellcheck())
         .leading_icon(&ic::MAGNIFYING_GLASS)
         .width(None)
@@ -411,7 +411,7 @@ fn build_picker_frame(p: &Pal, field: El, sections: Vec<El>) -> El {
         .child(rune::hairline(p.border).key("connect-search-rule").mx(-8.0));
     let mut list = col().key("connect-groups").w_full().gap(2.0).pb(32.0);
     if sections.is_empty() {
-        list = list.child(row().key("connect-empty").w_full().h(96.0).center().child(text(opencode_i18n::t!("dialog.provider.empty")).font(BODY).color(p.muted)));
+        list = list.child(row().key("connect-empty").w_full().h(96.0).center().child(text(vcode_i18n::t!("dialog.provider.empty")).font(BODY).color(p.muted)));
     } else {
         list = list.children(sections);
     }
@@ -426,7 +426,7 @@ fn build_picker_frame(p: &Pal, field: El, sections: Vec<El>) -> El {
         .gap(2.0)
         .child(search)
         // No bar, as Desktop hides it (`[scrollbar-width:none]`, `providers/connect/dialog.tsx:338`).
-        .child(opencode_ui::scroller::scroller("connect-list").hidden(col().w_full().shrink().min_h(0.0).clip_fade(0.0, 0.0, 0.0, 40.0), list))
+        .child(vcode_ui::scroller::scroller("connect-list").hidden(col().w_full().shrink().min_h(0.0).clip_fade(0.0, 0.0, 0.0, 40.0), list))
 }
 
 fn provider_row<H: ConnectHost + 'static>(p: &Pal, r: &Row, active: bool) -> El {
@@ -459,7 +459,7 @@ fn build_provider_row_shell(p: &Pal, r: &Row, active: bool) -> El {
         .child(ui::provider_mark(&r.id, p.icon).opacity(if r.disabled { 0.5 } else { 1.0 }))
         .child(text(r.name.clone()).font(BODY).color(ink).shrink().min_w(0.0).truncate());
     if r.disabled {
-        return e.child(text(opencode_i18n::t!("dialog.provider.environmentOnly")).font(BODY).color(p.faint).shrink().truncate());
+        return e.child(text(vcode_i18n::t!("dialog.provider.environmentOnly")).font(BODY).color(p.faint).shrink().truncate());
     }
     if let Some(account) = &r.account {
         e = e.child(ui::badge(p, account.clone()).shrink().min_w(0.0));
@@ -469,7 +469,7 @@ fn build_provider_row_shell(p: &Pal, r: &Row, active: bool) -> El {
     if r.needs_sign_in {
         e = e
             .child(spacer())
-            .child(text(opencode_i18n::t!("dialog.provider.needsSignIn")).key("provider-status").font(BODY).color(p.warning).pr(4.0));
+            .child(text(vcode_i18n::t!("dialog.provider.needsSignIn")).key("provider-status").font(BODY).color(p.warning).pr(4.0));
     }
     e
 }

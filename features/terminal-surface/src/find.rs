@@ -6,8 +6,8 @@
 
 use rune::{El, Key, KeyEvent, TextEdit, TextStyle, Transition, Tx, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{INSTANT, UI};
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{INSTANT, UI};
 use terminal::TerminalSnapshot;
 
 use crate::{TerminalSurfaceHost, TerminalTab, ops};
@@ -93,7 +93,7 @@ pub fn bar<H: TerminalSurfaceHost + 'static>(
 }
 
 fn field_shell(p: &Pal, field: &TextEdit) -> El {
-    opencode_ui::style::field(field, UI)
+    vcode_ui::style::field(field, UI)
         .key("terminal-find-input")
         .single_line()
         .truncate_fade()
@@ -102,7 +102,7 @@ fn field_shell(p: &Pal, field: &TextEdit) -> El {
         .min_w(0.0)
         .h(20.0)
         .color(p.text)
-        .placeholder(opencode_i18n::t!("rune.terminal.find"), p.faint)
+        .placeholder(vcode_i18n::t!("rune.terminal.find"), p.faint)
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
 }
@@ -111,7 +111,7 @@ fn close_button_shell(p: &Pal) -> El {
     row()
         .key("terminal-find-close")
         .role("button")
-        .label_static(opencode_i18n::t!("common.close"))
+        .label_static(vcode_i18n::t!("common.close"))
         .size(20.0, 20.0)
         .center()
         .radius(2.0)

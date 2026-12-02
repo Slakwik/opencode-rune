@@ -19,7 +19,7 @@ pub(super) fn first_launch(s: &mut App, tx: &mut Tx) {
     if FIRST_LAUNCH.swap(true, Ordering::Relaxed) {
         return;
     }
-    let Some(dir) = documents_dir().map(|d| d.join(opencode_i18n::t!("desktop.onboarding.defaultProject"))) else { return };
+    let Some(dir) = documents_dir().map(|d| d.join(vcode_i18n::t!("desktop.onboarding.defaultProject"))) else { return };
     if std::fs::create_dir_all(&dir).is_err() {
         return;
     }

@@ -1,9 +1,9 @@
 //! Folder confirmation dialog for untrusted project deep links
 //! (`packages/app/src/shell/deep-links/{deep-links.tsx,prompt-preview.ts}`, `opencode#65803`, `#67170`).
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized};
+use vcode_i18n::t;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized};
 use rune::{Cx, Direction, El, Key, KeyEvent, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::ButtonVariant;
 
@@ -94,7 +94,7 @@ pub(crate) fn prompt_preview(raw: Option<&str>) -> Option<String> {
 }
 
 /// `DialogOpenDeepLink` (`packages/app/src/shell/deep-links/deep-links.tsx:96-153`, `opencode#65803`, `#67170`):
-/// asks before opening a folder from an `opencode-rune://` link, showing any pre-filled prompt
+/// asks before opening a folder from an `vcode://` link, showing any pre-filled prompt
 /// preview with Cancel focused by default so a stray Enter can never open an untrusted folder.
 pub(crate) fn dialog(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
     let Some((attempt, link)) = s.services.deep_links.asking() else {

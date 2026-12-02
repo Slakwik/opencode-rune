@@ -7,7 +7,7 @@
 //! across a prompt, a notice or a steer. All of it goes by the session's one
 //! [`crate::run_state::SessionRunState`].
 
-use opencode_kit::model::{Message, Part, Retry, Transcript};
+use vcode_kit::model::{Message, Part, Retry, Transcript};
 use rune::{El, Tx, col, el, row, text};
 
 use super::parts::{META, REPLY_HOVER, chip_width, footer_top, last_reply_text, reply_meta, settled_hover, sources_of};
@@ -268,7 +268,7 @@ pub fn settled_tail<S: TimelineHost>(s: &S, p: &Pal, t: &Transcript, reply: Opti
 /// its fade stays bound on the active lane.
 fn copy_button<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, enabled: bool) -> El {
     let copy_key = format!("copy-{id}");
-    let button = row().key("copy").role("button").label_static(opencode_i18n::t!("ui.message.copyResponse"))
+    let button = row().key("copy").role("button").label_static(vcode_i18n::t!("ui.message.copyResponse"))
         .size(COPY, COPY).center().radius(4.0)
         .child(crate::copied::glyph(s, &copy_key, COPY_GLYPH, p.icon_muted));
     if enabled { copy_press(s, p, button, session, id, copy_key) } else { button.inert().a11y_hidden() }
@@ -307,7 +307,7 @@ fn meta_row(p: &Pal, items: Vec<(String, bool)>) -> El {
 /// Copy on `button`: it copies reply `id`'s words, as they stand when pressed, and ticks.
 fn copy_press<S: TimelineHost>(s: &S, p: &Pal, button: El, session: &str, id: &str, copy_key: String) -> El {
     let done = crate::copied::is_copied(s, &copy_key);
-    let label = if done { opencode_i18n::t!("ui.message.copied") } else { opencode_i18n::t!("ui.message.copyResponse") };
+    let label = if done { vcode_i18n::t!("ui.message.copied") } else { vcode_i18n::t!("ui.message.copyResponse") };
     let (session, id) = (session.to_owned(), id.to_owned());
     button.label_static(label).help(label).help_above().help_open(done)
         .focus_inset(p).hover(p.hover).press(p.pressed).hover_motion(INSTANT, INSTANT)

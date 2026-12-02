@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use opencode_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, WireFile, failure_code, new_file_id};
+use vcode_kit::browser_rpc::{Command, MAX_FILE_BYTES, Outcome, WireFile, failure_code, new_file_id};
 use serde_json::Value;
 
 use super::super::session::SessionAttachment;

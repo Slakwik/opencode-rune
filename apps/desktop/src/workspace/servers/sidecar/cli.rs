@@ -17,7 +17,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock, mpsc};
 use std::time::Duration;
 
-use opencode_servers::sidecar::ConnectMode;
+use vcode_servers::sidecar::ConnectMode;
 
 /// The first --version after an update can take several seconds while antivirus scans it
 /// (desktop-cli.ts:17).
@@ -31,7 +31,7 @@ pub(super) struct ResolvedCli {
     /// Set only when we staged a bundled binary into <data>/cli/<stage>/, so clean_stages
     /// never touches external/official-Desktop directories.
     pub(super) staged_binary: Option<PathBuf>,
-    /// True when resolved from a bundled binary or OPENCODE_DESKTOP_CLI_DEV.
+    /// True when resolved from a bundled binary or VCODE_DESKTOP_CLI_DEV.
     pub(super) bundled: bool,
 }
 
@@ -99,7 +99,7 @@ pub(super) fn resolve_fast(env: &BTreeMap<String, String>, isolated: bool) -> Op
         return Some(cli.command.clone());
     }
     if !packaged()
-        && let Some(dev_dir) = env.get("OPENCODE_DESKTOP_CLI_DEV").map(String::as_str).filter(|s| !s.is_empty())
+        && let Some(dev_dir) = env.get("VCODE_DESKTOP_CLI_DEV").map(String::as_str).filter(|s| !s.is_empty())
     {
         return Some(vec![
             "bun".into(),
@@ -128,7 +128,7 @@ pub(super) fn bundled_probe_version() -> Option<String> {
 }
 
 fn build_channel() -> &'static str {
-    option_env!("OPENCODE_RUNE_BUILD_CHANNEL").unwrap_or("dev")
+    option_env!("VCODE_BUILD_CHANNEL").unwrap_or("dev")
 }
 
 fn packaged() -> bool {
@@ -233,7 +233,7 @@ pub(super) fn clean_stages(staged_binary: &Path, keep: &[String]) {
 fn resolve_uncached(env: &BTreeMap<String, String>, isolated: bool) -> Result<ResolvedCli, String> {
     // 1. Development CLI override (desktop-cli.ts:55-68).
     if !packaged()
-        && let Some(dev_dir) = env.get("OPENCODE_DESKTOP_CLI_DEV").map(String::as_str).filter(|s| !s.is_empty())
+        && let Some(dev_dir) = env.get("VCODE_DESKTOP_CLI_DEV").map(String::as_str).filter(|s| !s.is_empty())
     {
         let version = env
             .get("OPENCODE_VERSION")
@@ -292,7 +292,7 @@ fn find_bundled_cli(isolated: bool) -> Option<PathBuf> {
     candidates.push(exe_dir.join(name));
     #[cfg(target_os = "linux")]
     if let Some(prefix) = exe_dir.parent() {
-        candidates.push(prefix.join("share").join("opencode-rune").join(name));
+        candidates.push(prefix.join("share").join("vcode").join(name));
     }
     candidates.into_iter().find(|p| p.is_file())
 }

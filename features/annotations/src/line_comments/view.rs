@@ -16,7 +16,7 @@
 
 use std::rc::Rc;
 
-use opencode_ui::popup::{Item, Menu, PopupHost, menu_button as ui_menu_button, open as ui_popup_open};
+use vcode_ui::popup::{Item, Menu, PopupHost, menu_button as ui_menu_button, open as ui_popup_open};
 use rune::{Color, Cursor, Drag, El, Icon, KeyEvent, Phase, TextEdit, TextStyle, Tx, col, el, icon, row, text};
 use session_view::dock::{Variant, button};
 use session_view::palette::{Elevate as _, Pal};
@@ -102,8 +102,8 @@ pub fn annotations<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, s
         .on_file(&spot.path)
         .filter(|c| c.selection.anchor_side() == side && c.selection.anchor_line() == line)
         .map(|c| match mode.editing(&c.id) {
-            Some(draft) if narrow => editor_v1::<H>(s, p, spot, draft, c.selection.label(), opencode_i18n::t!("common.save"), Some(&c.id)),
-            Some(draft) => editor_v2::<H>(s, p, spot, draft, opencode_i18n::t!("common.save"), Some(&c.id)),
+            Some(draft) if narrow => editor_v1::<H>(s, p, spot, draft, c.selection.label(), vcode_i18n::t!("common.save"), Some(&c.id)),
+            Some(draft) => editor_v2::<H>(s, p, spot, draft, vcode_i18n::t!("common.save"), Some(&c.id)),
             None if narrow => card_v1::<H>(s, p, spot, c),
             None => card_v2::<H>(s, p, spot, c),
         })
@@ -117,9 +117,9 @@ fn draft_box<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, side: r
     let range = mode.draft_range().filter(|r| r.anchor_side() == side && r.anchor_line() == line)?;
     let draft = mode.draft()?;
     Some(if spot.surface == Surface::Narrow {
-        editor_v1::<H>(s, p, spot, draft, range.label(), opencode_i18n::t!("ui.lineComment.submit"), None)
+        editor_v1::<H>(s, p, spot, draft, range.label(), vcode_i18n::t!("ui.lineComment.submit"), None)
     } else {
-        editor_v2::<H>(s, p, spot, draft, opencode_i18n::t!("ui.lineComment.submit"), None)
+        editor_v2::<H>(s, p, spot, draft, vcode_i18n::t!("ui.lineComment.submit"), None)
     })
 }
 
@@ -159,14 +159,14 @@ fn is_mod_only(mods: rune::Mods) -> bool {
 
 fn delivery_label(host: &dyn LineCommentsHost) -> &'static str {
     match (host.quote_session_busy(), host.quote_follow_up()) {
-        (false, _) => opencode_i18n::t!("rune.browser.comment.send"),
-        (true, crate::quote::FollowUp::Steer) => opencode_i18n::t!("rune.browser.comment.steer"),
-        (true, crate::quote::FollowUp::Queue) => opencode_i18n::t!("rune.browser.comment.queue"),
+        (false, _) => vcode_i18n::t!("rune.browser.comment.send"),
+        (true, crate::quote::FollowUp::Steer) => vcode_i18n::t!("rune.browser.comment.steer"),
+        (true, crate::quote::FollowUp::Queue) => vcode_i18n::t!("rune.browser.comment.queue"),
     }
 }
 
 fn mod_enter_keys() -> [String; 2] {
-    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { opencode_i18n::t!("common.key.ctrl").to_owned() };
+    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { vcode_i18n::t!("common.key.ctrl").to_owned() };
     [mod_key, "⏎".to_owned()]
 }
 
@@ -222,7 +222,7 @@ fn on_grip_drag(host: &mut dyn LineCommentsHost, spot: &Spot, height: f32, d: &D
 fn field_input_shell(host: &dyn LineCommentsHost, p: &Pal, draft: &Draft, style: TextStyle, placeholder: &str) -> El {
     session_view::style::field(&draft.text, style)
         .key("line-comment-field")
-        .label_static(opencode_i18n::t!("ui.lineComment.submit"))
+        .label_static(vcode_i18n::t!("ui.lineComment.submit"))
         .color(p.text)
         .w_full()
         .placeholder(placeholder.to_owned(), p.faint)
@@ -263,7 +263,7 @@ fn small_button<H: 'static>(p: &Pal, key: &str, label: &str, variant: Variant, l
 
 /// `LineCommentEditor`, default layout.
 fn editor_v2<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, draft: &Draft, submit: &str, editing: Option<&str>) -> El {
-    let input = field_input::<H>(s, p, spot, draft, V2_TEXT, opencode_i18n::t!("ui.lineComment.contextPlaceholder")).h(64.0);
+    let input = field_input::<H>(s, p, spot, draft, V2_TEXT, vcode_i18n::t!("ui.lineComment.contextPlaceholder")).h(64.0);
     let can = !draft.text.text.trim().is_empty();
     let alt = draft.field.alternate;
     let can_send = s.can_send_comment();
@@ -290,7 +290,7 @@ fn editor_v2<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, draft: 
         .key("actions")
         .gap(8.0)
         .center_y()
-        .child(small_button::<H>(p, "line-comment-cancel", opencode_i18n::t!("ui.lineComment.cancel"), Variant::Ghost, true, move |s, tx| {
+        .child(small_button::<H>(p, "line-comment-cancel", vcode_i18n::t!("ui.lineComment.cancel"), Variant::Ghost, true, move |s, tx| {
             on_cancel(s, &cancel, tx);
         }))
         .child(submit_btn);
@@ -352,7 +352,7 @@ fn card_v2<H: LineCommentsHost + 'static>(s: &H, p: &Pal, spot: &Spot, c: &LineC
 fn menu_button(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineComment, v1: bool) -> El {
     let anchor = format!("line-comment-menu-{}", c.id);
     let (spot, id, range, saved) = (spot.clone(), c.id.clone(), c.selection, c.comment.clone());
-    let label = opencode_i18n::t!("common.moreOptions");
+    let label = vcode_i18n::t!("common.moreOptions");
     let b = if v1 {
         // A ghost small IconButton whose glyph `[data-slot=icon-svg] { color: var(--white) }`
         // whitens (`line-comment-styles.ts:39-41`).
@@ -370,8 +370,8 @@ fn menu_button(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineCommen
     let menu = Menu::new(label)
         .min_width(160.0)
         .align(rune::Align::End)
-        .item(Item::new("edit", opencode_i18n::t!("common.edit")))
-        .item(Item::new("delete", opencode_i18n::t!("common.delete")));
+        .item(Item::new("edit", vcode_i18n::t!("common.edit")))
+        .item(Item::new("delete", vcode_i18n::t!("common.delete")));
     let on_pick: CommentMenuPick = Rc::new(move |host, picked, tx| {
         on_menu_pick(host, &spot, &id, range, &saved, picked, tx);
     });
@@ -388,9 +388,9 @@ fn card_v1_shell(host: &dyn LineCommentsHost, p: &Pal, spot: &Spot, c: &LineComm
     let (face, ring) = v1_face(p);
     let label = format!(
         "{}{}{}",
-        opencode_i18n::t!("ui.lineComment.label.prefix"),
+        vcode_i18n::t!("ui.lineComment.label.prefix"),
         c.selection.label(),
-        opencode_i18n::t!("ui.lineComment.label.suffix"),
+        vcode_i18n::t!("ui.lineComment.label.suffix"),
     );
     col()
         .key(format!("line-comment-{}", c.id))
@@ -465,7 +465,7 @@ fn editor_v1<H: LineCommentsHost + 'static>(
         // Focused, the border turns `border-focus` with a 1 px outline of it just outside: an
         // outline, not a shadow, still marks focus in a contrast theme (opencode#65100).
         .box_shadow(rune::Shadow { spread: 1.0, color: if focused { p.v2.border_focus } else { border }, inset: true, ..rune::Shadow::default() })
-        .child(field_input::<H>(s, p, spot, draft, V1_FIELD, opencode_i18n::t!("ui.lineComment.placeholder")).h_full())
+        .child(field_input::<H>(s, p, spot, draft, V1_FIELD, vcode_i18n::t!("ui.lineComment.placeholder")).h_full())
         .child(grip::<H>(p, spot, height));
     if focused {
         input = input.outline(1.0, 0.0, p.v2.border_focus);
@@ -477,7 +477,7 @@ fn editor_v1<H: LineCommentsHost + 'static>(
     let submit_label = if alt { delivery } else { submit };
     let submit_live = can && (!alt || can_send);
     let (cancel, send, hover) = (spot.clone(), spot.clone(), spot.clone());
-    let cancel_btn = v1_action_shell(p, border, "line-comment-cancel", opencode_i18n::t!("ui.common.cancel"), false, true)
+    let cancel_btn = v1_action_shell(p, border, "line-comment-cancel", vcode_i18n::t!("ui.common.cancel"), false, true)
         .on_press_tx(move |s: &mut H, tx: &mut Tx| on_cancel(s, &cancel, tx));
     let submit_shell = v1_action_shell(p, border, "line-comment-submit", submit_label, true, submit_live)
         .help(submit)
@@ -497,7 +497,7 @@ fn editor_v1<H: LineCommentsHost + 'static>(
     } else {
         submit_shell
     };
-    let label = format!("{}{}{}", opencode_i18n::t!("ui.lineComment.editorLabel.prefix"), lines, opencode_i18n::t!("ui.lineComment.editorLabel.suffix"));
+    let label = format!("{}{}{}", vcode_i18n::t!("ui.lineComment.editorLabel.prefix"), lines, vcode_i18n::t!("ui.lineComment.editorLabel.suffix"));
     col()
         .key(editing.map_or_else(|| "line-comment-draft".to_owned(), |id| format!("line-comment-edit-{id}")))
         .w_full()

@@ -8,7 +8,7 @@
 //! Only a live window with a person at it posts (`NotificationsHost::persists`), through
 //! `rune_notify`: Notification Center on macOS, toasts on Windows (`identify` gives the app its
 //! name and icon there), and `org.freedesktop.Notifications` on Linux (`identify` registers the
-//! display name and `opencode-rune` desktop entry). Where `rune_notify::available()` is `false`,
+//! display name and `vcode` desktop entry). Where `rune_notify::available()` is `false`,
 //! platform calls are safe no-ops.
 
 #![forbid(unsafe_code)]
@@ -20,14 +20,14 @@ pub mod plugin;
 use std::collections::VecDeque;
 use std::sync::Mutex;
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::{Tx, Waker};
 use serde_json::Value;
 
 pub use actions::{Ask, Choice, Outcome};
 pub use host::{NotificationReply, NotificationsHost};
 pub use plugin::{PLUGIN_CAP, PluginNotice, claim_plugin_notice, clear_plugin_notifications, post_plugin_os};
-pub use opencode_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKinds as Kinds};
+pub use vcode_runtime::{NotifyKind, NotifyKind as Kind, NotifyKinds, NotifyKinds as Kinds};
 
 /// Desktop's `MAX_ACTIVE_NOTIFICATIONS`.
 pub const CAP: usize = 40;
@@ -393,7 +393,7 @@ fn decide(host: &dyn NotificationsHost, ty: &str, data: &Value, sid: &str, runni
             }
             let title = host.tab_title(sid)?;
             let body = if title.is_empty() {
-                opencode_i18n::t!("notification.session.error.fallbackDescription").to_owned()
+                vcode_i18n::t!("notification.session.error.fallbackDescription").to_owned()
             } else {
                 title
             };
@@ -428,7 +428,7 @@ fn request(ty: &str, data: &Value, sid: &str) -> Option<(Kind, &'static str, Str
     }
     match form["metadata"]["kind"].as_str()? {
         "question" => Some((Kind::Question, Kind::Question.title(), session)),
-        "mcp-elicitation" => Some((Kind::Question, opencode_i18n::t!("notification.elicitation.title"), session)),
+        "mcp-elicitation" => Some((Kind::Question, vcode_i18n::t!("notification.elicitation.title"), session)),
         "websearch.provider" => Some((Kind::Permission, Kind::Permission.title(), session)),
         _ => None,
     }
@@ -603,8 +603,8 @@ pub fn clicked(click: &rune_notify::Click) {
 
 /// Gives a windowed run the app's identity before its window opens, writing nothing: on Windows
 /// the `AppUserModelID` its taskbar button groups under (the Start menu shortcut carries it too)
-/// and its toasts carry; on Linux the display name and `desktop-entry` hint (`opencode-rune`,
-/// matching `opencode-rune.desktop` and `rune::set_app_id`) so the notification daemon resolves
+/// and its toasts carry; on Linux the display name and `desktop-entry` hint (`vcode`,
+/// matching `vcode.desktop` and `rune::set_app_id`) so the notification daemon resolves
 /// the app's name and icon. On Windows, the setup registered the toasts' name and icon and the
 /// app's URL scheme for the install (`win_install::register`), and [`settle_identity`] finds out
 /// after the first frame whether this is that install. macOS takes all of it from the bundle.
@@ -617,7 +617,7 @@ pub fn identify(product: &win_install::Product, headless: bool) {
         eprintln!("notifications: {e}");
     }
     #[cfg(target_os = "linux")]
-    if let Err(e) = rune_notify::register(&rune_notify::Identity::new("opencode-rune", product.name())) {
+    if let Err(e) = rune_notify::register(&rune_notify::Identity::new("vcode", product.name())) {
         eprintln!("notifications: {e}");
     }
     #[cfg(not(any(target_os = "windows", target_os = "linux")))]

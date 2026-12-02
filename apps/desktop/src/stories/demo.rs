@@ -7,7 +7,7 @@
 use rune::{Key, KeyEvent, Mods, Tx};
 use serde_json::Value;
 
-use opencode_kit::model::{SessionInfo, Transcript};
+use vcode_kit::model::{SessionInfo, Transcript};
 
 use crate::stories::demo_script::{self, Ids};
 use crate::tabs::Tab;

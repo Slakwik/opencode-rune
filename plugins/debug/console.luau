@@ -4,7 +4,7 @@
 -- opens the file at that line) and its traceback; the target plugin's live costs; and a command
 -- bar that runs Luau in the target plugin's VM.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local console = {}
 

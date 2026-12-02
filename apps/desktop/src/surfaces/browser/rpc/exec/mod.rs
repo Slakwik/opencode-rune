@@ -20,7 +20,7 @@ pub(super) mod wake;
 use std::time::Duration;
 
 use browser_pane::policy::{extension_origin, extension_page_refusal};
-use opencode_kit::browser_rpc::{AttachEvent, Command, Outcome, TargetMeta, failure_code};
+use vcode_kit::browser_rpc::{AttachEvent, Command, Outcome, TargetMeta, failure_code};
 use rune::time::Instant;
 use rune::{Tx, Waker};
 use serde_json::Value;

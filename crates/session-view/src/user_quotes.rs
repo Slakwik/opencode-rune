@@ -5,7 +5,7 @@
 //! Desktop ships this to local and dev builds first (`inline-quotes.ts`); the others keep the
 //! comment cards (`user_parts::quotes_on_message`).
 
-use opencode_kit::model::{FileComment, NoteComment, PromptComment, Quote};
+use vcode_kit::model::{FileComment, NoteComment, PromptComment, Quote};
 use rune::{El, Span, Tx, col, el, icon, rich, row, text};
 
 use crate::TimelineHost;
@@ -31,7 +31,7 @@ fn open_key(id: &str, i: usize) -> String {
 /// Prompt `id`'s quotes and comments as the bubble holds them, when it has any. `pending`: a
 /// steer the server hasn't delivered, which reads fainter.
 pub fn view<S: TimelineHost>(s: &S, p: &Pal, id: &str, pending: bool) -> Option<El> {
-    let comments = opencode_kit::model::user_comments(id);
+    let comments = vcode_kit::model::user_comments(id);
     if comments.is_empty() {
         return None;
     }

@@ -1,5 +1,5 @@
 //! Reusable drag-and-drop host nodes (`ui.dragItem`, `ui.dropZone`, contract 1.15) backed by an
-//! explicit `DragState` state machine in a registered `opencode_kernel::Slot` and a `PLUGIN_TOP`
+//! explicit `DragState` state machine in a registered `vcode_kernel::Slot` and a `PLUGIN_TOP`
 //! drop-indicator / live-offset ghost overlay.
 
 use std::cell::RefCell;
@@ -26,7 +26,7 @@ static DRAG_GRIP_ICON: Icon = Icon {
 };
 
 /// Kernel slot holding this window's plugin drag-and-drop runtime state.
-pub(crate) static DRAG: opencode_kernel::Slot<DragRuntime> = opencode_kernel::Slot::new();
+pub(crate) static DRAG: vcode_kernel::Slot<DragRuntime> = vcode_kernel::Slot::new();
 
 /// Drop placement relative to the hovered `ui.dropZone`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

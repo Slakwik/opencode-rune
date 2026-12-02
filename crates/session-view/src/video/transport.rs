@@ -3,7 +3,7 @@
 //! keyboard focus, without a timer or Tab stop for each individual button.
 use std::rc::Rc;
 
-use opencode_ui::video_overlay::Event;
+use vcode_ui::video_overlay::Event;
 use rune::{Align, Color, El, Icon, SurfaceFit, TextStyle, Tx, col, el, icon, row, text};
 
 use super::{Clip, seek};
@@ -50,7 +50,7 @@ fn button<S: TimelineHost>(key: &'static str, label: String, content: El, width:
 
 fn controls<S: TimelineHost>(c: &Rc<Clip>, name: &str) -> El {
     let playing = c.track.continuing(&c.player);
-    let action = if playing { opencode_i18n::t!("lab.pause") } else { opencode_i18n::t!("lab.play") };
+    let action = if playing { vcode_i18n::t!("lab.pause") } else { vcode_i18n::t!("lab.play") };
     let long = c.player.duration().is_some_and(|d| d >= 3600.0);
     let compact = c.track.compact(&c.player);
     let time_w = if compact { 52.0 } else if long { 102.0 } else { 75.0 };
@@ -65,9 +65,9 @@ fn controls<S: TimelineHost>(c: &Rc<Clip>, name: &str) -> El {
     // on portrait clips, keeping the three targets and the readout apart.
     let buttons = row().key("buttons").pin(Some(0.0), None, Some(0.0), Some(0.0)).h(44.0).px(12.0).center_y()
         .child(el().w(0.0).grow(1.0).min_w(0.0))
-        .child(button::<S>("back-15", opencode_i18n::t!("rune.video.back15").into(), skip_glyph(&BACK), 44.0, c, Some(-SKIP)))
+        .child(button::<S>("back-15", vcode_i18n::t!("rune.video.back15").into(), skip_glyph(&BACK), 44.0, c, Some(-SKIP)))
         .child(button::<S>("transport", format!("{action}: {name}"), icon(if playing { &PAUSE } else { &PLAY }, 25.0).color(Color::WHITE), 52.0, c, None))
-        .child(button::<S>("forward-15", opencode_i18n::t!("rune.video.forward15").into(), skip_glyph(&AHEAD), 44.0, c, Some(SKIP)))
+        .child(button::<S>("forward-15", vcode_i18n::t!("rune.video.forward15").into(), skip_glyph(&AHEAD), 44.0, c, Some(SKIP)))
         .child(row().w(0.0).grow(1.0).min_w(time_w).justify_end().center_y().child(readout));
     let shown = c.shown();
     let hud = el().key("controls").w_full().h(HUD_HEIGHT)

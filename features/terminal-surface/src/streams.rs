@@ -61,7 +61,7 @@ pub fn cat_lines_stream(lines: usize) -> Vec<u8> {
         let module = match i % 5 {
             0 => "crates/terminal/src/render_extract.rs",
             1 => "features/terminal-surface/src/grid/mod.rs",
-            2 => "crates/opencode-kit/src/pty.rs",
+            2 => "crates/vcode-kit/src/pty.rs",
             3 => "apps/desktop/src/shell/panels/dock.rs",
             _ => "crates/rune/src/text/glyph_cache.rs",
         };

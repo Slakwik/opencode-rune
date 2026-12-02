@@ -2,8 +2,8 @@
 
 use rune::{Color, Cx, El, Icon, TextStyle, Transition, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, Loader};
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::dialog::DialogSize;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
 
 use crate::McpHost;
 

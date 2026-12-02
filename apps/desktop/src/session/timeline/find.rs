@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-find` (`features/find`).
+//! Desktop host adapter for `vcode-feature-find` (`features/find`).
 
-pub use opencode_feature_find::*;
+pub use vcode_feature_find::*;
 
 use std::borrow::Cow;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::Transcript;
+use vcode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use vcode_kit::model::Transcript;
 use rune::{KeyEvent, Tx};
 use session_view::disclosure::Disclosures;
 
@@ -148,7 +148,7 @@ impl Feature<App> for FindFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "find",
-                opencode_i18n::key!("rune.command.session.find"),
+                vcode_i18n::key!("rune.command.session.find"),
                 crate::commands::order::FIND,
                 |s, tx| s.open_find(tx),
             )

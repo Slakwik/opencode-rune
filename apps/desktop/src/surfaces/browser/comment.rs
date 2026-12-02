@@ -6,13 +6,13 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use browser_pane::PickedElement;
-use opencode_feature_annotations::quote::comment::{self, Config, Field, FieldEffect, FieldEvent, Mention};
-use opencode_feature_annotations::quote::editor::{
+use vcode_feature_annotations::quote::comment::{self, Config, Field, FieldEffect, FieldEvent, Mention};
+use vcode_feature_annotations::quote::editor::{
     self, CHECK, FollowUp, PathSearch, key_of, mention_rows, neutral_lift, prepare_path_search,
     request_path_search,
 };
-use opencode_feature_annotations::quote::QuoteHost as _;
-use opencode_ui::palette::Elevate as _;
+use vcode_feature_annotations::quote::QuoteHost as _;
+use vcode_ui::palette::Elevate as _;
 use rune::machine::{Attempt, Seq};
 use rune::{
     Color, Cursor, El, KeyEvent, Mods, Spring, TextEdit, TextStyle, Transition, Tx, Waker, col, el,
@@ -332,14 +332,14 @@ fn delivery_label(app: &App) -> &'static str {
     // Matches official `host-apis.ts:690-693` (`UP-137` `#65264`): browser comments follow Enter's
     // delivery (`send` when idle, user's follow-up setting `steer` or `queue` when working).
     match (app.quote_session_busy(), app.quote_follow_up()) {
-        (false, _) => opencode_i18n::t!("rune.browser.comment.send"),
-        (true, FollowUp::Steer) => opencode_i18n::t!("rune.browser.comment.steer"),
-        (true, FollowUp::Queue) => opencode_i18n::t!("rune.browser.comment.queue"),
+        (false, _) => vcode_i18n::t!("rune.browser.comment.send"),
+        (true, FollowUp::Steer) => vcode_i18n::t!("rune.browser.comment.steer"),
+        (true, FollowUp::Queue) => vcode_i18n::t!("rune.browser.comment.queue"),
     }
 }
 
 fn mod_enter_keys() -> [String; 2] {
-    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { opencode_i18n::t!("common.key.ctrl").to_owned() };
+    let mod_key = if cfg!(target_os = "macos") { "⌘".to_owned() } else { vcode_i18n::t!("common.key.ctrl").to_owned() };
     [mod_key, "⏎".to_owned()]
 }
 
@@ -548,12 +548,12 @@ pub fn view(s: &App, p: &Pal, tab_id: u64) -> Option<El> {
 
             let input = session_view::style::field(draft, FIELD)
                 .key("browser-comment-field")
-                .label_static(opencode_i18n::t!("rune.browser.comment.label"))
+                .label_static(vcode_i18n::t!("rune.browser.comment.label"))
                 .color(p.text)
                 .w_full()
                 .min_h(20.0)
                 .max_h(160.0)
-                .placeholder(opencode_i18n::t!("plugin.browser.comment.placeholder"), p.faint)
+                .placeholder(vcode_i18n::t!("plugin.browser.comment.placeholder"), p.faint)
                 .caret(p.text, p.selection)
                 .selection_style(p.field_selection)
                 .spellcheck(s.settings.spellcheck)
@@ -569,9 +569,9 @@ pub fn view(s: &App, p: &Pal, tab_id: u64) -> Option<El> {
             let alternate = field.alternate;
             let available = s.can_send_comment();
             let primary_label = if empty {
-                opencode_i18n::t!("rune.browser.comment.attach")
+                vcode_i18n::t!("rune.browser.comment.attach")
             } else {
-                opencode_i18n::t!("rune.browser.comment.submit")
+                vcode_i18n::t!("rune.browser.comment.submit")
             };
             let alt_label = delivery_label(s);
             let alt_keys = mod_enter_keys();
@@ -686,12 +686,12 @@ pub fn view(s: &App, p: &Pal, tab_id: u64) -> Option<El> {
 
             let input = session_view::style::field(draft, NOTE_FIELD)
                 .key("browser-note-field")
-                .label_static(opencode_i18n::t!("plugin.browser.page.add"))
+                .label_static(vcode_i18n::t!("plugin.browser.page.add"))
                 .color(p.text)
                 .w_full()
                 .min_h(64.0)
                 .max_h(160.0)
-                .placeholder(opencode_i18n::t!("rune.browser.page.placeholder"), p.faint)
+                .placeholder(vcode_i18n::t!("rune.browser.page.placeholder"), p.faint)
                 .caret(p.text, p.selection)
                 .selection_style(p.field_selection)
                 .spellcheck(s.settings.spellcheck)
@@ -707,13 +707,13 @@ pub fn view(s: &App, p: &Pal, tab_id: u64) -> Option<El> {
             let empty = draft.text.trim().is_empty();
             let alternate = field.alternate;
             let can_send = s.can_send_comment();
-            let primary_label = opencode_i18n::t!("ui.lineComment.submit");
+            let primary_label = vcode_i18n::t!("ui.lineComment.submit");
             let alt_label = delivery_label(s);
             let alt_keys = mod_enter_keys();
             let submit_label = if alternate { alt_label } else { primary_label };
             let submit_disabled = empty || (alternate && !can_send);
             #[allow(deprecated)]
-            let cancel_btn = crate::widgets::button(opencode_i18n::t!("ui.lineComment.cancel"), rune_kit::ButtonVariant::Ghost)
+            let cancel_btn = crate::widgets::button(vcode_i18n::t!("ui.lineComment.cancel"), rune_kit::ButtonVariant::Ghost)
                 .size(rune_kit::ButtonSize::Small)
                 .on_press(|app: &mut App| app.close_browser_overlay())
                 .build(k)

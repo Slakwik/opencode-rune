@@ -3,7 +3,7 @@
 -- `packages/gui-plugins/src/browser/panel.tsx:1214-1323` (`live-browser-menu-dark.png`,
 -- `live-browser-more-tools-dark.png`).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local options = {}
 

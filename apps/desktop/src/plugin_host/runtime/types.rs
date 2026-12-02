@@ -1,13 +1,13 @@
-//! `opencode-desktop --write-plugin-types <dir>`: writes what a plugin author's editor needs
-//! beside their plugins (`opencode.d.luau`, `types/*.luau`, `.luaurc`, `plugin.schema.json`,
-//! `opencode-selene.yml`), generated from the contract this app implements, and exits.
+//! `vcode-desktop --write-plugin-types <dir>`: writes what a plugin author's editor needs
+//! beside their plugins (`vcode.d.luau`, `types/*.luau`, `.luaurc`, `plugin.schema.json`,
+//! `vcode-selene.yml`), generated from the contract this app implements, and exits.
 
 use std::path::Path;
 
 /// Writes the files into `dir`; the paths written, or why it stopped.
 pub fn write(dir: &Path) -> Result<Vec<String>, String> {
     let mut wrote = Vec::new();
-    for (rel, content) in opencode_plugin_spec::AUTHOR_FILES {
+    for (rel, content) in vcode_plugin_spec::AUTHOR_FILES {
         let path = dir.join(rel);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
@@ -26,7 +26,7 @@ pub fn from_args() -> bool {
             for p in paths {
                 println!("wrote {p}");
             }
-            println!("contract {}", opencode_plugin_spec::CONTRACT);
+            println!("contract {}", vcode_plugin_spec::CONTRACT);
         }
         Err(e) => eprintln!("--write-plugin-types: {e}"),
     }

@@ -29,7 +29,7 @@ pub(crate) mod plain;
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 
-use opencode_kit::model::{self, ToolStatus};
+use vcode_kit::model::{self, ToolStatus};
 use rune::{El, col, el, row, text};
 use serde_json::Value;
 
@@ -166,14 +166,14 @@ pub fn shows_body<S: TimelineHost>(s: &S, cx: Ctx, c: &Call) -> bool {
 /// Like [`shows_body`], with `after_changes` indicating whether a flat `execute` call's Output
 /// row moved after its script file changes (`opencode#66509`).
 pub fn shows_body_with<S: TimelineHost>(s: &S, cx: Ctx, c: &Call, after_changes: bool) -> bool {
-    let cx = if opencode_kit::model::shell_message(c.metadata) { Ctx { live: true, ..cx } } else { cx };
+    let cx = if vcode_kit::model::shell_message(c.metadata) { Ctx { live: true, ..cx } } else { cx };
     let stopped_shell = matches!(c.name, "shell" | "bash") && crate::activity::rules::stopped(c.status, c.metadata);
     let script_error = c.name == "execute" && c.metadata["scriptError"].as_bool() == Some(true);
     if *c.status == ToolStatus::Error && (script_error || c.name != "execute") && !stopped_shell {
         return crate::disclosure::is_open(s, &key(c.id), default_open(s, c));
     }
     match c.name {
-        "shell" if opencode_kit::model::shell_message(c.metadata) => {
+        "shell" if vcode_kit::model::shell_message(c.metadata) => {
             let has_err = matches!(c.metadata["status"].as_str(), Some("timeout" | "killed"))
                 || (c.metadata["status"].as_str() == Some("exited") && c.metadata["exit"].as_i64().is_some_and(|e| e != 0));
             has_err || matches!(log::Excerpt::new(console::current_output(s, c)), log::Excerpt::Ends { .. }) || Display::of(s, cx, c, true).open()
@@ -215,7 +215,7 @@ pub fn view<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
 pub fn view_with<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call, after_changes: bool) -> El {
     // A shell command run from the composer runs whether or not its session does: its title
     // shimmers while the command runs (`SessionShellMessage` passes its own status).
-    let cx = if opencode_kit::model::shell_message(c.metadata) { Ctx { live: true, ..cx } } else { cx };
+    let cx = if vcode_kit::model::shell_message(c.metadata) { Ctx { live: true, ..cx } } else { cx };
     let build = || {
         // A command the user stopped shows as one that ran, its row saying it was stopped
         // (`ToolDisplay`'s `stopped`).
@@ -225,7 +225,7 @@ pub fn view_with<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call, after_chang
             return error::card(s, p, cx.session, c);
         }
         match c.name {
-            "shell" if opencode_kit::model::shell_message(c.metadata) => shell_message(s, p, cx, c),
+            "shell" if vcode_kit::model::shell_message(c.metadata) => shell_message(s, p, cx, c),
             "shell" | "bash" => console::shell(s, p, cx, c),
             // Under `full_codemode`, keep scripts as one flat Execute block (`tool-display.tsx:84,102`,
             // `opencode#67434`); a stopped flat script draws as completed rather than failed.
@@ -263,16 +263,16 @@ fn shell_message<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let call = if Display::of(s, cx, c, true).open() { call.self_start() } else { call.w_full() };
     let call = call.child(console::shell(s, p, cx, c));
     let error = match c.metadata["status"].as_str() {
-        Some("timeout") => opencode_i18n::t!("ui.tool.shell.timeout").to_string(),
-        Some("killed") => opencode_i18n::t!("ui.tool.shell.cancelled").to_string(),
+        Some("timeout") => vcode_i18n::t!("ui.tool.shell.timeout").to_string(),
+        Some("killed") => vcode_i18n::t!("ui.tool.shell.cancelled").to_string(),
         Some("exited") if c.metadata["exit"].as_i64().is_some_and(|e| e != 0) => {
-            opencode_i18n::t!("ui.tool.shell.exit", code = c.metadata["exit"].to_string()).to_string()
+            vcode_i18n::t!("ui.tool.shell.exit", code = c.metadata["exit"].to_string()).to_string()
         }
         _ => return call,
     };
     // The card is a failed call of its own, with the command as its subtitle.
     let id = format!("{}-error", c.id);
-    let metadata = opencode_kit::model::tool_error_metadata(&error);
+    let metadata = vcode_kit::model::tool_error_metadata(&error);
     let failed = Call { id: &id, name: c.name, status: &ToolStatus::Error, input: c.input, metadata: &metadata };
     // Desktop's card stays shut until pressed (`ToolErrorCard` without `defaultOpen`); the
     // command and its card are as wide as the wider of them.
@@ -292,7 +292,7 @@ fn cached_with<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call], after_c
         return build();
     }
     let mut h = std::hash::DefaultHasher::new();
-    (cx.session, cx.live, cx.sticky.to_bits(), crate::scroller::device_scale().to_bits(), p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none(), s.reduced_motion(), s.session_directory(cx.session), s.timeline_detail()).hash(&mut h);
+    (cx.session, cx.live, cx.sticky.to_bits(), crate::scroller::device_scale().to_bits(), p.theme, p.generation, p.dark, vcode_i18n::locale().id(), crate::style::hover_none(), s.reduced_motion(), s.session_directory(cx.session), s.timeline_detail()).hash(&mut h);
     let flatten = s.flatten_code_mode();
     let flat = s.full_codemode(cx.session) && !flatten;
     (s.full_codemode(cx.session), flatten, after_changes).hash(&mut h);
@@ -621,5 +621,5 @@ pub fn directory<S: TimelineHost>(s: &S, session: &str, path: &str) -> Option<St
 
 /// "1 file", "3 files" (`ui.common.file`).
 pub fn files_count(n: usize) -> String {
-    format!("{n} {}", opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.common.file"), n as u64))
+    format!("{n} {}", vcode_i18n::plural_text(vcode_i18n::plural_key!("ui.common.file"), n as u64))
 }

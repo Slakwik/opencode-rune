@@ -54,7 +54,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page: El, with_header: bo
             // A long transcript's projection fills in above its newest rows on the frame after its first.
             let inputs = (
                 (p.theme, p.generation, p.dark),
-                opencode_i18n::locale().id(),
+                vcode_i18n::locale().id(),
                 format!("{:?}", super::chrome::chrome()),
                 content_w.to_bits(),
                 with_header,
@@ -82,7 +82,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page: El, with_header: bo
                 // The header scrolls with the timeline and sticks over its top (`virtualizer.tsx:1175`).
                 // A session its server hasn't listed yet (a launch offline) is named by what its tab saved.
                 let saved = s.session(shown).is_none().then(|| s.tabs.iter().find(|t| t.id == shown && t.kind == crate::tabs::TabKind::Session && !t.title.is_empty())).flatten().map(|t| {
-                    opencode_kit::model::SessionInfo { id: t.id.clone(), title: t.title.clone(), directory: t.directory.clone(), ..Default::default() }
+                    vcode_kit::model::SessionInfo { id: t.id.clone(), title: t.title.clone(), directory: t.directory.clone(), ..Default::default() }
                 });
                 let head = with_header.then(|| header(s, p, s.session(shown).or(saved.as_ref()), t));
                 let scroll = session_view::timeline::timeline(s, p, shown, t, lane, head);
@@ -111,7 +111,7 @@ pub(super) fn session_body(s: &App, p: &Pal, id: &str, page: El, with_header: bo
             let head = with_header.then(|| {
                 let t = rune::Tracked::untracked(&s.transcripts).get(id).filter(|_| !s.loading_session(id));
                 let saved = s.session(id).is_none().then(|| s.tabs.iter().find(|t| t.id == id && t.kind == crate::tabs::TabKind::Session && !t.title.is_empty())).flatten().map(|t| {
-                    opencode_kit::model::SessionInfo { id: t.id.clone(), title: t.title.clone(), directory: t.directory.clone(), ..Default::default() }
+                    vcode_kit::model::SessionInfo { id: t.id.clone(), title: t.title.clone(), directory: t.directory.clone(), ..Default::default() }
                 });
                 header(s, p, s.session(id).or(saved.as_ref()), t)
             });

@@ -5,7 +5,7 @@
 use super::grouping::{Grouping, Ordering, Status, groupings};
 use super::*;
 use crate::popup::{self, Item, Menu};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// The trigger's key, which the menu opens under.
 pub(super) const TRIGGER: &str = "customize-options";

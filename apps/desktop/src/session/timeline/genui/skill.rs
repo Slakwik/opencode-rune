@@ -15,13 +15,13 @@ pub fn render() -> String {
     writeln!(out, "name: rune-ui").ok();
     writeln!(
         out,
-        "description: \"Write ```ui outlines that render as native frames, rows, chat threads, key-value facts, statuses, and controls in OpenCode (Rune) replies. Use when showing a UI mockup, product flow, before-and-after layout, settings screen, or status summary to a user in OpenCode (Rune).\""
+        "description: \"Write ```ui outlines that render as native frames, rows, chat threads, key-value facts, statuses, and controls in vcode replies. Use when showing a UI mockup, product flow, before-and-after layout, settings screen, or status summary to a user in vcode.\""
     )
     .ok();
     writeln!(out, "---\n\n# Generative UI outlines (`ui`)\n").ok();
     writeln!(
         out,
-        "In OpenCode (Rune), a ```` ```ui ```` code fence in a chat reply renders as native UI parts instead of a raw code block. Surround it with ordinary Markdown prose, headings, or code fences as needed.\n"
+        "In vcode, a ```` ```ui ```` code fence in a chat reply renders as native UI parts instead of a raw code block. Surround it with ordinary Markdown prose, headings, or code fences as needed.\n"
     )
     .ok();
     writeln!(out, "## Rules\n").ok();
@@ -97,7 +97,7 @@ pub fn maybe_cli() -> bool {
             Some(name) => match docs(Some(name)) {
                 Ok(text) => print!("{text}"),
                 Err(err) => {
-                    eprintln!("opencode-desktop: {err}");
+                    eprintln!("vcode-desktop: {err}");
                     exit(1);
                 }
             },
@@ -106,7 +106,7 @@ pub fn maybe_cli() -> bool {
     }
     if let Some(pos) = args.iter().position(|a| a == "--check-ui") {
         let Some(path) = args.get(pos + 1) else {
-            eprintln!("usage: opencode-desktop --check-ui <FILE|->");
+            eprintln!("usage: vcode-desktop --check-ui <FILE|->");
             exit(2);
         };
         let src = if path == "-" {
@@ -117,7 +117,7 @@ pub fn maybe_cli() -> bool {
         let src = match src {
             Ok(s) => s,
             Err(err) => {
-                eprintln!("opencode-desktop: {path}: {err}");
+                eprintln!("vcode-desktop: {path}: {err}");
                 exit(1);
             }
         };

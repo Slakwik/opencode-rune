@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates assets/theme.json from @opencode/ui's v2 tokens.
+"""Regenerates assets/theme.json from @vcode/ui's v2 tokens.
 
 usage: tools/theme.py <opencode>/packages/ui/src/styles/tokens > assets/theme.json
 

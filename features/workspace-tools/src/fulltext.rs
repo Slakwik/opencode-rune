@@ -1,7 +1,7 @@
 //! Full text (better-search.md tier 2): message text kept on this device, searched by the storage
-//! lane's tables (`opencode_storage::native::search`, STORAGE-4). They hold the copy of each
+//! lane's tables (`vcode_storage::native::search`, STORAGE-4). They hold the copy of each
 //! recently shown session (its last 200 messages), every tab's draft and the queued prompts, and
-//! answer a query with up to 250 of the newest rows that match; `opencode_search::fulltext` ranks
+//! answer a query with up to 250 of the newest rows that match; `vcode_search::fulltext` ranks
 //! them, two at most a session. The palette and Home's search each keep one, which asks for a
 //! query of two characters or more; the newest question wins (`SearchSurface`).
 //!
@@ -11,10 +11,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_search::SearchFold;
-use opencode_search::fulltext::{self, Kind, Snippet};
-use opencode_storage::Storage;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_search::SearchFold;
+use vcode_search::fulltext::{self, Kind, Snippet};
+use vcode_storage::Storage;
 
 /// The fewest characters a question has: one letter matches nearly every message.
 const MIN_CHARS: usize = 2;
@@ -24,7 +24,7 @@ const SNIPPET: usize = 90;
 pub const ROWS: usize = 20;
 
 /// Object-safe host boundary for local full-text message search across the palette and Home surfaces.
-pub trait FulltextHost: opencode_kernel::AppEnv {
+pub trait FulltextHost: vcode_kernel::AppEnv {
     fn fulltext(&self) -> &Surfaces;
     fn fulltext_mut(&mut self) -> &mut Surfaces;
 
@@ -175,7 +175,7 @@ impl State {
             (State::Asking { query, shown }, Event::Landed { query: answered, rows: Err(why) }) if answered == query => {
                 // Said once, when it turns off, not on every question.
                 if !matches!(shown, Last::Off) {
-                    eprintln!("opencode-rune: message text isn't searched: {why}");
+                    eprintln!("vcode: message text isn't searched: {why}");
                 }
                 *self = State::Off { query };
                 None
@@ -210,7 +210,7 @@ pub struct FullText {
     /// Answers from the storage thread, for the window's next poll.
     inbox: Arc<Mutex<Vec<Landed>>>,
     #[cfg(not(target_arch = "wasm32"))]
-    surface: opencode_storage::native::search::SearchSurface,
+    surface: vcode_storage::native::search::SearchSurface,
 }
 
 #[derive(Default)]
@@ -345,7 +345,7 @@ pub fn poll_fulltext(host: &mut dyn FulltextHost) -> bool {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn fulltext_ask(host: &dyn FulltextHost, which: Surface, query: String) {
-    use opencode_storage::native::search::Scope;
+    use vcode_storage::native::search::Scope;
     let ft = host.fulltext().get(which);
     let (surface, inbox, wake) = (ft.surface.clone(), ft.inbox.clone(), host.waker());
     let scope = Scope {
@@ -359,8 +359,8 @@ fn fulltext_ask(host: &dyn FulltextHost, which: Surface, query: String) {
             let hits = result
                 .map(|(coverage, hits)| {
                     let coverage = match coverage {
-                        opencode_storage::native::search::Coverage::Complete => Coverage::Complete,
-                        opencode_storage::native::search::Coverage::Partial => Coverage::Partial,
+                        vcode_storage::native::search::Coverage::Complete => Coverage::Complete,
+                        vcode_storage::native::search::Coverage::Partial => Coverage::Partial,
                     };
                     (
                         coverage,

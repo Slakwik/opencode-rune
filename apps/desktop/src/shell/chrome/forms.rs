@@ -1,6 +1,6 @@
 //! Answering open permission requests and structured forms (`Pending`).
 
-use opencode_kit::model::Pending;
+use vcode_kit::model::Pending;
 use rune::TextEdit;
 use serde_json::Value;
 

@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::Waker;
 use rune::time::Instant;
 

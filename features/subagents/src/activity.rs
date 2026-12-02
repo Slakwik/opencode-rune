@@ -28,18 +28,18 @@ pub struct Summary {
 /// combined accessible label: each group joins the rest via `session.activity.summary`, omitting
 /// empty groups (`activitySummary` in `packages/app/src/runtime/i18n/language.tsx`).
 pub fn summary(subs: usize, scr: usize, sh: usize) -> Summary {
-    let subagents = opencode_i18n::plural!("session.activity.subagents", subs);
-    let scripts = opencode_i18n::plural!("session.activity.scripts", scr);
-    let shells = opencode_i18n::plural!("session.activity.shells", sh);
+    let subagents = vcode_i18n::plural!("session.activity.subagents", subs);
+    let scripts = vcode_i18n::plural!("session.activity.scripts", scr);
+    let shells = vcode_i18n::plural!("session.activity.shells", sh);
     // The summary's words between its two counts, in the language's order.
-    let template = opencode_i18n::t!("session.activity.summary", subagents = "\u{1}", shells = "\u{2}");
+    let template = vcode_i18n::t!("session.activity.summary", subagents = "\u{1}", shells = "\u{2}");
     let between = template.split(['\u{1}', '\u{2}']).nth(1).unwrap_or("").trim().to_owned();
     let groups = [(subs, &subagents), (scr, &scripts), (sh, &shells)];
     let label = groups.iter().rev().filter(|(n, _)| *n > 0).fold(String::new(), |rest, (_, group)| {
         if rest.is_empty() {
             (*group).clone()
         } else {
-            opencode_i18n::t!("session.activity.summary", subagents = (*group).clone(), shells = rest).to_string()
+            vcode_i18n::t!("session.activity.summary", subagents = (*group).clone(), shells = rest).to_string()
         }
     });
     Summary { subagents, scripts, shells, between, label }

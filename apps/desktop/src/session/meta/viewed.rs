@@ -11,11 +11,11 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kernel::Slot;
-use opencode_kit::client::{Ticket, TicketKind, Write};
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::{WireError, WireKind};
+use vcode_kernel::Slot;
+use vcode_kit::client::{Ticket, TicketKind, Write};
+use vcode_kit::model::SessionInfo;
+use vcode_kit::servers::ServerKey;
+use vcode_kit::wire_error::{WireError, WireKind};
 use rune::Tx;
 
 use crate::{App, Route, Source};

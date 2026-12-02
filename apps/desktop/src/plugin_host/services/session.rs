@@ -5,7 +5,7 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune::Tx;
 use rune_luau::Data;
 
@@ -16,8 +16,8 @@ use super::{lazy_signals, method, record, snapshot, with_app};
 use crate::App;
 use crate::plugin_host::cx::{self, Dep};
 use crate::plugin_host::machines::{Fetched, TicketEffect, TicketEvent};
-use opencode_plugin_runtime::luau::{resource_value, split_items, version_hash};
-pub use opencode_plugin_runtime::luau::encode_uri;
+use vcode_plugin_runtime::luau::{resource_value, split_items, version_hash};
+pub use vcode_plugin_runtime::luau::encode_uri;
 use crate::plugin_host::vm::Vmx;
 
 pub fn build(lua: &Lua, vmx: &Rc<Vmx>, name: &str, t: &Table) -> mlua::Result<()> {
@@ -146,7 +146,7 @@ impl Stamp {
 
 #[derive(PartialEq, Eq)]
 pub(crate) struct UsageInputs {
-    server: opencode_kit::servers::ServerKey,
+    server: vcode_kit::servers::ServerKey,
     transcripts: Stamp,
     window: Stamp,
     revert: Option<String>,
@@ -158,9 +158,9 @@ pub(crate) type CachedUsage = (UsageInputs, Option<usize>);
 /// Session `info`'s step whose tokens fill the context window (`session_view::usage`).
 fn last_usage_for<'a>(
     app: &'a App,
-    info: &'a opencode_kit::model::SessionInfo,
-    t: Option<&'a opencode_kit::model::Transcript>,
-) -> Option<(&'a opencode_kit::model::Assistant, &'a opencode_kit::model::Tokens)> {
+    info: &'a vcode_kit::model::SessionInfo,
+    t: Option<&'a vcode_kit::model::Transcript>,
+) -> Option<(&'a vcode_kit::model::Assistant, &'a vcode_kit::model::Tokens)> {
     let t = t?;
     let id = info.id.as_str();
     let key = UsageInputs {
@@ -178,7 +178,7 @@ fn last_usage_for<'a>(
 }
 
 /// Session `id`'s step whose tokens fill the context window (`session_view::usage`).
-fn last_usage<'a>(app: &'a App, id: &str) -> Option<(&'a opencode_kit::model::Assistant, &'a opencode_kit::model::Tokens)> {
+fn last_usage<'a>(app: &'a App, id: &str) -> Option<(&'a vcode_kit::model::Assistant, &'a vcode_kit::model::Tokens)> {
     let info = app.session(id)?;
     let t = rune::Tracked::untracked(&app.transcripts).get(&info.id);
     last_usage_for(app, info, t)
@@ -187,25 +187,25 @@ fn last_usage<'a>(app: &'a App, id: &str) -> Option<(&'a opencode_kit::model::As
 /// Session `info`'s project ID as Desktop's `MountedSession.project` resolves it
 /// (`mounted-session.ts:297-301`, `session/model.ts:129-137`): a listed project matching the
 /// session (`project_for_session`), else a non-`"global"` raw `projectID`.
-fn session_project_id<'a>(app: &'a App, info: &'a opencode_kit::model::SessionInfo) -> Option<&'a str> {
+fn session_project_id<'a>(app: &'a App, info: &'a vcode_kit::model::SessionInfo) -> Option<&'a str> {
     app.project_for_session(info)
         .map(|p| p.id.as_str())
         .or_else(|| (!info.project.is_empty() && info.project != "global").then_some(info.project.as_str()))
 }
 
 /// HTTP status code of `t`'s last assistant reply failure, when it failed with one.
-pub(super) fn last_error_status(t: Option<&opencode_kit::model::Transcript>) -> Option<u16> {
+pub(super) fn last_error_status(t: Option<&vcode_kit::model::Transcript>) -> Option<u16> {
     last_assistant(t)?.failure.as_ref()?.status
 }
 
 /// Whether `t`'s last assistant reply failed (HTTP or non-HTTP error, excluding user aborts).
-pub(super) fn has_assistant_failure(t: Option<&opencode_kit::model::Transcript>) -> bool {
+pub(super) fn has_assistant_failure(t: Option<&vcode_kit::model::Transcript>) -> bool {
     last_assistant(t).is_some_and(|a| a.failure.as_ref().is_some_and(|f| f.kind != "aborted"))
 }
 
-fn last_assistant(t: Option<&opencode_kit::model::Transcript>) -> Option<&opencode_kit::model::Assistant> {
+fn last_assistant(t: Option<&vcode_kit::model::Transcript>) -> Option<&vcode_kit::model::Assistant> {
     t?.messages.iter().rev().find_map(|m| match m {
-        opencode_kit::model::Message::Assistant(a) => Some(a),
+        vcode_kit::model::Message::Assistant(a) => Some(a),
         _ => None,
     })
 }
@@ -220,7 +220,7 @@ pub fn session_version(app: &App, id: &str) -> u64 {
 
 /// Fast path for bulk `Sessions.Changed` sweeps that already hold `info` and a precomputed
 /// `subtree_running` bit, avoiding repeated catalog lookups and ancestor walks per session.
-pub(super) fn session_version_for(app: &App, info: &opencode_kit::model::SessionInfo, busy: bool) -> u64 {
+pub(super) fn session_version_for(app: &App, info: &vcode_kit::model::SessionInfo, busy: bool) -> u64 {
     let id = info.id.as_str();
     let t = rune::Tracked::untracked(&app.transcripts).get(id);
     let last = last_usage_for(app, info, t);
@@ -248,14 +248,14 @@ fn messages_version(app: &App, id: &str) -> u64 {
 fn messages_version_for(
     app: &App,
     updated: Option<i64>,
-    t: Option<&opencode_kit::model::Transcript>,
+    t: Option<&vcode_kit::model::Transcript>,
     id: &str,
 ) -> u64 {
     let mut h = std::hash::DefaultHasher::new();
     updated.hash(&mut h);
     if let Some(m) = t.and_then(|t| t.messages.last()) {
         m.id().hash(&mut h);
-        if let opencode_kit::model::Message::Assistant(a) = m {
+        if let vcode_kit::model::Message::Assistant(a) = m {
             a.completed.hash(&mut h);
         }
     }
@@ -275,7 +275,7 @@ fn session_value(lua: &Lua, app: &App, id: &str) -> mlua::Result<Value> {
 
 /// A server's key as plugins name it (`ServerInfo.key`): `local` for the app's own (its
 /// `ServerScope`), else its key.
-pub fn server_id(key: &opencode_kit::servers::ServerKey) -> String {
+pub fn server_id(key: &vcode_kit::servers::ServerKey) -> String {
     key.scope().as_str().to_owned()
 }
 
@@ -535,7 +535,7 @@ fn server(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
             }
             for TicketEffect::Fetch(asked) in effects {
                 let (plugin, path, key) = (plugin.to_string(), path.clone(), key.clone());
-                let fetch_from = move |srv: &opencode_kit::client::Server| {
+                let fetch_from = move |srv: &vcode_kit::client::Server| {
                     // A server still loading its plugins answers `/api/skill` with 503 for a while.
                     srv.get_text_ready(&path)
                         .map(|text| {
@@ -606,7 +606,7 @@ fn server(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
             if !window || active.is_sidecar() {
                 return Ok(own);
             }
-            Ok(opencode_servers::health::version(crate::servers::health::get(active).as_ref()).map(str::to_owned))
+            Ok(vcode_servers::health::version(crate::servers::health::get(active).as_ref()).map(str::to_owned))
         })
     })?;
     method(lua, t, "IsLocal", move |_, ()| {
@@ -638,7 +638,7 @@ fn server(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
 }
 
 /// A cached read's key: its server's, then its path (`(ServerKey, path)`).
-fn resource_key(server: &opencode_kit::servers::ServerKey, path: &str) -> String {
+fn resource_key(server: &vcode_kit::servers::ServerKey, path: &str) -> String {
     format!("{server}\n{path}")
 }
 
@@ -681,7 +681,7 @@ fn servers(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
                         _ => None,
                     };
                     let local = x.key.is_sidecar() || x.connection.as_ref().is_some_and(|c| c.local(own.as_deref()));
-                    let version = opencode_servers::health::version(x.health.as_ref()).map(str::to_owned);
+                    let version = vcode_servers::health::version(x.health.as_ref()).map(str::to_owned);
                     (server_id(&x.key), x.name.clone(), label, state, local, window && x.key == active, version)
                 })
                 .collect();
@@ -710,7 +710,7 @@ fn servers(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     })?;
     method(lua, t, "Health", |lua, key: String| {
         cx::read(Dep::Servers);
-        let key = if key == opencode_kit::servers::ServerScope::LOCAL { opencode_kit::servers::ServerKey::sidecar() } else { opencode_kit::servers::ServerKey::new(&key) };
+        let key = if key == vcode_kit::servers::ServerScope::LOCAL { vcode_kit::servers::ServerKey::sidecar() } else { vcode_kit::servers::ServerKey::new(&key) };
         let data = crate::plugin_host::surfaces::health_data(crate::servers::health::get(&key).as_ref());
         mlua::IntoLua::into_lua(data, lua)
     })?;

@@ -1,20 +1,20 @@
 //! Stop before the model has answered takes the prompt back into the composer, as Desktop's
 //! does (opencode#65505: `packages/app/src/session/composer/adapter.ts:57-70`,
 //! `session/revert.ts:289-309`). Each session's is a [`TakeBack`] machine
-//! (`opencode_runtime::machines::take_back`); this carries out what it asks.
+//! (`vcode_runtime::machines::take_back`); this carries out what it asks.
 //!
 //! Desktop waits for the run to settle and then reads the session's messages. Here the run's own
 //! end on the event stream is that moment: every event before it has been applied, so what the
 //! prompt was answered with is all there. The commit still waits on the server first.
 
-use opencode_kit::client::{Ticket, TicketKind, Write};
-use opencode_kit::model::{Message, NoticeKind, Part};
-use opencode_runtime::machines::take_back::{Effect, Event, Prompt};
+use vcode_kit::client::{Ticket, TicketKind, Write};
+use vcode_kit::model::{Message, NoticeKind, Part};
+use vcode_runtime::machines::take_back::{Effect, Event, Prompt};
 use rune::machine::Attempt;
 
 use super::{RewindHost, SavedDraft, draft_from_message};
 
-pub type TakeBack = opencode_runtime::machines::take_back::TakeBack<SavedDraft>;
+pub type TakeBack = vcode_runtime::machines::take_back::TakeBack<SavedDraft>;
 
 /// The latest prompt (its id and text), unless the model has already answered it with text or a
 /// tool call, or something else has run since: a shell command, a compaction and a synthetic

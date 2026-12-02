@@ -10,11 +10,11 @@ use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::Duration;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::model::{SessionInfo, parse_session};
+use vcode_kit::model::{SessionInfo, parse_session};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
@@ -58,7 +58,7 @@ enum LookupOutcome {
     NotFound,
 }
 
-pub(crate) static LOOKUPS: opencode_kernel::Slot<SessionLookups> = opencode_kernel::Slot::new();
+pub(crate) static LOOKUPS: vcode_kernel::Slot<SessionLookups> = vcode_kernel::Slot::new();
 
 /// Resolves `session_id` across servers (own server first, then listed servers, queried in
 /// parallel with a 15-second overall timeout) and opens it (under its root session tab for
@@ -67,7 +67,7 @@ pub(crate) static LOOKUPS: opencode_kernel::Slot<SessionLookups> = opencode_kern
 pub(super) fn open_session(s: &mut App, session_id: String, tx: &mut Tx) -> bool {
     if !s.live() {
         let Some(key) = crate::servers::runtime::session_server_key(s, &session_id) else {
-            crate::status_toast::say(s, opencode_i18n::t!("session.error.notFound"), "");
+            crate::status_toast::say(s, vcode_i18n::t!("session.error.notFound"), "");
             return true;
         };
         s.close_settings();
@@ -285,7 +285,7 @@ pub(super) fn poll_session_lookups(s: &mut App, tx: &mut Tx) -> bool {
             true
         }
         LookupOutcome::NotFound => {
-            crate::status_toast::say(s, opencode_i18n::t!("session.error.notFound"), "");
+            crate::status_toast::say(s, vcode_i18n::t!("session.error.notFound"), "");
             true
         }
     }

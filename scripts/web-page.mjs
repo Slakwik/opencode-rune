@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url"
 const out = process.argv[2]
 if (!out) throw new Error("usage: node scripts/web-page.mjs <built folder>")
 const root = fileURLToPath(new URL("..", import.meta.url))
-const locales = join(root, "crates", "opencode-i18n", "locales")
+const locales = join(root, "crates", "vcode-i18n", "locales")
 const SHARED = ["common.connect", "common.ok"]
 
 const wasm = readFileSync(join(out, "app_bg.wasm"))

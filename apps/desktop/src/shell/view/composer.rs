@@ -1,11 +1,11 @@
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::Attachment;
+use vcode_kit::client::PathAttachment;
+use vcode_kit::model::Attachment;
 use rune::{KeyEvent, TextEdit, Transition};
 pub use session_view::composer::{ComposerHost, shows_whole_prompt};
 
 use super::narrow::{self, Agent};
 use super::*;
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 pub(super) mod touch;
 
@@ -25,7 +25,7 @@ pub(super) fn composer_dock(s: &App, p: &Pal) -> El {
     let touch_server_ver = touch.then(|| (crate::servers::runtime::version(), crate::servers::health::version()));
     let inputs = (
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
+        vcode_i18n::locale().id(),
         session_view::style::dock_w().to_bits(),
         (touch, session_view::style::hover_none(), touch_server_ver),
         (s.narrow(), s.layout.narrow.sm()),
@@ -106,7 +106,7 @@ impl session_view::dock::DockHost for App {
     fn dock_mut(&mut self) -> &mut session_view::dock::Dock {
         self.kernel.slots.get_mut(&crate::question::QUESTION)
     }
-    fn dock_pending(&self, id: &str) -> Vec<opencode_kit::model::Pending> {
+    fn dock_pending(&self, id: &str) -> Vec<vcode_kit::model::Pending> {
         self.pending_for(id).into_iter().cloned().collect()
     }
     fn dock_parent(&self, id: &str) -> Option<String> {
@@ -521,7 +521,7 @@ mod badge_scenes {
         s.open_picker(crate::pickers::Kind::Model);
         s.choose_picker(&key);
         if let Some(left) = left {
-            let label = opencode_i18n::t!("usage.budget.left", amount = opencode_i18n::usd(left, 2));
+            let label = vcode_i18n::t!("usage.budget.left", amount = vcode_i18n::usd(left, 2));
             let mut badges = HashMap::new();
             badges.insert(key, (label, left <= 0.0, Some(left)));
             s.plugins.set_model_badges("scene", 0, badges);

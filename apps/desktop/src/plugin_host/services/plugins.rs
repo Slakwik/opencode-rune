@@ -1,11 +1,11 @@
 //! Desktop `Plugins` admin service (`Plugins:ListAsync`, `Plugins:CheckUpdatesAsync`,
-//! `Plugins:UpdateAsync`), wired directly to `opencode_kit::client::Server` plugin endpoints.
+//! `Plugins:UpdateAsync`), wired directly to `vcode_kit::client::Server` plugin endpoints.
 
 use std::rc::Rc;
 
 use mlua::{Lua, MultiValue, Table};
-use opencode_kit::client::PluginEndpoint;
-use opencode_kit::model::{PluginInfo, PluginSource, PluginState};
+use vcode_kit::client::PluginEndpoint;
+use vcode_kit::model::{PluginInfo, PluginSource, PluginState};
 use rune_luau::{Completer, Data, Host};
 
 use super::{async_method, map};
@@ -40,7 +40,7 @@ fn args<T: mlua::FromLuaMulti>(lua: &Lua, args: MultiValue) -> mlua::Result<T> {
     T::from_lua_multi(args, lua)
 }
 
-fn run_on_server(app_half: bool, fallback: Data, done: Completer, work: impl FnOnce(&opencode_kit::client::Server) -> Data + Send + 'static) {
+fn run_on_server(app_half: bool, fallback: Data, done: Completer, work: impl FnOnce(&vcode_kit::client::Server) -> Data + Send + 'static) {
     if app_half {
         if let Some(own) = crate::servers::runtime::own_server() {
             crate::plugin_host::tasks::run(move || done.complete(work(&own)));

@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use opencode_kit::browser_rpc::{Command, Outcome, failure_code};
+use vcode_kit::browser_rpc::{Command, Outcome, failure_code};
 use rune::time::Instant;
 use serde_json::Value;
 

@@ -40,7 +40,7 @@ rune_register::register!(crate::stories::STORY_LIST: crate::stories::Story = [
 
 fn providers_with_accounts(s: &mut App) {
     use crate::connect::catalog::ProviderInfo;
-    use opencode_kit::integration::{Connection, Integration};
+    use vcode_kit::integration::{Connection, Integration};
     let account = |id: &str, label: &str| Connection { credential: true, id: id.into(), label: label.into(), method: "oauth".into(), status: None };
     let integration = |id: &str, name: &str, connections| Integration { id: id.into(), name: name.into(), connections, ..Default::default() };
     let provider = |id: &str, name: &str, via: Option<&str>| ProviderInfo { id: id.into(), name: name.into(), integration: via.map(str::to_owned) };
@@ -85,7 +85,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
     ("settings-extensions", |s| on(s, Page::Extensions)),
     // Extensions > Plugins matching official `app-dialog-settings--plugins` story (#64511).
     ("settings-extensions-plugins", |s| {
-        use opencode_kit::model::{PluginFeatures, PluginInfo, PluginSource, PluginState};
+        use vcode_kit::model::{PluginFeatures, PluginInfo, PluginSource, PluginState};
         on(s, Page::Extensions);
         let sp = s.kernel.slots.get_mut(&super::SETTINGS_PAGES);
         sp.tab = super::pages::ExtensionsTab::Plugins;
@@ -151,7 +151,7 @@ rune_register::register!(crate::scenes::SCENE_LIST: crate::scenes::Scene = [
             super::pages::providers::Event::Ask(super::pages::providers::Removal::Provider {
                 id: "anthropic".into(),
                 name: "Anthropic".into(),
-                description: opencode_i18n::t!("settings.providers.disconnect.description").into(),
+                description: vcode_i18n::t!("settings.providers.disconnect.description").into(),
             }),
             &mut rune::Tx::default(),
         );

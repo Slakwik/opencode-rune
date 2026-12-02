@@ -12,7 +12,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError};
 
-use opencode_kit::client::PreviewAbort;
+use vcode_kit::client::PreviewAbort;
 
 const FETCH_WORKERS: usize = 8;
 const FETCH_QUEUE_CAP: usize = 64;

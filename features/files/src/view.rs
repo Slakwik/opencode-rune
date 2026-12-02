@@ -6,15 +6,15 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_ui::keymap::Bind;
-use opencode_ui::panel_chrome as chrome;
-use opencode_ui::popup::{Item, Menu};
+use vcode_ui::keymap::Bind;
+use vcode_ui::panel_chrome as chrome;
+use vcode_ui::popup::{Item, Menu};
 use rune::{Anim, Color, El, GrowthSpec, KeyEvent, PointerPress, ScrollPos, TextEdit, Tx, col, el, icon, row, text};
 use rune_kit::diff::FileStatus;
 use rune_theme_opencode::icons as ic;
 use rune_theme_opencode::tree_icons;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI_MED, UI_SMALL};
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{UI_MED, UI_SMALL};
 
 use crate::{FilesHost, SessionFiles, ops};
 
@@ -81,12 +81,12 @@ pub(crate) fn open_in_menu(host: &dyn FilesHost, with_current: bool) -> Menu {
         .into_iter()
         .map(|opt| Item::new(opt.item_id, opt.label).app_icon(opt.icon).checked(opt.checked));
     // menu-v2 content is at least 160 pt wide (`menu.css`).
-    Menu::new(opencode_i18n::t!("plugin.file.open.in"))
+    Menu::new(vcode_i18n::t!("plugin.file.open.in"))
         .min_width(160.0)
-        .group(opencode_i18n::t!("plugin.file.open.in"))
+        .group(vcode_i18n::t!("plugin.file.open.in"))
         .items(apps)
         .separator()
-        .item(Item::new("copy", opencode_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY))
+        .item(Item::new("copy", vcode_i18n::t!("plugin.file.open.copyPath")).weak_icon(&ic::COPY))
 }
 
 fn open_tree_context_menu(host: &mut dyn FilesHost, rel: &str, press: PointerPress, tx: &mut Tx) {
@@ -138,7 +138,7 @@ pub fn files_sidebar<H: FilesHost + 'static>(
         "files-filter",
         &s.files().filter,
         "files-filter-inner",
-        opencode_i18n::t!("ui.sessionReviewV2.filterFiles"),
+        vcode_i18n::t!("ui.sessionReviewV2.filterFiles"),
         filter_edit::<H>,
         |s: &mut H, tx: &mut Tx| ops::submit_files_filter(s, tx),
         |s: &mut H, tx: &mut Tx| on_filter_clear(s, tx),
@@ -156,7 +156,7 @@ pub fn files_sidebar<H: FilesHost + 'static>(
             .grow(1.0)
             .px(10.0)
             .pt(8.0)
-            .child(text(opencode_i18n::t!("ui.sessionReview.image.loading")).font(UI_SMALL).color(p.muted))
+            .child(text(vcode_i18n::t!("ui.sessionReview.image.loading")).font(UI_SMALL).color(p.muted))
     } else if s.files().filter.text.trim().is_empty() {
         workspace_tree_view::<H>(p, session_id, ws, active_path, None)
     } else {
@@ -202,7 +202,7 @@ pub fn workspace_tree_view<H: FilesHost + 'static>(
         .pb(8.0)
         .growth(GrowthSpec::default())
         .role("tree")
-        .label_static(opencode_i18n::t!("rune.files.tree"))
+        .label_static(vcode_i18n::t!("rune.files.tree"))
         // One Tab stop; Up and Down move through the rows, Right and Left open and close a folder
         // or step into and out of it, as a native tree does.
         .focus_group()
@@ -328,7 +328,7 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
             .grow(1.0)
             .px(16.0)
             .pt(18.0)
-            .child(text(opencode_i18n::t!("palette.empty")).font(UI_SMALL).color(p.muted));
+            .child(text(vcode_i18n::t!("palette.empty")).font(UI_SMALL).color(p.muted));
     }
     let count = filtered.len();
     // The keys are the paths found, so they're the version too.
@@ -359,7 +359,7 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
                     .map_or(i == 0, |hp| hp == path);
                 let active = act_owned.as_deref() == Some(path.as_str());
                 let on = active || highlighted;
-                let name = opencode_kit::path::basename(path);
+                let name = vcode_kit::path::basename(path);
                 let dir = &path[..path.len() - name.len()];
                 let (click_p, dbl_p) = (path.clone(), path.clone());
                 let t = tree_icons::file(name);
@@ -404,7 +404,7 @@ pub fn filtered_files_view<H: FilesHost + 'static>(
     // The filter's flat list isn't Pierre's tree: it scrolls in the sidebar's own viewport
     // (`padding: 4px 8px 12px; overflow: auto`, session-ui `session-review-v2.css`), with
     // `scrollbar.css`'s bar, so its rows reach the pane's 8 px inset.
-    let scroll = opencode_ui::scroller::scroller("files-filter-scroll").build::<H>(p, col().w_full().grow(1.0).min_h(0.0), list);
+    let scroll = vcode_ui::scroller::scroller("files-filter-scroll").build::<H>(p, col().w_full().grow(1.0).min_h(0.0), list);
     col().w_full().grow(1.0).min_h(0.0).child(scroll)
 }
 
@@ -419,8 +419,8 @@ pub fn tree_scroll<H: 'static>(p: &Pal, key: &str, sid: &str, rows: El) -> El {
         .grow(1.0)
         .min_h(0.0)
         .on_scroll_offset(move |at: ScrollPos| TREE_SCROLLS.with_borrow_mut(|m| drop(m.insert(watched.clone(), [at.offset[1], at.viewport[1], at.max[1]]))));
-    let scroll = opencode_ui::scroller::scroller(key)
-        .bar(opencode_ui::scroller::Bar::Tree { fg: p.muted, bg: p.bg_base })
+    let scroll = vcode_ui::scroller::scroller(key)
+        .bar(vcode_ui::scroller::Bar::Tree { fg: p.muted, bg: p.bg_base })
         .build::<H>(p, viewport, rows);
     col().w_full().grow(1.0).min_h(0.0).child(scroll)
 }

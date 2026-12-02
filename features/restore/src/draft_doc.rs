@@ -13,8 +13,8 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::sync::{Arc, Mutex, Weak};
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment};
+use vcode_kit::client::PathAttachment;
+use vcode_kit::model::{Attachment, PromptComment};
 use serde_json::{Value, json};
 
 use crate::{ContextFile, Parked, RestoreHost};

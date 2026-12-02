@@ -11,7 +11,7 @@ mod keys;
 mod view;
 
 use browser_pane::{DialogKind, PermissionDecision};
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
 use rune::{KeyEvent, TextEdit, Tx};
 
 use crate::App;

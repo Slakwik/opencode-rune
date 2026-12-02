@@ -124,7 +124,7 @@ fn identity_key(p: &Product) -> String {
 }
 
 /// Gives `opencode://` back to OpenCode Desktop when an earlier Rune build took it: the scheme
-/// still starts an `opencode-desktop.exe` (any Rune build, in any folder) or a program that's
+/// still starts an `vcode-desktop.exe` (any Rune build, in any folder) or a program that's
 /// gone. It points at OpenCode Desktop's executable when OpenCode Desktop is installed (found from
 /// its own Apps & features entry: OpenCode, then Beta, then Dev), as OpenCode Desktop registers it
 /// (`app.setAsDefaultProtocolClient`), and is removed otherwise. Any other program's stays.
@@ -137,7 +137,7 @@ pub fn hand_back_opencode() -> Option<String> {
         return None;
     }
     CURRENT_USER.remove_tree(&path).ok()?;
-    let Some(official) = opencode_desktop() else { return Some(format!("removed HKCU\\{path} (it started {})", program.display())) };
+    let Some(official) = vcode_desktop() else { return Some(format!("removed HKCU\\{path} (it started {})", program.display())) };
     let key = CURRENT_USER.create(&path).ok()?;
     let written = key.set_string("", format!("URL:{OPENCODE_SCHEME}")).is_ok()
         && key.set_string("URL Protocol", "").is_ok()
@@ -146,7 +146,7 @@ pub fn hand_back_opencode() -> Option<String> {
 }
 
 /// OpenCode Desktop's executable, from its Apps & features entry: OpenCode, then Beta, then Dev.
-fn opencode_desktop() -> Option<PathBuf> {
+fn vcode_desktop() -> Option<PathBuf> {
     let uninstall = CURRENT_USER.open(UNINSTALL).ok()?;
     let rank = |exe: &Path| match exe.file_name().map(|n| n.to_string_lossy().to_lowercase()).as_deref() {
         Some("opencode.exe") => Some(0),

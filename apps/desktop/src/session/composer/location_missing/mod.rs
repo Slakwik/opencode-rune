@@ -17,9 +17,9 @@ mod view;
 
 use std::time::Duration;
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::wire_error::{WireError, WireKind};
+use vcode_i18n::t;
+use vcode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kit::wire_error::{WireError, WireKind};
 use rune::machine::{Attempt, Effects};
 use rune::Tx;
 use serde_json::{Value, json};
@@ -35,7 +35,7 @@ pub(crate) static LOCATION_MISSING: Slot<LocationMissing> = Slot::new();
 
 /// Desktop's global storage name: every window's, all of it in the boot record, so a launch has
 /// it before its first frame with no read of its own.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "rune.location.missing";
 /// The folders kept; the oldest goes first.
 const KNOWN_MAX: usize = 32;
@@ -101,7 +101,7 @@ fn subject(s: &App) -> Option<Subject> {
 
 /// Whether the server's event stream is up (`connection.status() === "connected"`).
 fn connected(s: &App, server: &str) -> bool {
-    use opencode_kit::servers::link::Link;
+    use vcode_kit::servers::link::Link;
     s.live() && matches!(crate::reconnect::link_of(s, server), Link::Online | Link::Suspect { .. })
 }
 
@@ -434,7 +434,7 @@ fn scene(s: &mut App, state: card::State) {
         x.directory = directory.clone();
     }
     // The project is a Git checkout, so Choose worktree shows.
-    let _ = opencode_kit::model::parse_project(&json!({ "id": info.project, "canonical": root, "name": name, "vcs": "git" }));
+    let _ = vcode_kit::model::parse_project(&json!({ "id": info.project, "canonical": root, "name": name, "vcs": "git" }));
     let made: Vec<String> = (1..=3).map(|n| format!("{}/.worktrees/feature-{n:02}", root.trim_end_matches('/'))).collect();
     s.worktrees_listed(info.project.clone(), made.clone(), made);
     let st = s.kernel.slots.get_mut(&LOCATION_MISSING);

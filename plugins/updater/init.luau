@@ -7,7 +7,7 @@
 -- carry their notes, and What's New after an update. The host's updater does the work
 -- (`Updater`); this window's own requests follow `machine.luau` (`window-machine.ts`).
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local machine = require("@self/machine")
 local action = require("@self/action")
 local whatsnew = require("@self/whatsnew")

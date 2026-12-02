@@ -5,7 +5,7 @@
 -- `card` sits on the new tab page. Once an import brought something, the offer says so in its place
 -- for 5 s or until closed. Nothing shows where no other browser is installed.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local signins = {}
 

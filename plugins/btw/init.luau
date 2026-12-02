@@ -5,7 +5,7 @@
 -- it runs, then the answer as a reply, or why it failed with Retry. Each tab's chat is kept in
 -- the session's store until the tab closes.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local machine = require("@self/machine")
 local panel = require("@self/panel")
 

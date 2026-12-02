@@ -5,7 +5,7 @@
 -- binary placeholder with why; the rest open in the host (`Office:OpenAsync`), whose engines lay
 -- them out on a thread of their own and draw their pages as vectors at the display's scale.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local machine = require("@self/machine")
 local view = require("@self/view")
 

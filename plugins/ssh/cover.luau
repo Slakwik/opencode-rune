@@ -4,7 +4,7 @@
 -- why to reconnect, the last error, and Reconnect (Authenticate while it waits for a sign-in;
 -- a spinner and "Connecting to SSH server" while it connects). The tab stays mounted under it.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local command = require("./command")
 
 local cover = {}

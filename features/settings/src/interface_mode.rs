@@ -3,8 +3,8 @@
 //! (opencode#65800), each a window that shows only its navigation over its name. Picking one
 //! switches the shell live, around the Settings page, while you watch.
 
-use opencode_i18n::t;
-use opencode_ui::palette::Pal;
+use vcode_i18n::t;
+use vcode_ui::palette::Pal;
 use rune::{El, Tx, row};
 
 use crate::host::SettingsHost;

@@ -4,7 +4,7 @@
 -- Desktop's timeline would hold (the host's `windowStart` on), read off the server again whenever
 -- the session changes.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local json = require("./json")
 
 local tab = {}

@@ -5,7 +5,7 @@
 //! leaves a session or takes focus out of the composer.
 //!
 //! Menus, pickers, the palette and Rune modals take Escape in their own keys first; dismissible
-//! page layers register themselves into `opencode_kernel::OverlayDispatcher` with explicit
+//! page layers register themselves into `vcode_kernel::OverlayDispatcher` with explicit
 //! priorities from each feature's `Feature::register` (and `kernel.rs` for core shell layers).
 
 use rune::{KeyEvent, Tx};
@@ -15,7 +15,7 @@ use crate::App;
 /// Escape in the window: true when an overlay or registered page layer took it.
 pub(crate) fn key(s: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if s.kernel.overlays.top().is_some_and(|top| top.dismiss_on_escape) {
-        let effects = s.kernel.step_overlay(opencode_kernel::OverlayEvent::Escape);
+        let effects = s.kernel.step_overlay(vcode_kernel::OverlayEvent::Escape);
         if !effects.is_empty() {
             let dispatcher = s.kernel.overlay_dispatcher.clone();
             dispatcher.apply_effects(&effects, s, tx);

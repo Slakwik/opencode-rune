@@ -1,4 +1,4 @@
-//! Desktop `Process` service adapter over `opencode_plugin_runtime::process::service`.
+//! Desktop `Process` service adapter over `vcode_plugin_runtime::process::service`.
 
 use std::rc::Rc;
 
@@ -14,14 +14,14 @@ use crate::plugin_host::vm::Vmx;
 /// login-shell environment on GUI launches.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn init_resolver() {
-    opencode_plugin_runtime::process::set_resolver(resolve_program);
+    vcode_plugin_runtime::process::set_resolver(resolve_program);
 }
 
 #[cfg(target_arch = "wasm32")]
 pub fn init_resolver() {}
 
 #[cfg(not(target_arch = "wasm32"))]
-fn resolve_program(program: &str) -> Option<opencode_plugin_runtime::process::Resolved> {
+fn resolve_program(program: &str) -> Option<vcode_plugin_runtime::process::Resolved> {
     if is_bare_opencode(program) {
         let (command, env) = crate::servers::sidecar::resolve_cli_command();
         let (resolved_program, prefix_args) = match command {
@@ -31,14 +31,14 @@ fn resolve_program(program: &str) -> Option<opencode_plugin_runtime::process::Re
             }
             _ => (program.to_owned(), Vec::new()),
         };
-        return Some(opencode_plugin_runtime::process::Resolved {
+        return Some(vcode_plugin_runtime::process::Resolved {
             program: resolved_program,
             prefix_args,
             base_env: Some(env.into_iter().collect()),
         });
     }
     let env = crate::servers::sidecar::login_env()?;
-    Some(opencode_plugin_runtime::process::Resolved {
+    Some(vcode_plugin_runtime::process::Resolved {
         program: program.to_owned(),
         prefix_args: Vec::new(),
         base_env: Some(env.into_iter().collect()),
@@ -60,7 +60,7 @@ fn is_bare_opencode(program: &str) -> bool {
 pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     init_resolver();
     let v_vm = vmx.clone();
-    opencode_plugin_runtime::process::service::build(
+    vcode_plugin_runtime::process::service::build(
         lua,
         t,
         vmx.half.procs.clone(),
@@ -72,7 +72,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
 }
 
 pub fn asyncs(host: &Host<'_>, t: &Table, half: &Rc<Half>) -> mlua::Result<()> {
-    opencode_plugin_runtime::process::service::asyncs(host, t, &half.procs, |lua| {
+    vcode_plugin_runtime::process::service::asyncs(host, t, &half.procs, |lua| {
         lua.app_data_ref::<Rc<Vmx>>().map(|v| v.vm.get())
     })
 }

@@ -3,10 +3,10 @@
 //! index, so selecting a project on Home queries each checkout directory directly and merges the
 //! returned root sessions into the Home list.
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{self, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::percent_encode;
+use vcode_kit::client::Server;
+use vcode_kit::model::{self, SessionInfo};
+use vcode_kit::servers::ServerKey;
+use vcode_search::query::percent_encode;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{Latest, Waker};
 

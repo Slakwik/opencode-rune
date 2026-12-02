@@ -1,6 +1,6 @@
 //! Lightweight auxiliary Rune window host for plugin-contributed floating windows
 //! (`ctx:AddWindow`). Runs in `PluginAuxWindow` mode on `WindowSpec<App>` without adding
-//! any field to `struct App` (all per-window state lives in `opencode_kernel::Slot`).
+//! any field to `struct App` (all per-window state lives in `vcode_kernel::Slot`).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -38,7 +38,7 @@ pub struct AuxHostConfig {
 }
 
 /// Kernel state slot present on auxiliary plugin windows.
-pub static AUX_HOST: opencode_kernel::Slot<AuxHostSlot> = opencode_kernel::Slot::new();
+pub static AUX_HOST: vcode_kernel::Slot<AuxHostSlot> = vcode_kernel::Slot::new();
 
 thread_local! {
     /// UI-thread mailbox of freshly rendered `El` subtrees keyed by process-wide unique `mailbox_key`.

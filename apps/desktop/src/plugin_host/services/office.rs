@@ -96,7 +96,7 @@ fn open(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
         app.job(move |srv| {
             let bytes = srv.get_bytes_with_limit(&url, MAX_READ_BYTES).map_err(|e| {
                 let size = match e.kind {
-                    opencode_kit::wire_error::WireKind::TooLarge { length: Some(len), .. } => len,
+                    vcode_kit::wire_error::WireKind::TooLarge { length: Some(len), .. } => len,
                     _ => 0,
                 };
                 (size, e.to_string())

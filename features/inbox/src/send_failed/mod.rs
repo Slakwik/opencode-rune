@@ -7,11 +7,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
 
-use opencode_kit::client::{PathAttachment, Prompt, Server, Write};
-use opencode_kit::model::{Attachment, Delivery, Inbox, InboxItem, Message, ModelRef, PromptComment, Transcript};
-use opencode_kit::wire_error::WireError;
+use vcode_kit::client::{PathAttachment, Prompt, Server, Write};
+use vcode_kit::model::{Attachment, Delivery, Inbox, InboxItem, Message, ModelRef, PromptComment, Transcript};
+use vcode_kit::wire_error::WireError;
 use rune::TextEdit;
-use opencode_ui::prompt_history::Entry;
+use vcode_ui::prompt_history::Entry;
 
 pub mod machine;
 pub mod outbox;
@@ -22,8 +22,8 @@ pub mod store;
 pub mod view;
 
 pub use machine::{AfterCheck, Phase, SLOW_SEND, SlowSend};
-pub use opencode_storage::StorageOp;
-pub use opencode_runtime::SendResult;
+pub use vcode_storage::StorageOp;
+pub use vcode_runtime::SendResult;
 pub use outbox::{
     enqueue_prepared, enqueue_prompt, enqueue_prompt_first, listen_outbox, open_outbox, outbox_action, pump_outbox, release_prepared, remap_first_after, restore_draft, retry_restored,
     show_outbox, steer_waiting_outbox, tick_outbox,
@@ -40,7 +40,7 @@ const KEEP: usize = 32;
 /// Every transition, poll, outbox action, and receipt check operates on `&dyn SendFailedHost` /
 /// `&mut dyn SendFailedHost`. Generic `H: SendFailedHost + 'static` bounds appear strictly on
 /// `rune::El` view wrappers in [`view`].
-pub trait SendFailedHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait SendFailedHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     /// Durable outbox log (tracked read).
     fn unsent(&self) -> &Log;
     /// Durable outbox log without subscribing view regions to writes (used by `tick_outbox`).
@@ -68,9 +68,9 @@ pub trait SendFailedHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback
     fn peer_token(&self) -> u64 {
         0
     }
-    /// Runs a storage-thread outbox operation (defaults to [`opencode_storage`] process runner).
+    /// Runs a storage-thread outbox operation (defaults to [`vcode_storage`] process runner).
     fn with_storage(&self, op: StorageOp) {
-        opencode_storage::with_storage(op);
+        vcode_storage::with_storage(op);
     }
     /// Active route's draft document key, cleared in the same transaction as the first outbox row.
     fn active_draft_document(&self) -> Option<String> {
@@ -78,7 +78,7 @@ pub trait SendFailedHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback
     }
     /// Hands off a draft document to an outbox row and returns the settled draft journal revision.
     fn hand_off_draft_doc(&mut self, key: &str) -> u64 {
-        opencode_platform::storage::hand_off_doc(key)
+        vcode_platform::storage::hand_off_doc(key)
     }
 
     /// Whether the app is running against an offline fixture.
@@ -528,7 +528,7 @@ fn send_effect(host: &mut dyn SendFailedHost, id: &str, effect: Effect) {
         Effect::Run(action) => outbox::run_outbox_action(host, id, action),
         Effect::Accepted { late } => {
             if let Some(session) = host.unsent().get(id).filter(|s| s.journaled).map(|s| s.session.clone()) {
-                opencode_platform::telemetry::send_receipt(&session, id, "accepted", 0);
+                vcode_platform::telemetry::send_receipt(&session, id, "accepted", 0);
                 host.unsent_mut().retry = Retry::Ready;
             }
             if late {
@@ -549,7 +549,7 @@ pub fn send_failed(host: &mut dyn SendFailedHost, id: &str, error: &WireError) -
         if sent.phase == Phase::Accepted {
             return true;
         }
-        eprintln!("opencode-rune: prompt send failed: {error}");
+        eprintln!("vcode: prompt send failed: {error}");
         let why = if error.is_skill_load_error() {
             error.message().map(str::to_owned).unwrap_or_else(|| reason::words(error).to_owned())
         } else {
@@ -557,7 +557,7 @@ pub fn send_failed(host: &mut dyn SendFailedHost, id: &str, error: &WireError) -
         };
         if sent.journaled {
             let code = error.status();
-            opencode_platform::telemetry::send_receipt(&sent.session, id, "write failed", code.unwrap_or(0));
+            vcode_platform::telemetry::send_receipt(&sent.session, id, "write failed", code.unwrap_or(0));
             let not_started = match sent.operation {
                 outbox::Operation::Start(_) => error.method == "POST" && error.path == "/api/session",
                 outbox::Operation::Worktree { .. } | outbox::Operation::Revert => false,
@@ -666,7 +666,7 @@ fn apply_receipts(host: &mut dyn SendFailedHost, receipts: Vec<(String, Result<r
             Ok(receipt::Receipt::Missing) => Found::Missing,
             Err(error) if error.status() == Some(404) => Found::NoSession,
             Err(error) => {
-                eprintln!("opencode-rune: prompt receipt unavailable: {error}");
+                eprintln!("vcode: prompt receipt unavailable: {error}");
                 Found::Unknown(reason::words(&error))
             }
         };
@@ -739,7 +739,7 @@ fn fail_send(host: &mut dyn SendFailedHost, id: &str) {
     }
     host.retain_echoes_without(id);
     if !sent.journaled {
-        host.toast_fail(opencode_i18n::t!("prompt.toast.promptSendFailed.title").into(), sent.why().into());
+        host.toast_fail(vcode_i18n::t!("prompt.toast.promptSendFailed.title").into(), sent.why().into());
     }
 }
 

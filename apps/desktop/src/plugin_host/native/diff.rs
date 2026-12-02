@@ -7,7 +7,7 @@
 use std::rc::Rc;
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune::{El, KeyEvent, Tx, col};
 use rune_kit::diff::{DiffMode, FileStatus};
 use rune_luau::{Data, NodeArgs};
@@ -31,7 +31,7 @@ fn saved_review_mode(app: &App, sid: &str) -> ChangeMode {
 /// The source the bundled Review keeps for session `sid` in its store, when it kept one.
 fn stored_mode(app: &App, sid: &str) -> Option<ChangeMode> {
     use crate::plugin_host::{services::store, stores};
-    let ns = opencode_storage::plugin_namespace("review");
+    let ns = vcode_storage::plugin_namespace("review");
     let key = stores::key("session", &store::scope_session(app, sid));
     store::session_text("review", &ns, "session", sid, &key)
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
@@ -595,7 +595,7 @@ pub fn key(app: &mut App, ev: &KeyEvent, tx: &mut Tx) -> bool {
             && !in_tree
             && !in_comment
         {
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
             let forward = (ev.key == rune::Key::Right) ^ rtl;
             if step_review_file(app, &sid, forward, tx) {
                 return true;

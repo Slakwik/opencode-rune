@@ -1,4 +1,4 @@
-//! Desktop host for `opencode-feature-tab-groups` (`packages/app/src/shell/titlebar/tab-groups-ui.tsx`,
+//! Desktop host for `vcode-feature-tab-groups` (`packages/app/src/shell/titlebar/tab-groups-ui.tsx`,
 //! #64407): window-scoped `tabs.groups` persistence, 4-intent vertical drag execution (with 220 ms
 //! dwell combine and horizontal tear-out handoff), immediate canonical ordering, and inline rename.
 
@@ -6,10 +6,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::time::Duration;
 
-pub use opencode_feature_tab_groups::model::{self, Color, Doc, Group, Kind, ManualGroup, Meta, Mode};
-pub use opencode_feature_tab_groups::{Rename, RenameEffect, RenameEvent, TabGroupsState, drag};
+pub use vcode_feature_tab_groups::model::{self, Color, Doc, Group, Kind, ManualGroup, Meta, Mode};
+pub use vcode_feature_tab_groups::{Rename, RenameEffect, RenameEvent, TabGroupsState, drag};
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kernel::{Feature, KernelBuilder, Slot};
 use rune::Tx;
 use rune_kit::shell::{TabTearMove, TabTearOut};
 
@@ -84,7 +84,7 @@ pub fn effective_mode(s: &App) -> Mode {
 
 /// Reads the window's `tabs.groups` row (from boot packet during launch).
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = vcode_storage::window_namespace(&s.window.id);
     let doc = crate::storage::json(&ns, ROW).map(|v| Doc::from_json(&v)).unwrap_or_default();
     let keys: Vec<String> = s.tabs.iter().map(tab_key).collect();
     let cur = s.current_tab();
@@ -111,7 +111,7 @@ pub fn tab_key(t: &Tab) -> String {
 
 pub fn metas(s: &App) -> Vec<Meta> {
     let servers = crate::servers::registry::list(s);
-    let label = |key: &opencode_kit::servers::ServerKey| {
+    let label = |key: &vcode_kit::servers::ServerKey| {
         servers
             .iter()
             .find(|e| e.key() == *key)
@@ -143,7 +143,7 @@ fn folder_name(dir: &str) -> String {
 pub fn groups(s: &App, items: &[Meta]) -> Option<Vec<Group>> {
     let known: Vec<String> = crate::servers::registry::visible(s).iter().map(|e| e.key().as_str().to_owned()).collect();
     let st = state(s);
-    let mut built = model::build(items, &st.doc, known.len(), &known, &st.filter.text, opencode_i18n::t!("sidebar.view.other"))?;
+    let mut built = model::build(items, &st.doc, known.len(), &known, &st.filter.text, vcode_i18n::t!("sidebar.view.other"))?;
     for g in &mut built {
         g.all.retain(|&i| s.tabs.get(i).is_some_and(|t| s.tab_visible(t)));
         g.visible.retain(|&i| s.tabs.get(i).is_some_and(|t| s.tab_visible(t)));
@@ -342,7 +342,7 @@ pub fn recolor(s: &mut App, key: &str, color: Color) {
 }
 
 fn unnamed(n: usize) -> String {
-    opencode_i18n::t!("tabs.groups.unnamed", number = n)
+    vcode_i18n::t!("tabs.groups.unnamed", number = n)
 }
 
 pub fn create(s: &mut App, seed: Option<&str>) {
@@ -512,12 +512,12 @@ pub fn tab_menu(s: &App, uid: &str) -> Vec<crate::session_menu::Line> {
         return Vec::new();
     }
     let doc = &state(s).doc;
-    let new = Item::new("tab-group:new", opencode_i18n::t!("tabs.groups.new"));
+    let new = Item::new("tab-group:new", vcode_i18n::t!("tabs.groups.new"));
     if doc.manual_groups.is_empty() {
         return vec![Line::Extra(new)];
     }
     let assigned = s.tab(uid).and_then(|t| doc.manual_assignments.get(&tab_key(t)));
-    let mut menu = Menu::new(opencode_i18n::t!("tabs.groups.addToGroup"))
+    let mut menu = Menu::new(vcode_i18n::t!("tabs.groups.addToGroup"))
         .min_width(164.0)
         .item(new.icon(&rune_theme_opencode::icons::PLUS))
         .separator();
@@ -525,11 +525,11 @@ pub fn tab_menu(s: &App, uid: &str) -> Vec<crate::session_menu::Line> {
         menu = menu.item(Item::new(format!("tab-group:in:{}", g.id), g.name.clone()).checked(assigned == Some(&g.id)));
     }
     if assigned.is_some() {
-        menu = menu.separator().item(Item::new("tab-group:out", opencode_i18n::t!("tabs.groups.removeFromGroup")));
+        menu = menu.separator().item(Item::new("tab-group:out", vcode_i18n::t!("tabs.groups.removeFromGroup")));
     }
     vec![Line::Sub {
         id: "tab-group:add".into(),
-        title: opencode_i18n::t!("tabs.groups.addToGroup").into(),
+        title: vcode_i18n::t!("tabs.groups.addToGroup").into(),
         menu,
     }]
 }

@@ -2,8 +2,8 @@
 //! its server's stream events, which the server's copy took once and each window reacts to
 //! (`windows::peer`, `events`).
 
-use opencode_kit::client::{Incoming, Ticket, TicketKind};
-use opencode_kit::model::{Pending, SessionInfo, Transcript};
+use vcode_kit::client::{Incoming, Ticket, TicketKind};
+use vcode_kit::model::{Pending, SessionInfo, Transcript};
 use rune::Tx;
 
 use crate::{App, Route, attachments, fork, permission, reconnect, status_toast, stop, windows};
@@ -142,7 +142,7 @@ fn message(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
 
 /// A read or write that failed: the link hears it, a reply's dock takes its own, and the rest
 /// is the toast for a failed write (a read stays in the debug bar: the app retries those).
-fn failed(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
+fn failed(s: &mut App, e: vcode_kit::wire_error::WireError, tx: &mut Tx) {
     reconnect::call_failed(s, &e, tx);
     if permission::failed(s, &e) {
         return;
@@ -151,7 +151,7 @@ fn failed(s: &mut App, e: opencode_kit::wire_error::WireError, tx: &mut Tx) {
 }
 
 /// A tracked write's outcome, for the machine that asked under the attempt it asked with.
-fn settled(s: &mut App, ticket: Ticket, result: Result<Option<SessionInfo>, opencode_kit::wire_error::WireError>, tx: &mut Tx) {
+fn settled(s: &mut App, ticket: Ticket, result: Result<Option<SessionInfo>, vcode_kit::wire_error::WireError>, tx: &mut Tx) {
     let (session, attempt) = (ticket.session.as_str(), ticket.attempt);
     match ticket.kind {
         TicketKind::Stop => {
@@ -329,8 +329,8 @@ fn reply(s: &mut App, m: Incoming, tx: &mut Tx) -> bool {
             if s.request_reads.is_stale(&session, epoch) {
                 return false;
             }
-            let is_not_found = |e: &opencode_kit::wire_error::WireError| {
-                matches!(e.kind, opencode_kit::wire_error::WireKind::Status { status: 404, .. })
+            let is_not_found = |e: &vcode_kit::wire_error::WireError| {
+                matches!(e.kind, vcode_kit::wire_error::WireKind::Status { status: 404, .. })
             };
             let perm_failed = matches!(&permissions, Err(e) if !is_not_found(e));
             let form_failed = matches!(&forms, Err(e) if !is_not_found(e));

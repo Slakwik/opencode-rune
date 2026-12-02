@@ -9,8 +9,8 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::layout_state::TabLayout;
@@ -346,14 +346,14 @@ impl App {
             }
         }
         let sent = crate::servers::runtime::with_server(self, &here, |s| {
-            let sent = s.write(opencode_kit::client::Write::Archive(id.to_owned()));
+            let sent = s.write(vcode_kit::client::Write::Archive(id.to_owned()));
             s.archive_move_sent(id, super::moves::Was::Listed { tab: was }, sent, tx);
             sent
         })
         .unwrap_or(false);
         if sent {
             // Beyond Desktop: the toast offers it back, tab and all.
-            crate::undo::offer(self, opencode_i18n::t!("rune.undo.sessionArchived"), crate::undo::Undoable::Archived { server: here, session: id.to_owned() });
+            crate::undo::offer(self, vcode_i18n::t!("rune.undo.sessionArchived"), crate::undo::Undoable::Archived { server: here, session: id.to_owned() });
         }
     }
 
@@ -371,7 +371,7 @@ impl App {
     pub fn unarchive_session(&mut self, id: &str) {
         let was = self.session(id).or_else(|| self.inbox_archived().iter().find(|a| a.id == id)).and_then(|i| i.archived);
         self.unarchive_session_locally(id);
-        let sent = self.write(opencode_kit::client::Write::Unarchive(id.to_owned()));
+        let sent = self.write(vcode_kit::client::Write::Unarchive(id.to_owned()));
         if let Some(at) = was {
             // Putting an archived session back opens no tab: nothing here acts on the window.
             self.archive_move_sent(id, super::moves::Was::Archived(at), sent, &mut Tx::default());
@@ -692,7 +692,7 @@ fn load_archived(s: &mut App, now: f64, tx: &mut Tx) -> bool {
     match archive.fetch.step(ArchivedEvent::Poll { now }) {
         Some(ArchivedEffect::Spawn(slot)) => {
             if rune::task::spawn("inbox-archived", move || {
-                let result = server.get("/api/session?parentID=null&archived=true&limit=50").map(|v| opencode_kit::model::parse_sessions(&v)).map_err(|_| ());
+                let result = server.get("/api/session?parentID=null&archived=true&limit=50").map(|v| vcode_kit::model::parse_sessions(&v)).map_err(|_| ());
                 *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
                 if let Some(w) = wake { w(); }
             }).is_err() { archive.fetch.step(ArchivedEvent::SpawnFailed); }
@@ -760,11 +760,11 @@ pub fn poll_branches(s: &mut App, now: f64, tx: &mut Tx) -> bool {
 pub fn age(status: InboxStatus, since: Option<i64>, now_ms: i64) -> Option<String> {
     let seconds = ((now_ms - since?) / 1000).max(0);
     Some(match seconds {
-        s if s < 60 && status == InboxStatus::Working => opencode_i18n::plural!("sidebar.inbox.elapsed.seconds", s),
-        s if s < 60 => opencode_i18n::t!("sidebar.inbox.time.now").into(),
-        s if s < 3600 => opencode_i18n::plural!("sidebar.inbox.elapsed.minutes", s / 60),
-        s if s < 86_400 => opencode_i18n::plural!("sidebar.inbox.elapsed.hours", s / 3600),
-        s => opencode_i18n::plural!("sidebar.inbox.elapsed.days", s / 86_400),
+        s if s < 60 && status == InboxStatus::Working => vcode_i18n::plural!("sidebar.inbox.elapsed.seconds", s),
+        s if s < 60 => vcode_i18n::t!("sidebar.inbox.time.now").into(),
+        s if s < 3600 => vcode_i18n::plural!("sidebar.inbox.elapsed.minutes", s / 60),
+        s if s < 86_400 => vcode_i18n::plural!("sidebar.inbox.elapsed.hours", s / 3600),
+        s => vcode_i18n::plural!("sidebar.inbox.elapsed.days", s / 86_400),
     })
 }
 

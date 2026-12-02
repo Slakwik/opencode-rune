@@ -1,6 +1,6 @@
 //! The scroll containers whose content overflowed when the app last ran, so a launch gives each
 //! its scroll bar's gutter in the first frame. A container learns whether it overflows from its
-//! first layout (`opencode_ui::scroller`), and takes the gutter the frame after: in the Inbox
+//! first layout (`vcode_ui::scroller`), and takes the gutter the frame after: in the Inbox
 //! layout every row of the sidebar's list narrowed by 8 pt in the launch's second frame, the one
 //! the server's answer usually draws.
 //!
@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use crate::App;
 
 /// Desktop's global storage name: what every window shares, all of it in the boot record.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "rune.launch.gutters";
 /// More containers than a window shows at once; one keyed by a session (a timeline's own) is
 /// left out, so the list doesn't grow with the sessions opened.

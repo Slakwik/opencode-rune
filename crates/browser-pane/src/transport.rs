@@ -121,7 +121,7 @@ impl Link {
 /// open there.
 pub(crate) fn engine_command(bin: &Path, sock: &Path, profile: &Path, extension_args: &[String]) -> Command {
     let mut cmd = Command::new(bin);
-    cmd.arg("--socket").arg(sock).arg("--lang").arg(chromium_locale(opencode_i18n::locale().id())).env(profile::PROFILE_ENV, profile);
+    cmd.arg("--socket").arg(sock).arg("--lang").arg(chromium_locale(vcode_i18n::locale().id())).env(profile::PROFILE_ENV, profile);
     for spec in extension_args {
         cmd.arg("--extension").arg(spec);
     }

@@ -12,8 +12,8 @@ use std::collections::HashSet;
 
 use rune::{El, KeyEvent, Tx, row, text};
 
-use opencode_kit::client::Write;
-use opencode_kit::model::{Part, ToolStatus};
+use vcode_kit::client::Write;
+use vcode_kit::model::{Part, ToolStatus};
 
 use crate::palette::Pal;
 use crate::view::UI_MED;
@@ -21,7 +21,7 @@ use crate::{App, Route, Source};
 
 /// The hint's accessible label: "Press ⌃B to move running work to the background".
 pub fn hint_label() -> String {
-    opencode_i18n::t!("session.background.moveInline", keybind = crate::keymap::Bind::Background.label())
+    vcode_i18n::t!("session.background.moveInline", keybind = crate::keymap::Bind::Background.label())
 }
 const HINT_H: f32 = 24.0;
 /// How long the latest blocking call runs before the hint shows, counted from when the call
@@ -182,7 +182,7 @@ fn last_blocking<'a>(s: &'a App, session: &str) -> Option<(&'a str, Option<i64>)
         Part::Tool { id, name, status: ToolStatus::Running, metadata, .. }
             if name == "shell" || (name == "execute" && metadata["background"] == true) =>
         {
-            Some((id.as_str(), opencode_kit::model::tool_ran(metadata)))
+            Some((id.as_str(), vcode_kit::model::tool_ran(metadata)))
         }
         _ => None,
     })
@@ -290,7 +290,7 @@ pub fn hint(s: &App, p: &Pal, session: &str, lane: bool) -> Option<El> {
         .on_press_tx(|s: &mut App, tx: &mut Tx| {
             s.move_to_background(tx);
         })
-        .child(text(opencode_i18n::t!("session.background.moveRunning")).font(UI_MED).color(p.faint))
+        .child(text(vcode_i18n::t!("session.background.moveRunning")).font(UI_MED).color(p.faint))
         .child(crate::keymap::keycaps(p, crate::keymap::Bind::Background));
     Some(if matches!(bg.hint, Hint::Shown { .. }) { hint } else { hint.inert().a11y_hidden() })
 }

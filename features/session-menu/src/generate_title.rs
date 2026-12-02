@@ -6,9 +6,9 @@
 //! Generating takes a model call, so a session has one ask out at a time: a repeat does nothing
 //! until it is answered, and its title shimmers in the header meanwhile.
 
-use opencode_kit::client::Write;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
+use vcode_kit::client::Write;
+use vcode_kit::servers::ServerKey;
+use vcode_kit::wire_error::WireError;
 
 use crate::SessionMenuHost;
 
@@ -83,7 +83,7 @@ pub fn replied(host: &mut dyn SessionMenuHost, session: &str, error: Option<Wire
     host.menus_mut().generating.step(Event::Replied { server: &server, session });
     match error {
         // `controller.tsx:480-482`.
-        Some(e) => host.toast_wire_error_titled(opencode_i18n::t!("common.requestFailed"), e),
+        Some(e) => host.toast_wire_error_titled(vcode_i18n::t!("common.requestFailed"), e),
         // The generated title arrives with the session's event; the session is read again in
         // case the answer beat it (`controller.tsx:474-478`).
         None => host.refresh_session(session),

@@ -1,4 +1,4 @@
-use opencode_kit::model::{self, InboxItem, Message, Part, Transcript};
+use vcode_kit::model::{self, InboxItem, Message, Part, Transcript};
 use rune::{Color, El, TextStyle, Tx, col, el, row, text};
 
 use crate::TimelineHost;
@@ -45,7 +45,7 @@ pub fn default_user_menu<S: TimelineHost>(s: &S, p: &Pal, id: &str, body: &str) 
     let copied = body.to_owned();
     let glyph = crate::copied::glyph(s, &copy_key, 14.0, p.icon_muted);
     Some(
-        user_menu_button(p, format!("copy-{id}"), opencode_i18n::t!("ui.message.copyMessage"), false)
+        user_menu_button(p, format!("copy-{id}"), vcode_i18n::t!("ui.message.copyMessage"), false)
             .on_press_tx(move |s: &mut S, tx: &mut Tx| {
                 tx.copy(copied.clone());
                 crate::copied::mark_copied(s, copy_key.clone(), tx);
@@ -233,8 +233,8 @@ pub fn user_bubble<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, bod
         // without landing on the outgoing Pending glyphs under a stationary pointer.
         if pending {
             let width = |t: &str| rune::text::measure(t, &[], PROMPT_META, None).0;
-            let room = width(opencode_i18n::t!("ui.message.pending")) + width("·") + 8.0;
-            let sign = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { 1.0 } else { -1.0 };
+            let room = width(vcode_i18n::t!("ui.message.pending")) + width("·") + 8.0;
+            let sign = if vcode_i18n::direction() == vcode_i18n::Direction::Rtl { 1.0 } else { -1.0 };
             line = line.offset(sign * room, 0.0);
             if !meta.is_empty() {
                 line = line.child(text("·").key("pending-sep").font(PROMPT_META).color(p.faint).pin(None, None, Some(-4.0 - width("·")), None));
@@ -274,7 +274,7 @@ pub fn user_bubble<S: TimelineHost>(s: &S, p: &Pal, session: &str, id: &str, bod
 
 /// A steer's Pending, under its bubble's trailing edge.
 fn pending_label(p: &Pal) -> El {
-    text(opencode_i18n::t!("ui.message.pending")).font(PROMPT_META).color(p.faint)
+    text(vcode_i18n::t!("ui.message.pending")).font(PROMPT_META).color(p.faint)
 }
 
 /// Whether `s` contains any right-to-left script character or bidi override/isolate mark
@@ -396,9 +396,9 @@ pub(super) fn reply_meta<S: TimelineHost>(s: &S, t: &Transcript, message: usize)
         let total = ((done - from).max(0) as f64 / 1000.0).round() as i64;
         items.push((
             if total < 60 {
-                opencode_i18n::t!("ui.message.duration.seconds", count = opencode_i18n::integer(total))
+                vcode_i18n::t!("ui.message.duration.seconds", count = vcode_i18n::integer(total))
             } else {
-                opencode_i18n::t!("ui.message.duration.minutesSeconds", minutes = opencode_i18n::integer(total / 60), seconds = opencode_i18n::integer(total % 60))
+                vcode_i18n::t!("ui.message.duration.minutesSeconds", minutes = vcode_i18n::integer(total / 60), seconds = vcode_i18n::integer(total % 60))
             },
             false,
         ));
@@ -408,7 +408,7 @@ pub(super) fn reply_meta<S: TimelineHost>(s: &S, t: &Transcript, message: usize)
     // `routes/session/index.tsx:2065-2067`).
     let last = t.messages[message..end].iter().rposition(|m| matches!(m, Message::Assistant(_))).map_or(message, |n| message + n);
     if let Some(tps) = model::turn::tokens_per_second(&t.messages, last) {
-        items.push((opencode_i18n::t!("ui.message.tokensPerSecond", value = opencode_i18n::fraction_digits(tps, 1, 1)), false));
+        items.push((vcode_i18n::t!("ui.message.tokensPerSecond", value = vcode_i18n::fraction_digits(tps, 1, 1)), false));
     }
     items
 }
@@ -473,8 +473,8 @@ fn ends_with_code(src: &str) -> bool {
 /// The Sources chip's width: 2 in, its tiles (or the globe), 6, its words, 8 out.
 pub(super) fn chip_width(c: &crate::sources_chip::Chip) -> f32 {
     let label = match c.count {
-        0 => opencode_i18n::t!("ui.sources.none").to_owned(),
-        n => opencode_i18n::plural!("ui.sources.count", n),
+        0 => vcode_i18n::t!("ui.sources.none").to_owned(),
+        n => vcode_i18n::plural!("ui.sources.count", n),
     };
     let icons = if c.sites.is_empty() { 18.0 } else { 16.0 + 13.0 * (c.sites.len() - 1) as f32 };
     2.0 + icons + 6.0 + rune::text::measure(&label, &[], TextStyle::new(12.0, 440.0).lh(16.0).tracking(0.05), None).0 + 8.0

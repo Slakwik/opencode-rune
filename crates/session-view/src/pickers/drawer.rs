@@ -39,7 +39,7 @@ pub fn layer<S: PickerHost>(s: &S, p: &Pal, win_h: f32) -> Vec<El> {
 
 fn models<S: PickerHost>(s: &S, p: &Pal) -> El {
     let pk = s.pickers();
-    let field = pop::search_field(p, "picker-search", &pk.search, opencode_i18n::t!("dialog.model.search.placeholder"))
+    let field = pop::search_field(p, "picker-search", &pk.search, vcode_i18n::t!("dialog.model.search.placeholder"))
         .on_edit(|s: &mut S| &mut s.pickers_mut().search)
         .on_input_change(|s: &mut S, _: &mut Tx| s.pickers_mut().query_changed())
         .on_input_key(|s: &mut S, ev, tx| s.picker_key(ev, tx) || s.picker_search_key(ev, tx));
@@ -66,7 +66,7 @@ fn models<S: PickerHost>(s: &S, p: &Pal) -> El {
         at = end;
     }
     if items.is_empty() {
-        groups = groups.child(el().key("picker-empty").w_full().h(120.0).center().child(text(opencode_i18n::t!("dialog.model.empty")).font(crate::style::UI).color(p.muted)));
+        groups = groups.child(el().key("picker-empty").w_full().h(120.0).center().child(text(vcode_i18n::t!("dialog.model.empty")).font(crate::style::UI).color(p.muted)));
     }
     let actions = s.picker_model_actions().into_iter().rev().fold(col().key("picker-drawer-actions").w_full().gap(8.0), |c, a| c.child(action::<S>(p, a)));
     col()
@@ -92,7 +92,7 @@ fn provider<S: PickerHost>(s: &S, p: &Pal, items: &[Item], selected: &str) -> El
     let first = &items[0];
     let mark_id = if first.group == FREE { "opencode" } else { first.group.as_str() };
     let name = if first.group == FREE {
-        opencode_i18n::t!("provider.connect.opencode.freeName").to_owned()
+        vcode_i18n::t!("provider.connect.opencode.freeName").to_owned()
     } else if first.heading.is_empty() {
         first.group.clone()
     } else {
@@ -134,7 +134,7 @@ fn provider<S: PickerHost>(s: &S, p: &Pal, items: &[Item], selected: &str) -> El
                     .children(starred.then(|| super::dialog::favorite_star(p))))
                 .children((item.key == selected).then(|| icon(&ic::CHECK, 14.0).color(p.icon)));
             if starred {
-                opt = opt.description_static(opencode_i18n::t!("rune.model.favorited"));
+                opt = opt.description_static(vcode_i18n::t!("rune.model.favorited"));
             }
             card.child(opt).children((i + 1 < n).then(|| el().w_full().h(0.5).mx(12.0).fill(p.border)))
         },

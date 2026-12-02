@@ -1,7 +1,7 @@
 //! Every server the app knows, live at once, as OpenCode Desktop keeps them
 //! (`packages/app/src/runtime/server/machine.ts`, `runtime.tsx:62-138`): the app's own server
 //! (`"sidecar"`), the servers added by address (`servers.json`) and plugins' ready servers, each
-//! listed with a controller ([`opencode_kit::servers::controllers`]) and its one shared copy of
+//! listed with a controller ([`vcode_kit::servers::controllers`]) and its one shared copy of
 //! the session data and event stream ([`ServerPeer`]), held for as long as it's listed, whatever
 //! windows come and go.
 //!
@@ -23,11 +23,11 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::mpsc::Receiver;
 
-use opencode_kit::client::{Incoming, Server};
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::Health;
-use opencode_servers::{ServerConn, controllers};
+use vcode_kit::client::{Incoming, Server};
+use vcode_kit::model::Project;
+use vcode_kit::servers::ServerKey;
+use vcode_servers::health::Health;
+use vcode_servers::{ServerConn, controllers};
 use rune::Tx;
 use rune::machine::Attempt;
 
@@ -191,7 +191,7 @@ pub fn label(key: &ServerKey) -> String {
         return name;
     }
     if key.is_sidecar() {
-        return super::health::hostname(key).unwrap_or_else(|| opencode_i18n::t!("server.thisComputer").to_owned());
+        return super::health::hostname(key).unwrap_or_else(|| vcode_i18n::t!("server.thisComputer").to_owned());
     }
     key.as_str().trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/').to_owned()
 }
@@ -201,7 +201,7 @@ pub fn label(key: &ServerKey) -> String {
 /// app's own.
 pub fn tag(key: &ServerKey) -> Option<String> {
     let all = RUNTIME.with_borrow(|r| r.listed.len());
-    opencode_servers::registry::server_tag(all, key.is_sidecar(), || label(key))
+    vcode_servers::registry::server_tag(all, key.is_sidecar(), || label(key))
 }
 
 /// Server `key`'s health (`global.servers.health[key]`).
@@ -276,7 +276,7 @@ fn apply(r: &mut Runtime, fx: rune::machine::Effects<controllers::Effect>, own: 
 
 /// A health probe answered (`health.reported`): a server that rejects its credentials stops its
 /// connection, and starts it again once a probe with the same credentials answers.
-pub fn reported(probe: &opencode_servers::health::Probe) {
+pub fn reported(probe: &vcode_servers::health::Probe) {
     let Some(own) = own_server() else { return };
     RUNTIME.with_borrow_mut(|r| {
         let event = controllers::Event::HealthReported { key: probe.key.clone(), auth: probe.auth.clone(), result: probe.result.clone() };
@@ -631,7 +631,7 @@ fn new_half(s: &mut App, key: &ServerKey, adopt: bool) -> (Meta, Half) {
     let allow_send = matches!(*s.source, Source::Live { allow_send: true, .. });
     let (meta, server) = match &listed {
         Some(l) => (Meta { listing: Listing::Listed(l.attempt), base: l.server.base.clone(), auth: l.server.auth_header().map(str::to_owned) }, l.server.clone()),
-        None if key.is_sidecar() => (Meta::default(), own_server().unwrap_or_else(|| Server::new(opencode_kit::client::DEFAULT_SERVER))),
+        None if key.is_sidecar() => (Meta::default(), own_server().unwrap_or_else(|| Server::new(vcode_kit::client::DEFAULT_SERVER))),
         None => (Meta::default(), Server::new(&format!("http://{}.invalid", key.as_str().replace([':', '/'], "-"))).with_remote_files()),
     };
     let phase = if listed.is_some() { crate::launch::Phase::Waiting { beta_tabs: false, fallback_fixture: false } } else { crate::launch::Phase::Unlisted };

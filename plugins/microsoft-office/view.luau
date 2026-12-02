@@ -4,7 +4,7 @@
 -- (`artifact-view.tsx` `ArtifactBinary`), or the file: pages for a document or deck, a sheet and
 -- its tabs for a workbook (`spreadsheet.tsx` `SpreadsheetWorkbook`).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local machine = require("./machine")
 
 local view = {}

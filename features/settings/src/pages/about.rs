@@ -8,10 +8,10 @@ pub mod notices;
 
 use std::cell::Cell;
 
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{Cursor, El, Icon, Link, LinkPaint, TextStyle, Tx, col, el, icon, row, text};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::Pal;
 
 pub use self::notices::{NoticesState, close as close_notices, dialog as notices_dialog};
 use crate::host::SettingsHost;
@@ -98,7 +98,7 @@ pub fn view<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
         .dir(rune::Direction::Ltr)
         .font(BODY)
         .color(p.faint)
-        .link(Link::new(0..site_words.len(), "https://opencode.ai").role("link").label(site_words).hover(link_hover))
+        .link(Link::new(0..site_words.len(), "https://velis.itbg.ru").role("link").label(site_words).hover(link_hover))
         .on_link(|s: &mut H, url: &str, tx: &mut Tx| crate::open_external(s, url, tx));
     let notices_words = t!("settings.about.notices.title");
     let notices = text(notices_words)
@@ -119,7 +119,7 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
             .wrap()
             .align(rune::Align::Center)
     };
-    let others_label = opencode_i18n::plural!("settings.about.otherContributor", others);
+    let others_label = vcode_i18n::plural!("settings.about.otherContributor", others);
     let mut writers: Vec<String> = WRITERS.iter().map(|w| (*w).to_owned()).collect();
     writers.push(others_label.clone());
     let mut writer_links: Vec<(String, String)> = WRITERS.iter().map(|w| ((*w).to_owned(), profile(w))).collect();
@@ -146,8 +146,8 @@ fn build_about_page<H: SettingsHost + 'static>(s: &H, p: &Pal, others: u32, vers
                 .w_full()
                 .items_center()
                 .gap(16.0)
-                .child(credit_line::<H>(p, "writers", t!("settings.about.writtenByNames", names = opencode_i18n::list(&writers)), &writer_links))
-                .child(credit_line::<H>(p, "illustrators", t!("settings.about.illustratedByNames", names = opencode_i18n::list(&ILLUSTRATORS)), &illustrator_links)),
+                .child(credit_line::<H>(p, "writers", t!("settings.about.writtenByNames", names = vcode_i18n::list(&writers)), &writer_links))
+                .child(credit_line::<H>(p, "illustrators", t!("settings.about.illustratedByNames", names = vcode_i18n::list(&ILLUSTRATORS)), &illustrator_links)),
         )
         .child(
             col()

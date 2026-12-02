@@ -1,13 +1,13 @@
 //! What the session menus and rename draw: the title field, Delete's confirmation, and a drawn
 //! copy of a menu for the storybook and stills (native menus never draw headless).
 
-use opencode_i18n::t;
-use opencode_ui::popup::{self, PopupHost};
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized};
+use vcode_i18n::t;
+use vcode_ui::popup::{self, PopupHost};
+use vcode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized};
 use rune::{Color, Cx, Direction, El, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::ButtonVariant;
-use opencode_ui::palette::flat;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::palette::flat;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
 
 use crate::host::SessionMenuHost;
 use crate::{Line, Spot, Target};
@@ -22,7 +22,7 @@ fn field_shell(host: &dyn SessionMenuHost, p: &Pal, target: &Target, style: Text
     if !host.menus().renames(target) {
         return None;
     }
-    let input = opencode_ui::style::field(&host.menus().edit, style)
+    let input = vcode_ui::style::field(&host.menus().edit, style)
         .key("rename")
         .spellcheck(host.spellcheck())
         .single_line()

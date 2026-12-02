@@ -5,7 +5,7 @@
 //! once, 160 pt wide, 6 pt past the row's end with its first option level with the row
 //! (`placeFlyout`, `select-dialog-machine.ts:348-359`).
 
-use opencode_kit::model::capitalize;
+use vcode_kit::model::capitalize;
 use rune::{Align, Color, El, Side, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -80,7 +80,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
     }
     // A model without efforts still lists Default, its only option.
     for effort in std::iter::once(String::new()).chain(model.variants.iter().cloned()) {
-        let label = if effort.is_empty() { opencode_i18n::t!("common.default").to_owned() } else { capitalize(&effort) };
+        let label = if effort.is_empty() { vcode_i18n::t!("common.default").to_owned() } else { capitalize(&effort) };
         let id = format!("effort-{}", if effort.is_empty() { "default" } else { effort.as_str() });
         let is_checked = effort == now;
         let check = icon(&ic::CHECK, pop::SLOT).color(p.icon);
@@ -89,7 +89,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
         list = list.child(item::<S>(p, lit, &id, "menuitemradio", Some(is_checked), &label, indicator, move |s: &mut S, tx: &mut Tx| s.choose_effort(&key, &effort, tx)));
     }
     list = list.child(separator(p, "effort-separator"));
-    let favorite = if pk.prefs.is_favorite(flyout) { opencode_i18n::t!("dialog.model.unfavorite") } else { opencode_i18n::t!("dialog.model.favorite") };
+    let favorite = if pk.prefs.is_favorite(flyout) { vcode_i18n::t!("dialog.model.unfavorite") } else { vcode_i18n::t!("dialog.model.favorite") };
     let key = flyout.to_owned();
     list = list.child(item::<S>(p, lit, "effort-favorite", "menuitem", None, favorite, keycaps(p), move |s: &mut S, tx: &mut Tx| {
         tx.instant();
@@ -99,7 +99,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
     }));
     list = list.child(separator(p, "details-separator"));
     list = list.child(details(p, &model.group, pk.limits.get(&model.key).copied().unwrap_or(0), &model.inputs, model.tools));
-    let menu = super::hover::flyout::<S>(pop::surface::<S>(p, MENU, "effort-flyout", opencode_i18n::t!("ui.promptInput.chooseVariant")).w(W).child(list));
+    let menu = super::hover::flyout::<S>(pop::surface::<S>(p, MENU, "effort-flyout", vcode_i18n::t!("ui.promptInput.chooseVariant")).w(W).child(list));
     let mut placed = menu.anchored("effort-anchor", Side::Right, Align::Start, GAP).anchored_round();
     // Match Official `placeFlyout` (`select-dialog-machine.ts:554-572`): keep full 160 pt width
     // and slide inward over the dialog layer when neither side has room (instead of shrinking
@@ -116,7 +116,7 @@ pub fn view<S: PickerHost>(s: &S, p: &Pal) -> Option<El> {
 fn slide_inward_dx() -> Option<f32> {
     let row = rune::memo::layout("effort-anchor")?;
     let layer = rune::memo::layout("picker-model-scrim")?;
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
     let (l_left, l_right) = (layer[0], layer[0] + layer[2]);
     let end = if rtl { row[0] - GAP - W } else { row[0] + row[2] + GAP };
     let start = if rtl { row[0] + row[2] + GAP } else { row[0] - GAP - W };
@@ -183,14 +183,14 @@ fn keycaps(p: &Pal) -> El {
 /// `ModelDetails` compact and standalone (`details.tsx:150-172`): its provider and context
 /// window, then what it reads and whether it calls tools, 12 pt in, 8 above and below.
 fn details(p: &Pal, provider: &str, context: u64, inputs: &[String], tools: bool) -> El {
-    let summary = opencode_i18n::t!("model.details.summary", provider = provider, context = compact(context));
+    let summary = vcode_i18n::t!("model.details.summary", provider = provider, context = compact(context));
     let abilities: Vec<&str> = inputs.iter().map(|i| match i.as_str() {
-        "text" => opencode_i18n::t!("model.details.input.text"),
-        "image" => opencode_i18n::t!("model.details.input.image"),
-        "pdf" => opencode_i18n::t!("model.details.input.pdf"),
-        "audio" => opencode_i18n::t!("model.details.input.audio"),
-        _ => opencode_i18n::t!("model.details.input.video"),
-    }).chain(tools.then(|| opencode_i18n::t!("model.details.tools"))).collect();
+        "text" => vcode_i18n::t!("model.details.input.text"),
+        "image" => vcode_i18n::t!("model.details.input.image"),
+        "pdf" => vcode_i18n::t!("model.details.input.pdf"),
+        "audio" => vcode_i18n::t!("model.details.input.audio"),
+        _ => vcode_i18n::t!("model.details.input.video"),
+    }).chain(tools.then(|| vcode_i18n::t!("model.details.tools"))).collect();
     // `select-dialog.css:229-231` (`padding: 2px` on `[data-scrollable]`) + `details.tsx:151` (`px-3 py-2`).
     col().key("effort-details").w_full().px(12.0 + MENU.inset).py(8.0)
         .child(text(summary).key("summary").font(STATS).color(p.muted).wrap())

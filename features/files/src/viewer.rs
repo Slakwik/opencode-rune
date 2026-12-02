@@ -5,16 +5,16 @@ mod toolbar;
 
 use std::rc::Rc;
 
-use opencode_code_view::find_bar::{FindBar, find_bar, over};
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::{CodeDocState, CodeViewer};
-use opencode_ui::keymap::Bind;
-use opencode_ui::panel_chrome::{BAR_H, TOGGLE_INSET};
-use opencode_ui::popup::PopupHost;
+use vcode_code_view::find_bar::{FindBar, find_bar, over};
+use vcode_code_view::notes::LineNotes;
+use vcode_code_view::{CodeDocState, CodeViewer};
+use vcode_ui::keymap::Bind;
+use vcode_ui::panel_chrome::{BAR_H, TOGGLE_INSET};
+use vcode_ui::popup::PopupHost;
 use rune::{Anim, El, Icon, TextEdit, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED, UI_SMALL};
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{UI, UI_MED, UI_SMALL};
 
 use crate::markdown::{self, READ_ICON};
 use crate::{FilesHost, FilesPane, SessionFiles, html, image, label_find, links, table_view, trace, video};
@@ -79,9 +79,9 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
             .items_center()
             .child(icon(&PLACEHOLDER_ICON, 20.0).color(p.muted))
             .child(el().h(16.0))
-            .child(text(opencode_i18n::t!("plugin.file.command.open")).font(UI_MED).color(p.text))
+            .child(text(vcode_i18n::t!("plugin.file.command.open")).font(UI_MED).color(p.text))
             .child(el().h(8.0))
-            .child(el().h(20.0).center().child(text(opencode_i18n::t!("plugin.file.selectToOpen")).font(UI).color(p.muted)));
+            .child(el().h(20.0).center().child(text(vcode_i18n::t!("plugin.file.selectToOpen")).font(UI).color(p.muted)));
     };
 
     let doc = ws.docs.get(path);
@@ -100,7 +100,7 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
         if a == b { format!("L{a}") } else { format!("L{a}–{b}") }
     });
 
-    let (dir_part, base_name) = opencode_kit::path::split(path);
+    let (dir_part, base_name) = vcode_kit::path::split(path);
     let dir_part = Some(dir_part.to_owned()).filter(|d| !d.is_empty());
     let mut crumb = row().key("files-crumb").grow(1.0).shrink().min_w(0.0).gap(3.0).center_y();
     if !sidebar_open && dir_part.is_none() {
@@ -154,7 +154,7 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
         )
         .children(s.opens_as_page(path).then(|| {
             let (sid, at) = (session_id.to_owned(), path.to_owned());
-            let label = opencode_i18n::t!("plugin.file.view.openInBrowser");
+            let label = vcode_i18n::t!("plugin.file.view.openInBrowser");
             tool::<H>(p, "files-open-browser-btn", &ic::GLOBE, false, label, label, move |s: &mut H, tx: &mut Tx| {
                 tx.instant();
                 s.open_workspace_preview(&sid, &at, tx);
@@ -162,9 +162,9 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
         }))
         .children(previewable.then(|| {
             let (glyph, label) = if rendered {
-                (&ic::CODE_LINES, opencode_i18n::t!("plugin.file.view.viewSource"))
+                (&ic::CODE_LINES, vcode_i18n::t!("plugin.file.view.viewSource"))
             } else {
-                (&READ_ICON, opencode_i18n::t!("plugin.file.view.viewPreview"))
+                (&READ_ICON, vcode_i18n::t!("plugin.file.view.viewPreview"))
             };
             tool::<H>(p, "files-render-btn", glyph, false, label, label, at(markdown::toggle_rendered))
         }))
@@ -174,8 +174,8 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
                 "files-find-btn",
                 &ic::MAGNIFYING_GLASS,
                 find_on,
-                opencode_i18n::t!("rune.files.find"),
-                opencode_i18n::t!("rune.files.find"),
+                vcode_i18n::t!("rune.files.find"),
+                vcode_i18n::t!("rune.files.find"),
                 at(toggle_file_find),
             )
             .help_keys(Bind::Find.keycaps())
@@ -186,8 +186,8 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
                 "files-wrap-btn",
                 &WRAP_ICON,
                 wrap_on,
-                opencode_i18n::t!("plugin.review.settings.wrapLines.title"),
-                opencode_i18n::t!("plugin.review.settings.wrapLines.title"),
+                vcode_i18n::t!("plugin.review.settings.wrapLines.title"),
+                vcode_i18n::t!("plugin.review.settings.wrapLines.title"),
                 at(toggle_file_wrap),
             )
         }))
@@ -196,8 +196,8 @@ pub fn files_main<H: FilesHost + PopupHost + 'static>(
             "files-copy-path",
             &ic::COPY,
             false,
-            opencode_i18n::t!("plugin.file.open.copyPath"),
-            opencode_i18n::t!("plugin.file.open.copyPath"),
+            vcode_i18n::t!("plugin.file.open.copyPath"),
+            vcode_i18n::t!("plugin.file.open.copyPath"),
             move |_s: &mut H, tx: &mut Tx| {
                 tx.copy(path_copy.clone());
             },
@@ -270,7 +270,7 @@ pub fn code_area<H: FilesHost + PopupHost + 'static>(
             let mut h = std::hash::DefaultHasher::new();
             (
                 (p.theme, p.generation, p.dark),
-                opencode_i18n::locale().id(),
+                vcode_i18n::locale().id(),
                 session_id,
                 path,
                 rendered,

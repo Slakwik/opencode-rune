@@ -36,12 +36,12 @@ try {
     # `--target` keeps build scripts and proc macros out of it: only the app's own code counts.
     [Environment]::SetEnvironmentVariable($name, (@($before, '-Cprofile-generate=target/pgo-raw') | Where-Object { $_ }) -join ' ')
     $parts = $Cargo -split ' '
-    & $parts[0] @($parts | Select-Object -Skip 1) build --release --target $triple -p opencode-desktop
+    & $parts[0] @($parts | Select-Object -Skip 1) build --release --target $triple -p vcode-desktop
     if ($LASTEXITCODE -ne 0) { throw 'the instrumented build failed' }
 } finally {
     [Environment]::SetEnvironmentVariable($name, $before)
 }
-$exe = Join-Path $root "target/$triple/release/opencode-desktop.exe"
+$exe = Join-Path $root "target/$triple/release/vcode-desktop.exe"
 $command = $Train -split ' '
 & $command[0] @($command | Select-Object -Skip 1) --exe $exe --raw $raw
 if ($LASTEXITCODE -ne 0) { throw 'the training run failed' }

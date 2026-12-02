@@ -11,7 +11,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender, TryRecvError};
 use std::time::Duration;
 use rune::time::Instant;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use parking_lot::Mutex;
 use rune::Waker;
 

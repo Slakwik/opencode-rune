@@ -10,10 +10,10 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{self, Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::upsert_latest;
+use vcode_kit::client::Server;
+use vcode_kit::model::{self, Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
+use vcode_search::query::upsert_latest;
 use rune::{Latest, Tx};
 
 use crate::entries::{Action, Entry, Listed, MATCHES, RECENT_SESSIONS, asks_sessions};
@@ -128,7 +128,7 @@ pub(crate) fn own_tag(host: &dyn SwitcherHost) -> Option<String> {
 /// "<project> · <server>".
 pub(crate) fn located(project: &str, tag: Option<&str>) -> String {
     match tag {
-        Some(server) => opencode_i18n::t!("palette.session.location", project = project, server = server),
+        Some(server) => vcode_i18n::t!("palette.session.location", project = project, server = server),
         None => project.to_owned(),
     }
 }

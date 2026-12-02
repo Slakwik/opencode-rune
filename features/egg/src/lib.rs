@@ -33,7 +33,7 @@ use pins::draw::{Colors, Quads, Scratch};
 use wordmark::{Event, State};
 
 /// Host state and callbacks required by the new-session Easter egg.
-pub trait EggHost: opencode_kernel::AppEnv {
+pub trait EggHost: vcode_kernel::AppEnv {
     fn egg(&self) -> &Egg;
     fn egg_mut(&mut self) -> &mut Egg;
     fn is_draft_route(&self) -> bool;
@@ -304,7 +304,7 @@ impl Board {
 /// The pin board's theme colours (`readColors`): the panel's `bg-base` and the icon tokens.
 fn colors(dark: bool) -> Colors {
     let t = |name: &str, fallback: [f64; 3]| {
-        opencode_ui::palette::token(dark, name).map_or(fallback, |c| [c.r, c.g, c.b].map(|v| (f64::from(rune::color::srgb_encode(v)) * 255.0).round()))
+        vcode_ui::palette::token(dark, name).map_or(fallback, |c| [c.r, c.g, c.b].map(|v| (f64::from(rune::color::srgb_encode(v)) * 255.0).round()))
     };
     Colors::new(
         t("background-bg-base", [22.0; 3]),
@@ -511,7 +511,7 @@ fn game_asks(live: &mut Live, now: f64, tx: &mut Tx) {
     if done {
         // The HUD is drawn, not read: the reader hears the score as the game ends.
         if let Some(g) = live.game.as_deref() {
-            tx.announce(opencode_i18n::t!("rune.egg.over", score = g.score), rune::LiveRegion::Polite);
+            tx.announce(vcode_i18n::t!("rune.egg.over", score = g.score), rune::LiveRegion::Polite);
         }
         live.with_lodger(now, |_, s| s.send(Event::GameDone));
         live.page.composer_hidden = false;

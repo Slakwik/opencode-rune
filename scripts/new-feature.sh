@@ -121,8 +121,8 @@ EOF
 --!strict
 -- ${TITLE} plugin (\`plugins/${ID}\`): Lane A UI feature hot-reloaded under \`--plugin-hot\`.
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 
 local PANEL = "main"
 
@@ -217,8 +217,8 @@ if [ -f "$ROOT_TOML" ] && grep -Fq "\"features/${ID}\"" "$ROOT_TOML"; then
   echo "error: 'features/${ID}' is already listed in Cargo.toml" >&2
   exit 1
 fi
-if [ -f "$DESKTOP_TOML" ] && grep -Eq "^opencode-feature-${ID}[[:space:]]*=" "$DESKTOP_TOML"; then
-  echo "error: 'opencode-feature-${ID}' is already listed in apps/desktop/Cargo.toml" >&2
+if [ -f "$DESKTOP_TOML" ] && grep -Eq "^vcode-feature-${ID}[[:space:]]*=" "$DESKTOP_TOML"; then
+  echo "error: 'vcode-feature-${ID}' is already listed in apps/desktop/Cargo.toml" >&2
   exit 1
 fi
 
@@ -226,15 +226,15 @@ mkdir -p "$TARGET/src"
 
 cat <<EOF > "$TARGET/Cargo.toml"
 [package]
-name = "opencode-feature-${ID}"
+name = "vcode-feature-${ID}"
 version = "0.0.1"
-description = "${TITLE_ESC} feature crate for OpenCode (Rune)"
+description = "${TITLE_ESC} feature crate for vcode"
 edition.workspace = true
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-kernel = { path = "../../crates/opencode-kernel" }
+vcode-kernel = { path = "../../crates/vcode-kernel" }
 rune.workspace = true
 
 [lints]
@@ -246,7 +246,7 @@ cat <<EOF > "$TARGET/src/lib.rs"
 //!
 //! Keep the host boundary object-safe (\`dyn ${PASCAL}Host\`) so \`apps/desktop\` does not
 //! re-monomorphize this crate's codegen, and keep per-window state in
-//! \`opencode_kernel::StateSlots\` instead of adding fields to \`struct App\`.
+//! \`vcode_kernel::StateSlots\` instead of adding fields to \`struct App\`.
 //! Desktop wires \`${PASCAL}Host\` and \`Feature<App>\` in \`apps/desktop/src/surfaces/${SNAKE}.rs\`.
 
 #![forbid(unsafe_code)]
@@ -287,19 +287,19 @@ pub fn step(phase: &mut ${PASCAL}Phase, event: ${PASCAL}Event) -> Option<${PASCA
     }
 }
 
-/// Per-window tracked state stored in \`opencode_kernel::StateSlots\`.
+/// Per-window tracked state stored in \`vcode_kernel::StateSlots\`.
 #[derive(Debug, Default)]
 pub struct ${PASCAL}State {
     pub phase: ${PASCAL}Phase,
 }
 
 /// Object-safe host boundary implemented by the desktop adapter (\`apps/desktop/src/surfaces/${SNAKE}.rs\`).
-pub trait ${PASCAL}Host: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ${PASCAL}Host: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_kernel::AppOverlays {
     fn state(&self) -> &${PASCAL}State;
     fn state_mut(&mut self) -> &mut ${PASCAL}State;
 }
 
-/// Non-generic per-frame poll wired into \`opencode_kernel::Phase::Ingest\`.
+/// Non-generic per-frame poll wired into \`vcode_kernel::Phase::Ingest\`.
 ///
 /// Returns \`true\` when state changed and the window should redraw.
 pub fn poll(host: &mut dyn ${PASCAL}Host, tx: &mut rune::Tx) -> bool {
@@ -314,11 +314,11 @@ pub fn poll(host: &mut dyn ${PASCAL}Host, tx: &mut rune::Tx) -> bool {
 EOF
 
 cat <<EOF > "$ADAPTER"
-//! Desktop host adapter for \`opencode-feature-${ID}\` (\`features/${ID}\`).
+//! Desktop host adapter for \`vcode-feature-${ID}\` (\`features/${ID}\`).
 
-pub use opencode_feature_${SNAKE}::*;
+pub use vcode_feature_${SNAKE}::*;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kernel::{Feature, KernelBuilder, Slot};
 
 use crate::App;
 
@@ -348,9 +348,9 @@ impl Feature<App> for ${PASCAL}Feature {
         // shares state with another system in the same stage.
         builder.schedule(crate::tick::stage::INGEST_LOCAL, "${ID}.poll", |s, _, tx| poll(s, tx));
         // Register commands, modal overlays, or Escape layers here without editing central switchboards:
-        // builder.add_command(opencode_kernel::CommandEntry::<App>::from_key(...));
-        // builder.register_overlay(opencode_kernel::OverlayRegistration::<App>::dialog("dialog.${ID}", crate::overlays::layer::DIALOG, ...));
-        // builder.register_escape_layer(opencode_kernel::EscapeLayer::new("escape.${ID}", crate::overlays::escape_band::PAGE_POPOVER, ...));
+        // builder.add_command(vcode_kernel::CommandEntry::<App>::from_key(...));
+        // builder.register_overlay(vcode_kernel::OverlayRegistration::<App>::dialog("dialog.${ID}", crate::overlays::layer::DIALOG, ...));
+        // builder.register_escape_layer(vcode_kernel::EscapeLayer::new("escape.${ID}", crate::overlays::escape_band::PAGE_POPOVER, ...));
     }
 }
 EOF
@@ -393,10 +393,10 @@ fi
 # 2. apps/desktop/Cargo.toml ([dependencies])
 tmp="$(mktemp)"
 if [ -f "$DESKTOP_TOML" ] && LC_ALL=C awk -v id="$ID" '
-  BEGIN { seen_feat = 0; inserted = 0; entry = "opencode-feature-" id " = { path = \"../../features/" id "\" }" }
-  /^opencode-feature-[a-z0-9-]+[ \t]*=[ \t]*\{[ \t]*path[ \t]*=[ \t]*"\.\.\/\.\.\/features\// {
+  BEGIN { seen_feat = 0; inserted = 0; entry = "vcode-feature-" id " = { path = \"../../features/" id "\" }" }
+  /^vcode-feature-[a-z0-9-]+[ \t]*=[ \t]*\{[ \t]*path[ \t]*=[ \t]*"\.\.\/\.\.\/features\// {
     cur = $0
-    sub(/^opencode-feature-/, "", cur)
+    sub(/^vcode-feature-/, "", cur)
     sub(/[ \t]*=.*/, "", cur)
     if (!inserted && cur > id) {
       print entry
@@ -417,7 +417,7 @@ if [ -f "$DESKTOP_TOML" ] && LC_ALL=C awk -v id="$ID" '
   UPDATED+=("apps/desktop/Cargo.toml")
 else
   rm -f "$tmp"
-  MANUAL+=("apps/desktop/Cargo.toml ([dependencies]): add \`opencode-feature-${ID} = { path = \"../../features/${ID}\" }\`")
+  MANUAL+=("apps/desktop/Cargo.toml ([dependencies]): add \`vcode-feature-${ID} = { path = \"../../features/${ID}\" }\`")
 fi
 
 # 3. apps/desktop/src/surfaces/mod.rs

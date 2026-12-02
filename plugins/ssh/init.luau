@@ -5,7 +5,7 @@
 -- prompts show in. The app half (`app.luau`) runs the connections and answers through the `ssh`
 -- contract.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local dialog = require("@self/dialog")
 local row = require("@self/row")
 local cover = require("@self/cover")

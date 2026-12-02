@@ -6,7 +6,7 @@ pub mod calls;
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
-use opencode_kit::model::{Assistant, Message, Part, SessionInfo, ToolStatus, Transcript};
+use vcode_kit::model::{Assistant, Message, Part, SessionInfo, ToolStatus, Transcript};
 use rune::Tx;
 use serde_json::Value;
 
@@ -21,7 +21,7 @@ const ENDS: usize = 16;
 
 /// Object-safe host boundary for live subagent row tracking, steered-call windowing, and
 /// shared whole-second run-clock ticking.
-pub trait AgentRowsHost: opencode_kernel::AppEnv {
+pub trait AgentRowsHost: vcode_kernel::AppEnv {
     fn agent_rows(&self) -> &Live;
     fn agent_rows_mut(&mut self) -> &mut Live;
 
@@ -166,7 +166,7 @@ pub fn step_of(name: &str, input: &Value) -> String {
     let get = |k: &str| input[k].as_str().map(str::to_owned);
     let target = match name {
         "shell" | "bash" => get("description").or_else(|| get("command")),
-        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(|p| opencode_kit::path::basename(&p).to_owned()),
+        "read" | "write" | "edit" => get("filePath").or_else(|| get("path")).map(|p| vcode_kit::path::basename(&p).to_owned()),
         "grep" | "glob" => get("pattern"),
         "task" | "subagent" => get("description"),
         "webfetch" => get("url"),
@@ -200,7 +200,7 @@ pub fn note_agent(host: &mut dyn AgentRowsHost, ty: &str, data: &Value, sid: &st
     }
     let step = match ty {
         "session.tool.called" => step_of(data["name"].as_str().unwrap_or(""), &data["input"]),
-        "session.reasoning.started" => opencode_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
+        "session.reasoning.started" => vcode_i18n::t!("ui.sessionTurn.status.thinking").to_owned(),
         "session.execution.started" => {
             return host.agent_rows_mut().step(LiveEvent::ExecutionStarted { sid: sid.to_owned(), now_ms });
         }

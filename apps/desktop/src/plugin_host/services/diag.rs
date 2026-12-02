@@ -28,7 +28,7 @@ const DEFAULT_INTERVAL: Duration = Duration::from_secs(30);
 /// Local and beta builds: memory diagnostics and the motion tools. Matches `app::channel()` so
 /// PR builds (`pr-*`, mapped to `Channel::Local`) do not disagree with `App.Channel`.
 pub fn debug_build() -> bool {
-    matches!(super::app::channel(), opencode_plugin_spec::Channel::Local | opencode_plugin_spec::Channel::Beta)
+    matches!(super::app::channel(), vcode_plugin_spec::Channel::Local | vcode_plugin_spec::Channel::Beta)
 }
 
 pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
@@ -98,9 +98,9 @@ pub fn get(app: &App, name: &str) -> Data {
         "slow" => Data::Bool(on(k.get(&crate::knobs::SLOW))),
         "knobs" => Data::Bool(k.open),
         "memoryLog" => word(LOG.with_borrow(|l| l.word())),
-        "direction" => word(match opencode_i18n::direction() {
-            opencode_i18n::Direction::Ltr => "ltr",
-            opencode_i18n::Direction::Rtl => "rtl",
+        "direction" => word(match vcode_i18n::direction() {
+            vcode_i18n::Direction::Ltr => "ltr",
+            vcode_i18n::Direction::Rtl => "rtl",
         }),
         "forceFocus" => Data::Bool(app.plugins.force_focus),
         _ => Data::Nil,
@@ -116,7 +116,7 @@ pub fn apply(app: &mut App, name: &str, value: Data, tx: &mut rune::Tx) {
         ("slow", Data::Bool(on)) => app.diag.knobs.set(&crate::knobs::SLOW, if on { 1.0 } else { 0.0 }),
         ("knobs", Data::Bool(open)) if open != app.diag.knobs.open => app.diag.knobs.toggle(),
         ("components", _) => tx.open_playground(),
-        ("direction", Data::String(d)) => opencode_i18n::set_direction(if d == "rtl" { opencode_i18n::Direction::Rtl } else { opencode_i18n::Direction::Ltr }),
+        ("direction", Data::String(d)) => vcode_i18n::set_direction(if d == "rtl" { vcode_i18n::Direction::Rtl } else { vcode_i18n::Direction::Ltr }),
         ("forceFocus", Data::Bool(on)) => app.plugins.force_focus = on,
         _ => {}
     }
@@ -145,13 +145,13 @@ thread_local! {
     static LOG: RefCell<MemoryLog> = const { RefCell::new(MemoryLog::Off) };
 }
 
-/// `OPENCODE_DESKTOP_MEMORY_LOG=<seconds>`, read once: invalid values disable diagnostics rather
+/// `VCODE_DESKTOP_MEMORY_LOG=<seconds>`, read once: invalid values disable diagnostics rather
 /// than turning a bad interval into a hot timer.
 fn env_interval() -> Option<Duration> {
     static ENV: std::sync::OnceLock<Option<Duration>> = std::sync::OnceLock::new();
     *ENV.get_or_init(|| {
         #[allow(clippy::disallowed_methods)]
-        let v = std::env::var("OPENCODE_DESKTOP_MEMORY_LOG").ok()?;
+        let v = std::env::var("VCODE_DESKTOP_MEMORY_LOG").ok()?;
         let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
         let well_formed = v.split_once('.').map_or(digits(&v), |(a, b)| digits(a) && digits(b));
         let seconds: f64 = v.parse().ok().filter(|_| well_formed)?;

@@ -27,7 +27,7 @@ pub(crate) struct MessageMenuSnapshot {
     pub text_hash: u64,
 }
 
-pub(crate) static MESSAGE_MENU_SNAPSHOT: opencode_kernel::Slot<Option<MessageMenuSnapshot>> = opencode_kernel::Slot::new();
+pub(crate) static MESSAGE_MENU_SNAPSHOT: vcode_kernel::Slot<Option<MessageMenuSnapshot>> = vcode_kernel::Slot::new();
 
 /// Captures `(role, text, text_hash)` for `(session, message_id)` when its menu opens.
 pub(crate) fn snapshot_message_menu(s: &mut App, session: &str, message_id: &str) {
@@ -57,15 +57,15 @@ pub(crate) fn message_role_and_text(s: &App, session: &str, message_id: &str) ->
     if let Some(t) = s.transcripts.get(session) {
         for msg in &t.messages {
             match msg {
-                opencode_kit::model::Message::User { id, text } if id == message_id => {
+                vcode_kit::model::Message::User { id, text } if id == message_id => {
                     return Some(("user", text.clone()));
                 }
-                opencode_kit::model::Message::Assistant(a) if a.id == message_id => {
+                vcode_kit::model::Message::Assistant(a) if a.id == message_id => {
                     let body: Vec<&str> = a
                         .parts
                         .iter()
                         .filter_map(|p| match p {
-                            opencode_kit::model::Part::Text { text } => Some(text.trim()),
+                            vcode_kit::model::Part::Text { text } => Some(text.trim()),
                             _ => None,
                         })
                         .filter(|t| !t.is_empty())
@@ -116,12 +116,12 @@ pub(crate) fn run_plugin_message_item(s: &mut App, session: &str, message_id: &s
 
 /// The menu for a right-click on `at`, `None` when nothing there has items.
 pub fn menu(s: &App, at: &MenuAt) -> Option<Menu> {
-    let mut menu = Menu::new(opencode_i18n::t!("ui.message.moreActions")).min_width(160.0);
+    let mut menu = Menu::new(vcode_i18n::t!("ui.message.moreActions")).min_width(160.0);
     let mut any = false;
     if let Some(selected) = at.message.as_deref().and_then(|m| crate::quote::selected_in(s, m)) {
         menu = menu
-            .item(Item::new(COPY_SELECTION, opencode_i18n::t!("ui.message.copy")).icon(&ic::OUTLINE_COPY))
-            .item(Item::new(QUOTE_SELECTION, opencode_i18n::t!("rune.message.quote")).icon(&crate::quote::OUTLINE_QUOTE).enabled(crate::quote::can_quote(s, &selected)));
+            .item(Item::new(COPY_SELECTION, vcode_i18n::t!("ui.message.copy")).icon(&ic::OUTLINE_COPY))
+            .item(Item::new(QUOTE_SELECTION, vcode_i18n::t!("rune.message.quote")).icon(&crate::quote::OUTLINE_QUOTE).enabled(crate::quote::can_quote(s, &selected)));
         any = true;
     }
     if at.image.is_some() {
@@ -143,7 +143,7 @@ pub fn menu(s: &App, at: &MenuAt) -> Option<Menu> {
             return Some(append_plugin_message_items(s, session, message, full));
         }
         let with_plugins = append_plugin_message_items(s, session, message, menu);
-        let has_slot = crate::plugin_host::has_slot(s, opencode_plugin_spec::SlotName::SessionMessageMenu);
+        let has_slot = crate::plugin_host::has_slot(s, vcode_plugin_spec::SlotName::SessionMessageMenu);
         return (any || !with_plugins.is_empty() || has_slot).then_some(with_plugins);
     }
     any.then_some(menu)
@@ -167,7 +167,7 @@ pub fn show(s: &mut App, at: MenuAt, anchor: PopupAnchor, drawn: bool, tx: &mut 
     let Some(menu) = menu(s, &at) else { return };
     let selected = at.message.as_deref().and_then(|m| crate::quote::selected_in(s, m));
     let tagged = menu.tag_str().is_some_and(|t| t.starts_with("session.message\0"));
-    let use_drawn = drawn || (tagged && crate::plugin_host::has_slot(s, opencode_plugin_spec::SlotName::SessionMessageMenu));
+    let use_drawn = drawn || (tagged && crate::plugin_host::has_slot(s, vcode_plugin_spec::SlotName::SessionMessageMenu));
     if use_drawn && tagged && let (Some(sid), Some(mid)) = (at.session.as_deref(), at.message.as_deref()) {
         snapshot_message_menu(s, sid, mid);
     }

@@ -3,7 +3,7 @@
 //! (`ComposerHost::composer_face`) and back once it's answered, here or anywhere else. Desktop
 //! and embedder apps both draw it from here; the host says what's pending and sends the replies.
 
-use opencode_kit::model::Pending;
+use vcode_kit::model::Pending;
 use rune::{Anim, Color, El, KeyEvent, Shadow, SpringPair, TextStyle, Transition, Tx, row, text};
 
 use crate::composer::ComposerHost;
@@ -78,7 +78,7 @@ pub fn bare<S: DockHost>(s: &S) -> bool {
     question::id(s).is_some() || permission::asked(s).is_some()
 }
 
-pub use opencode_ui::palette::flat;
+pub use vcode_ui::palette::flat;
 
 /// What stands in the composer's place, by id: the question's form, else a permission.
 pub fn shown<S: DockHost>(s: &S) -> Option<String> {
@@ -158,7 +158,7 @@ pub fn button(p: &Pal, key: &str, label: &str, variant: Variant, hint: Option<&s
     b = if live { b.focus_default(p).hover(hover).press(pressed) } else { b.opacity(dim).disabled(true).focusable(false).hit().cursor(rune::Cursor::NotAllowed) };
     match variant {
         Variant::Ghost | Variant::GhostMuted => {}
-        Variant::Neutral => b = b.elevate(opencode_ui::toast::neutral_lift(p)),
+        Variant::Neutral => b = b.elevate(vcode_ui::toast::neutral_lift(p)),
         // `--v2-elevation-button-contrast` under the top-lit highlight (`--submit-highlight`,
         // brighter on dark's light Submit fill).
         Variant::Submit | Variant::Contrast => {

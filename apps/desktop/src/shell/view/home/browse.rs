@@ -1,7 +1,7 @@
 //! Project navigation on desktop (`home/projects/{landing,start,browse-view}.tsx`, e85035a36c).
 use super::*;
 use crate::{servers::runtime, widgets};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::{Key, KeyEvent, TextEdit};
 use rune_kit::{ButtonVariant, TextInput};
 
@@ -57,7 +57,7 @@ fn dismiss(s: &mut App, restore: bool, tx: &mut Tx) {
         Browser::Closed => (None, false),
     };
     step(&mut s.kernel.slots.get_mut(&crate::projects::HOME_STATE).browser, Event::Close);
-    opencode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
+    vcode_kernel::AppOverlays::on_overlay_closed(s, OVERLAY_ID);
     tx.instant();
     if !restore {
         return;
@@ -82,7 +82,7 @@ pub(crate) fn open(s: &mut App, tx: &mut Tx) {
         restore_focus: restore_focus.clone(),
         restore_composer,
     });
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
+    vcode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
     tx.instant();
     tx.focus("browse-query", false);
 }
@@ -102,7 +102,7 @@ pub(crate) fn history(s: &mut App, key: &ServerKey, project: &model::Project, tx
         restore_focus: restore_focus.clone(),
         restore_composer,
     });
-    opencode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
+    vcode_kernel::AppOverlays::on_overlay_opened(s, OVERLAY_ID, restore_focus);
     tx.instant();
     tx.focus("browse-query", false);
 }
@@ -352,14 +352,14 @@ fn target(s: &App) -> Start<'_> {
     let preferred = home.last_project.as_ref().filter(|(key, _)| key == server);
     if let Some(p) = preferred
         .and_then(|(_, dir)| {
-            let key = opencode_servers::home::same_directory_key(dir);
+            let key = vcode_servers::home::same_directory_key(dir);
             s.used_projects()
                 .into_iter()
-                .find(|p| opencode_servers::home::same_directory_key(&p.directory) == key)
+                .find(|p| vcode_servers::home::same_directory_key(&p.directory) == key)
                 .or_else(|| {
                     crate::projects::unique_projects(s)
                         .into_iter()
-                        .find(|p| opencode_servers::home::same_directory_key(&p.directory) == key)
+                        .find(|p| vcode_servers::home::same_directory_key(&p.directory) == key)
                 })
         })
         .or_else(|| s.home_selected())

@@ -3,7 +3,7 @@
 -- SSH badge, its version (or Authentication required), Authenticate while it waits for a
 -- sign-in, and its menu (Connect or Authenticate, Delete).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local command = require("./command")
 
 local row = {}

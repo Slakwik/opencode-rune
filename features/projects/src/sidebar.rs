@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 
-use opencode_i18n::t;
+use vcode_i18n::t;
 use serde_json::{Value, json};
 
 /// Group by (`SidebarGrouping`).

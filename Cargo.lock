@@ -610,7 +610,6 @@ dependencies = [
  "libc",
  "memchr",
  "net-trust",
- "opencode-i18n",
  "ring",
  "rune",
  "rusqlite",
@@ -621,6 +620,7 @@ dependencies = [
  "sha2",
  "uds_windows",
  "ureq",
+ "vcode-i18n",
  "windows",
  "zstd",
 ]
@@ -3118,779 +3118,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "opencode-code-view"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-desktop"
-version = "0.0.1"
-dependencies = [
- "base64 0.22.1",
- "browser-extensions",
- "browser-pane",
- "browser-policy",
- "crc32fast",
- "flate2",
- "getrandom 0.3.4",
- "harness-log",
- "hex-client",
- "image",
- "js-sys",
- "libc",
- "mimalloc",
- "mlua",
- "net-trust",
- "opencode-code-view",
- "opencode-feature-annotations",
- "opencode-feature-composer-input",
- "opencode-feature-connect",
- "opencode-feature-dictation",
- "opencode-feature-egg",
- "opencode-feature-files",
- "opencode-feature-find",
- "opencode-feature-history",
- "opencode-feature-inbox",
- "opencode-feature-mcp",
- "opencode-feature-mentions",
- "opencode-feature-narrow",
- "opencode-feature-notifications",
- "opencode-feature-office",
- "opencode-feature-open-in",
- "opencode-feature-panels",
- "opencode-feature-projects",
- "opencode-feature-restore",
- "opencode-feature-review",
- "opencode-feature-session-menu",
- "opencode-feature-settings",
- "opencode-feature-subagents",
- "opencode-feature-switcher",
- "opencode-feature-tab-groups",
- "opencode-feature-terminal-surface",
- "opencode-feature-timeline-extras",
- "opencode-feature-tips",
- "opencode-feature-updater",
- "opencode-feature-workspace-tools",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-plugin-runtime",
- "opencode-plugin-spec",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
- "procwatch",
- "project-icon",
- "rune",
- "rune-drive",
- "rune-kit",
- "rune-knobs",
- "rune-luau",
- "rune-mac",
- "rune-notify",
- "rune-parts",
- "rune-perf",
- "rune-register",
- "rune-theme-opencode",
- "serde",
- "serde_json",
- "session-view",
- "sha2",
- "terminal",
- "ureq",
- "ureq-web",
- "url",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "win-install",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-desktop-library"
-version = "0.0.1"
-dependencies = [
- "mimalloc",
- "opencode-desktop",
- "procwatch",
- "win-install",
-]
-
-[[package]]
-name = "opencode-desktop-thin"
-version = "0.0.1"
-dependencies = [
- "win-install",
-]
-
-[[package]]
-name = "opencode-feature-annotations"
-version = "0.0.1"
-dependencies = [
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-knobs",
- "rune-theme-opencode",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-composer-input"
-version = "0.0.1"
-dependencies = [
- "image",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-connect"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-dictation"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "hex-client",
- "notify",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
- "rune",
-]
-
-[[package]]
-name = "opencode-feature-egg"
-version = "0.0.1"
-dependencies = [
- "bytemuck",
- "js-sys",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
- "procwatch",
- "rune",
- "wasm-bindgen",
- "web-sys",
- "wgpu",
- "windows",
-]
-
-[[package]]
-name = "opencode-feature-files"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "harness-log",
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "scraper",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-find"
-version = "0.0.1"
-dependencies = [
- "memchr",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-history"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-inbox"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-mcp"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
-]
-
-[[package]]
-name = "opencode-feature-mentions"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-narrow"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-notifications"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "rune",
- "rune-notify",
- "serde_json",
- "win-install",
-]
-
-[[package]]
-name = "opencode-feature-office"
-version = "0.0.1"
-dependencies = [
- "authenticode",
- "browser-policy",
- "bytemuck",
- "harness-log",
- "libc",
- "net-trust",
- "office-protocol",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-ui",
- "rune",
- "rune-theme-opencode",
- "serde",
- "serde_json",
- "sha2",
- "ureq",
- "ureq-web",
- "wgpu",
- "windows",
- "zstd",
-]
-
-[[package]]
-name = "opencode-feature-open-in"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "rune",
- "serde",
- "serde_json",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-feature-panels"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-knobs",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-projects"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-restore"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-servers",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-review"
-version = "0.0.1"
-dependencies = [
- "opencode-code-view",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-session-menu"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-runtime",
- "opencode-ui",
- "rune",
- "rune-kit",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-settings"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-platform",
- "opencode-runtime",
- "opencode-search",
- "opencode-servers",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-subagents"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "rune",
- "rune-kit",
- "rune-knobs",
- "rune-theme-opencode",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-switcher"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-theme-opencode",
-]
-
-[[package]]
-name = "opencode-feature-tab-groups"
-version = "0.0.1"
-dependencies = [
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-terminal-surface"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-ui",
- "rune",
- "rune-kit",
- "rune-knobs",
- "rune-theme-opencode",
- "serde_json",
- "terminal",
-]
-
-[[package]]
-name = "opencode-feature-timeline-extras"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "rune",
- "rune-knobs",
- "serde_json",
- "session-view",
-]
-
-[[package]]
-name = "opencode-feature-tips"
-version = "0.0.1"
-dependencies = [
- "harness-log",
- "hex-client",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "rune",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-feature-updater"
-version = "0.0.1"
-dependencies = [
- "authenticode",
- "browser-policy",
- "harness-log",
- "net-trust",
- "opencode-i18n",
- "opencode-kernel",
- "opencode-platform",
- "opencode-storage",
- "rune",
- "serde",
- "serde_json",
- "sha2",
- "tar-zst",
- "update-delta",
- "ureq",
- "ureq-web",
- "win-install",
- "windows-registry",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-feature-workspace-tools"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kernel",
- "opencode-kit",
- "opencode-search",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "rune-theme-opencode",
-]
-
-[[package]]
-name = "opencode-i18n"
-version = "0.0.1"
-dependencies = [
- "rune-i18n",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
-name = "opencode-kernel"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "rune",
-]
-
-[[package]]
-name = "opencode-kit"
-version = "0.0.1"
-dependencies = [
- "base64 0.22.1",
- "getrandom 0.3.4",
- "js-sys",
- "net-trust",
- "polling",
- "rune",
- "serde",
- "serde_json",
- "socket2",
- "tempfile",
- "tungstenite",
- "ureq",
- "ureq-web",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-platform"
-version = "0.0.1"
-dependencies = [
- "browser-policy",
- "net-trust",
- "opencode-kit",
- "otlp-lite",
- "rune",
- "serde",
- "serde_json",
- "ureq",
- "ureq-web",
-]
-
-[[package]]
-name = "opencode-plugin-runtime"
-version = "0.0.1"
-dependencies = [
- "base64 0.22.1",
- "browser-policy",
- "cpal",
- "getrandom 0.3.4",
- "harness-log",
- "libc",
- "mlua",
- "net-trust",
- "notify",
- "opencode-i18n",
- "opencode-kit",
- "opencode-platform",
- "opencode-plugin-spec",
- "opencode-ui",
- "qrcode",
- "rune",
- "rune-kit",
- "rune-luau",
- "rune-theme-opencode",
- "serde",
- "serde_json",
- "sha2",
- "toml_edit",
- "tungstenite",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-plugin-spec"
-version = "1.0.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-rune-setup"
-version = "0.0.1"
-dependencies = [
- "tar-zst",
- "win-install",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "opencode-runtime"
-version = "0.0.1"
-dependencies = [
- "http",
- "opencode-i18n",
- "opencode-kit",
- "rune",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-search"
-version = "0.0.1"
-dependencies = [
- "icu_normalizer",
- "icu_properties",
- "memchr",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "opencode-servers"
-version = "0.0.1"
-dependencies = [
- "opencode-kit",
- "rune",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-storage"
-version = "0.0.1"
-dependencies = [
- "base64 0.22.1",
- "indexmap",
- "js-sys",
- "libc",
- "memmap2",
- "opencode-kit",
- "opencode-search",
- "opencode-servers",
- "rune",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2",
- "twox-hash",
- "wasm-bindgen",
- "web-sys",
- "windows-sys 0.61.2",
- "zstd",
-]
-
-[[package]]
-name = "opencode-ui"
-version = "0.0.1"
-dependencies = [
- "opencode-i18n",
- "opencode-kit",
- "rune",
- "rune-kit",
- "rune-knobs",
- "rune-theme-opencode",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "opencode-web"
-version = "0.0.1"
-dependencies = [
- "js-sys",
- "opencode-desktop",
- "opencode-i18n",
- "opencode-kit",
- "opencode-storage",
- "opencode-ui",
- "rune",
- "wasm-bindgen",
- "web-sys",
-]
-
-[[package]]
 name = "openssl-probe"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4347,9 +3574,9 @@ name = "project-icon"
 version = "0.0.1"
 dependencies = [
  "image",
- "opencode-kit",
  "rune",
  "serde_json",
+ "vcode-kit",
 ]
 
 [[package]]
@@ -5476,11 +4703,6 @@ dependencies = [
  "browser-policy",
  "harness-log",
  "image",
- "opencode-i18n",
- "opencode-kit",
- "opencode-runtime",
- "opencode-search",
- "opencode-ui",
  "pulldown-cmark",
  "rune",
  "rune-kit",
@@ -5493,6 +4715,11 @@ dependencies = [
  "sha2",
  "tempfile",
  "unicode-segmentation",
+ "vcode-i18n",
+ "vcode-kit",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-ui",
  "wasm-bindgen",
 ]
 
@@ -5961,7 +5188,6 @@ dependencies = [
  "js-sys",
  "memchr",
  "net-trust",
- "opencode-kit",
  "parking_lot",
  "polling",
  "rune",
@@ -5969,6 +5195,7 @@ dependencies = [
  "sha2",
  "tungstenite",
  "ureq",
+ "vcode-kit",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -6367,6 +5594,779 @@ dependencies = [
  "js-sys",
  "serde_core",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "vcode-code-view"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-desktop"
+version = "0.0.1"
+dependencies = [
+ "base64 0.22.1",
+ "browser-extensions",
+ "browser-pane",
+ "browser-policy",
+ "crc32fast",
+ "flate2",
+ "getrandom 0.3.4",
+ "harness-log",
+ "hex-client",
+ "image",
+ "js-sys",
+ "libc",
+ "mimalloc",
+ "mlua",
+ "net-trust",
+ "procwatch",
+ "project-icon",
+ "rune",
+ "rune-drive",
+ "rune-kit",
+ "rune-knobs",
+ "rune-luau",
+ "rune-mac",
+ "rune-notify",
+ "rune-parts",
+ "rune-perf",
+ "rune-register",
+ "rune-theme-opencode",
+ "serde",
+ "serde_json",
+ "session-view",
+ "sha2",
+ "terminal",
+ "ureq",
+ "ureq-web",
+ "url",
+ "vcode-code-view",
+ "vcode-feature-annotations",
+ "vcode-feature-composer-input",
+ "vcode-feature-connect",
+ "vcode-feature-dictation",
+ "vcode-feature-egg",
+ "vcode-feature-files",
+ "vcode-feature-find",
+ "vcode-feature-history",
+ "vcode-feature-inbox",
+ "vcode-feature-mcp",
+ "vcode-feature-mentions",
+ "vcode-feature-narrow",
+ "vcode-feature-notifications",
+ "vcode-feature-office",
+ "vcode-feature-open-in",
+ "vcode-feature-panels",
+ "vcode-feature-projects",
+ "vcode-feature-restore",
+ "vcode-feature-review",
+ "vcode-feature-session-menu",
+ "vcode-feature-settings",
+ "vcode-feature-subagents",
+ "vcode-feature-switcher",
+ "vcode-feature-tab-groups",
+ "vcode-feature-terminal-surface",
+ "vcode-feature-timeline-extras",
+ "vcode-feature-tips",
+ "vcode-feature-updater",
+ "vcode-feature-workspace-tools",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-platform",
+ "vcode-plugin-runtime",
+ "vcode-plugin-spec",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-servers",
+ "vcode-storage",
+ "vcode-ui",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "win-install",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-desktop-library"
+version = "0.0.1"
+dependencies = [
+ "mimalloc",
+ "procwatch",
+ "vcode-desktop",
+ "win-install",
+]
+
+[[package]]
+name = "vcode-desktop-thin"
+version = "0.0.1"
+dependencies = [
+ "win-install",
+]
+
+[[package]]
+name = "vcode-feature-annotations"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-knobs",
+ "rune-theme-opencode",
+ "serde_json",
+ "session-view",
+ "vcode-code-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-composer-input"
+version = "0.0.1"
+dependencies = [
+ "image",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "session-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-platform",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-connect"
+version = "0.0.1"
+dependencies = [
+ "harness-log",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-dictation"
+version = "0.0.1"
+dependencies = [
+ "harness-log",
+ "hex-client",
+ "notify",
+ "rune",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-egg"
+version = "0.0.1"
+dependencies = [
+ "bytemuck",
+ "js-sys",
+ "procwatch",
+ "rune",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-ui",
+ "wasm-bindgen",
+ "web-sys",
+ "wgpu",
+ "windows",
+]
+
+[[package]]
+name = "vcode-feature-files"
+version = "0.0.1"
+dependencies = [
+ "browser-policy",
+ "harness-log",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "scraper",
+ "serde_json",
+ "vcode-code-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-find"
+version = "0.0.1"
+dependencies = [
+ "memchr",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "session-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-history"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "session-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-inbox"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-platform",
+ "vcode-runtime",
+ "vcode-storage",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-mcp"
+version = "0.0.1"
+dependencies = [
+ "harness-log",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-mentions"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-narrow"
+version = "0.0.1"
+dependencies = [
+ "harness-log",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-runtime",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-notifications"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-notify",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-runtime",
+ "win-install",
+]
+
+[[package]]
+name = "vcode-feature-office"
+version = "0.0.1"
+dependencies = [
+ "authenticode",
+ "browser-policy",
+ "bytemuck",
+ "harness-log",
+ "libc",
+ "net-trust",
+ "office-protocol",
+ "rune",
+ "rune-theme-opencode",
+ "serde",
+ "serde_json",
+ "sha2",
+ "ureq",
+ "ureq-web",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-ui",
+ "wgpu",
+ "windows",
+ "zstd",
+]
+
+[[package]]
+name = "vcode-feature-open-in"
+version = "0.0.1"
+dependencies = [
+ "browser-policy",
+ "harness-log",
+ "rune",
+ "serde",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-feature-panels"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-knobs",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-runtime",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-projects"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-platform",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-servers",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-restore"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "serde",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-runtime",
+ "vcode-servers",
+ "vcode-storage",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-review"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-code-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-session-menu"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-runtime",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-settings"
+version = "0.0.1"
+dependencies = [
+ "harness-log",
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-platform",
+ "vcode-runtime",
+ "vcode-search",
+ "vcode-servers",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-subagents"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-knobs",
+ "rune-theme-opencode",
+ "serde_json",
+ "session-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+]
+
+[[package]]
+name = "vcode-feature-switcher"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-theme-opencode",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-tab-groups"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "serde_json",
+]
+
+[[package]]
+name = "vcode-feature-terminal-surface"
+version = "0.0.1"
+dependencies = [
+ "browser-policy",
+ "rune",
+ "rune-kit",
+ "rune-knobs",
+ "rune-theme-opencode",
+ "serde_json",
+ "terminal",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-feature-timeline-extras"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-knobs",
+ "serde_json",
+ "session-view",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+]
+
+[[package]]
+name = "vcode-feature-tips"
+version = "0.0.1"
+dependencies = [
+ "harness-log",
+ "hex-client",
+ "rune",
+ "serde",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-platform",
+]
+
+[[package]]
+name = "vcode-feature-updater"
+version = "0.0.1"
+dependencies = [
+ "authenticode",
+ "browser-policy",
+ "harness-log",
+ "net-trust",
+ "rune",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar-zst",
+ "update-delta",
+ "ureq",
+ "ureq-web",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-platform",
+ "vcode-storage",
+ "win-install",
+ "windows-registry",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-feature-workspace-tools"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-theme-opencode",
+ "vcode-i18n",
+ "vcode-kernel",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-storage",
+ "vcode-ui",
+]
+
+[[package]]
+name = "vcode-i18n"
+version = "0.0.1"
+dependencies = [
+ "rune-i18n",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
+name = "vcode-kernel"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "vcode-i18n",
+]
+
+[[package]]
+name = "vcode-kit"
+version = "0.0.1"
+dependencies = [
+ "base64 0.22.1",
+ "getrandom 0.3.4",
+ "js-sys",
+ "net-trust",
+ "polling",
+ "rune",
+ "serde",
+ "serde_json",
+ "socket2",
+ "tempfile",
+ "tungstenite",
+ "ureq",
+ "ureq-web",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-platform"
+version = "0.0.1"
+dependencies = [
+ "browser-policy",
+ "net-trust",
+ "otlp-lite",
+ "rune",
+ "serde",
+ "serde_json",
+ "ureq",
+ "ureq-web",
+ "vcode-kit",
+]
+
+[[package]]
+name = "vcode-plugin-runtime"
+version = "0.0.1"
+dependencies = [
+ "base64 0.22.1",
+ "browser-policy",
+ "cpal",
+ "getrandom 0.3.4",
+ "harness-log",
+ "libc",
+ "mlua",
+ "net-trust",
+ "notify",
+ "qrcode",
+ "rune",
+ "rune-kit",
+ "rune-luau",
+ "rune-theme-opencode",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml_edit",
+ "tungstenite",
+ "vcode-i18n",
+ "vcode-kit",
+ "vcode-platform",
+ "vcode-plugin-spec",
+ "vcode-ui",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-plugin-spec"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "vcode-runtime"
+version = "0.0.1"
+dependencies = [
+ "http",
+ "rune",
+ "serde",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kit",
+]
+
+[[package]]
+name = "vcode-search"
+version = "0.0.1"
+dependencies = [
+ "icu_normalizer",
+ "icu_properties",
+ "memchr",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "vcode-servers"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "serde_json",
+ "vcode-kit",
+]
+
+[[package]]
+name = "vcode-setup"
+version = "0.0.1"
+dependencies = [
+ "tar-zst",
+ "win-install",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-storage"
+version = "0.0.1"
+dependencies = [
+ "base64 0.22.1",
+ "indexmap",
+ "js-sys",
+ "libc",
+ "memmap2",
+ "rune",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2",
+ "twox-hash",
+ "vcode-kit",
+ "vcode-search",
+ "vcode-servers",
+ "wasm-bindgen",
+ "web-sys",
+ "windows-sys 0.61.2",
+ "zstd",
+]
+
+[[package]]
+name = "vcode-ui"
+version = "0.0.1"
+dependencies = [
+ "rune",
+ "rune-kit",
+ "rune-knobs",
+ "rune-theme-opencode",
+ "serde",
+ "serde_json",
+ "vcode-i18n",
+ "vcode-kit",
+]
+
+[[package]]
+name = "vcode-web"
+version = "0.0.1"
+dependencies = [
+ "js-sys",
+ "rune",
+ "vcode-desktop",
+ "vcode-i18n",
+ "vcode-kit",
+ "vcode-storage",
+ "vcode-ui",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

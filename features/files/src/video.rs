@@ -1,4 +1,4 @@
-//! A video file open in the Files panel: Desktop's `ArtifactVideo` (`@opencode/plugin` file
+//! A video file open in the Files panel: Desktop's `ArtifactVideo` (`@vcode/plugin` file
 //! `artifact-view.tsx:508-690`). The clip sits in the stage's frame (`p-6`), as wide as the frame,
 //! on black with 4 pt corners and the artifact shadow, under the controls Chromium draws for a
 //! `<video controls>`: play, the time, the mute button with its slider, the overflow menu and the
@@ -16,17 +16,17 @@ use std::hash::{Hash, Hasher};
 mod controls;
 
 use rune::{Drag, Phase, Player, PlayerState, Tx};
-pub use opencode_ui::video_overlay::{Effect, Event, Overlay, step};
+pub use vcode_ui::video_overlay::{Effect, Event, Overlay, step};
 pub use controls::stage;
 
 use crate::FilesHost;
 
-pub use opencode_kit::path::is_video;
+pub use vcode_kit::path::is_video;
 
 /// Open-codec web video containers (`.webm`, `.ogv`) that the embedded Chromium browser can
 /// decode natively (VP8/VP9/AV1, Opus/Vorbis/Theora) even when the OS native player cannot.
 pub fn is_open_web_video(path: &str) -> bool {
-    opencode_kit::path::basename(path)
+    vcode_kit::path::basename(path)
         .rsplit_once('.')
         .is_some_and(|(stem, ext)| {
             !stem.is_empty() && (ext.eq_ignore_ascii_case("webm") || ext.eq_ignore_ascii_case("ogv"))
@@ -36,7 +36,7 @@ pub fn is_open_web_video(path: &str) -> bool {
 /// Builds the `/api/fs/read/...` path and lowercase file extension for downloading remote media
 /// via `Authorization` HTTP headers (never `auth_token` query parameters).
 pub fn remote_read_request(directory: &str, path: &str) -> (String, String) {
-    use opencode_search::query::{encode_fs_path, percent_encode};
+    use vcode_search::query::{encode_fs_path, percent_encode};
     let req = format!(
         "/api/fs/read/{}?location%5Bdirectory%5D={}",
         encode_fs_path(path),
@@ -53,8 +53,8 @@ pub fn remote_read_request(directory: &str, path: &str) -> (String, String) {
 /// `None` with no fallback to `/api/fs/read/...` so symlinks and junctions cannot bypass
 /// confinement. On password-protected remote servers, returns `None` so callers download media
 /// via `Authorization` headers (`TempMediaFile`) instead.
-pub fn source(server: Option<&opencode_kit::client::Server>, directory: &str, path: &str) -> Option<String> {
-    let stream_url = |s: &opencode_kit::client::Server| {
+pub fn source(server: Option<&vcode_kit::client::Server>, directory: &str, path: &str) -> Option<String> {
+    let stream_url = |s: &vcode_kit::client::Server| {
         let (req, _) = remote_read_request(directory, path);
         s.stream_url(&req)
     };
@@ -73,7 +73,7 @@ pub fn source(server: Option<&opencode_kit::client::Server>, directory: &str, pa
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-type AuthVideoDone = (String, String, u64, Result<opencode_kit::client::TempMediaFile, String>);
+type AuthVideoDone = (String, String, u64, Result<vcode_kit::client::TempMediaFile, String>);
 
 /// Lifecycle of one authenticated remote video download.
 #[cfg(not(target_arch = "wasm32"))]
@@ -171,7 +171,7 @@ impl AuthVideoDownloads {
     /// if spawning failed or the video already failed and should fall back to `read_file`.
     pub(crate) fn start(
         &mut self,
-        server: &opencode_kit::client::Server,
+        server: &vcode_kit::client::Server,
         directory: &str,
         sid: &str,
         path: &str,
@@ -311,7 +311,7 @@ pub struct FileVideo {
     scrub: Cell<Scrub>,
     /// Keeps an authenticated remote download alive on disk until this player drops.
     #[cfg(not(target_arch = "wasm32"))]
-    _temp_file: Option<opencode_kit::client::TempMediaFile>,
+    _temp_file: Option<vcode_kit::client::TempMediaFile>,
 }
 
 impl FileVideo {
@@ -335,7 +335,7 @@ impl FileVideo {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn with_temp(temp: opencode_kit::client::TempMediaFile, waker: Option<rune::Waker>) -> Option<FileVideo> {
+    pub fn with_temp(temp: vcode_kit::client::TempMediaFile, waker: Option<rune::Waker>) -> Option<FileVideo> {
         let path = temp.path_str()?.to_owned();
         let mut clip = Self::new(&path, waker);
         clip._temp_file = Some(temp);

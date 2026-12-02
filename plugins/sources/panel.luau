@@ -3,7 +3,7 @@
 -- its searches, each opening to the results it found, and the pages it opened, in the order they
 -- ran; a result or page opens in the browser. Its label is the globe, Sources and the count.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local turn = require("./turn")
 
 local panel = {}

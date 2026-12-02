@@ -64,7 +64,7 @@ pub fn build(lua: &Lua, vmx: &std::rc::Rc<super::super::vm::Vmx>, t: &Table) -> 
     // A terminal of the routed session, on its server, running the spec's program in its folder;
     // its tab joins the session's others.
     method(lua, t, "Create", |lua, spec: Value| {
-        let spec: opencode_plugin_spec::TerminalSpec = mlua::FromLua::from_lua(spec, lua).and_then(|d: Data| d.decode().map_err(|e| mlua::Error::runtime(format!("TerminalSpec: {e}"))))?;
+        let spec: vcode_plugin_spec::TerminalSpec = mlua::FromLua::from_lua(spec, lua).and_then(|d: Data| d.decode().map_err(|e| mlua::Error::runtime(format!("TerminalSpec: {e}"))))?;
         let (sid, id) = with_app("Terminal:Create", |app| {
             let sid = app.active_session_id().map(str::to_owned).ok_or_else(|| mlua::Error::runtime("Terminal:Create needs a session: this window shows none"))?;
             let cwd = spec.cwd.or(Some(spec.directory));

@@ -15,7 +15,7 @@ use rune::render::{EffectSite, Instance, KIND_EFFECT};
 use super::{Egg, EggHost, draw};
 
 /// Object-safe view of `rune::compose::Frame<'_, H>` so all WGPU shader pipeline setup,
-/// buffer uploads, and instancing codegen stay non-generic inside `opencode-feature-egg`.
+/// buffer uploads, and instancing codegen stay non-generic inside `vcode-feature-egg`.
 trait EggFrame {
     fn egg(&self) -> &Egg;
     fn instances(&self) -> &[Instance];
@@ -233,7 +233,7 @@ impl EggGpu {
             self.release();
             return false;
         }
-        let pal = opencode_ui::palette::pal(live.geo.get().dark);
+        let pal = vcode_ui::palette::pal(live.geo.get().dark);
         draw::scene(&mut self.scene, live, pal, &slots, live.clock);
         let key = f.device_key();
         if self.gpu.as_ref().is_none_or(|g| g.key != key) {

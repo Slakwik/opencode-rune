@@ -2,7 +2,7 @@
 //! managed-directory lifecycle (`profile/index.ts` + `profile/install.ts`).
 //!
 //! Persisted `StoredExtension` lists are passed in and returned by value so the caller stores them
-//! through `opencode-storage` (never direct UI-thread JSON writes, honoring `holds_profile()`).
+//! through `vcode-storage` (never direct UI-thread JSON writes, honoring `holds_profile()`).
 //!
 //! Security invariants:
 //! - Managed root (`<userData>/browser-extensions`) is verified non-symlink and created user-only

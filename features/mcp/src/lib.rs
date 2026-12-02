@@ -12,16 +12,16 @@ pub mod view;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::{Authorization, McpServer, McpStatus, MethodKind};
+use vcode_kit::client::Server;
+use vcode_kit::integration::{Authorization, McpServer, McpStatus, MethodKind};
 use rune::machine::{Attempt, Seq};
 use rune::{Key, KeyEvent, TextEdit, Tx};
 
 pub use ui::{status_dot, status_ink};
 
-/// Overlay stack identifier for the MCPs dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the MCPs dialog (`vcode_kernel::OverlayStack`).
 pub const OVERLAY_ID: &str = "dialog.mcp";
-/// Overlay stack identifier for the MCP browser OAuth sign-in dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the MCP browser OAuth sign-in dialog (`vcode_kernel::OverlayStack`).
 pub const SIGN_IN_OVERLAY_ID: &str = "dialog.mcp.sign_in";
 
 /// How long one connect, disconnect or sign-in may run before it gives up.
@@ -99,12 +99,12 @@ pub enum McpReply {
 }
 
 /// Object-safe host boundary for the MCP servers dialog, toggles, and browser OAuth sign-in.
-pub trait McpHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait McpHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_kernel::AppOverlays {
     fn mcp(&self) -> &Mcp;
     fn mcp_mut(&mut self) -> &mut Mcp;
     /// Folder opened when toggling the MCPs dialog (the active session's or draft's directory).
     fn active_directory(&self) -> String;
-    /// Whether this window may mutate server state (defaults to [`opencode_kernel::AppEnv::is_live`]).
+    /// Whether this window may mutate server state (defaults to [`vcode_kernel::AppEnv::is_live`]).
     fn can_write(&self) -> bool {
         self.is_live()
     }
@@ -454,10 +454,10 @@ pub fn execute_request(srv: &Server, request: McpRequest) -> McpReply {
         McpRequest::OauthStatus { dir, integration, attempt, poll } => {
             let at = (!dir.is_empty()).then_some(dir.as_str());
             let outcome = match srv.oauth_status(&integration, &attempt, at) {
-                Ok(opencode_kit::integration::AttemptStatus::Pending(_)) => sign_in::PollOutcome::Pending,
-                Ok(opencode_kit::integration::AttemptStatus::Complete) => sign_in::PollOutcome::Complete,
-                Ok(opencode_kit::integration::AttemptStatus::Failed(m)) => sign_in::PollOutcome::Failed(m),
-                Ok(opencode_kit::integration::AttemptStatus::Expired) => sign_in::PollOutcome::Expired,
+                Ok(vcode_kit::integration::AttemptStatus::Pending(_)) => sign_in::PollOutcome::Pending,
+                Ok(vcode_kit::integration::AttemptStatus::Complete) => sign_in::PollOutcome::Complete,
+                Ok(vcode_kit::integration::AttemptStatus::Failed(m)) => sign_in::PollOutcome::Failed(m),
+                Ok(vcode_kit::integration::AttemptStatus::Expired) => sign_in::PollOutcome::Expired,
                 Err(e) => sign_in::PollOutcome::Unreachable(e),
             };
             McpReply::SignInPolled { attempt, poll, outcome }
@@ -589,9 +589,9 @@ fn apply_effects(host: &mut dyn McpHost, effects: Vec<Effect>, tx: &mut Tx) {
                     open.search.focused = search;
                 }
             }
-            Effect::ToastFailed(message) => host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), message),
+            Effect::ToastFailed(message) => host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), message),
             Effect::ToastTimedOut(name) => {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), format!("{name} took too long to respond"));
+                host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), format!("{name} took too long to respond"));
             }
         }
     }
@@ -600,7 +600,7 @@ fn apply_effects(host: &mut dyn McpHost, effects: Vec<Effect>, tx: &mut Tx) {
 /// `run-toggle`: the request, with its 60 s timeout.
 fn run_toggle(host: &mut dyn McpHost, toggle: Toggle, enabled: bool) {
     if !host.can_write() {
-        let error = opencode_i18n::t!("rune.jobs.readOnly").to_owned();
+        let error = vcode_i18n::t!("rune.jobs.readOnly").to_owned();
         host.spawn_job(McpJob::Defer {
             reply: McpReply::ToggleSettled { toggle, outcome: ToggleOutcome::Threw(error) },
         });

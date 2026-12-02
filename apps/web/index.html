@@ -18,10 +18,10 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080808">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="OpenCode">
+<meta name="apple-mobile-web-app-title" content="vcode">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="modulepreload" href="app.js">
-<title>OpenCode (Rune)</title>
+<title>vcode</title>
 <style>
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
   /* The app's window colour (bg-deep), so nothing flashes between the launch screen and the first frame. */
@@ -94,7 +94,7 @@
     const arg = params.get('language');
     if (known(arg)) return arg;
     try {
-      const saved = JSON.parse(localStorage.getItem('opencode.global.dat:language') ?? 'null')?.locale;
+      const saved = JSON.parse(localStorage.getItem('vcode.global.dat:language') ?? 'null')?.locale;
       if (known(saved)) return saved;
     } catch {}
     for (const wanted of navigator.languages ?? [navigator.language]) {
@@ -296,9 +296,9 @@
   // phone's Home Screen opens at the manifest's start (no `?server=`), with storage of its own:
   // iOS copies a tab's cookies, and nothing else, into one added from it, so the URL is in a
   // cookie of the page's folder too.
-  const SERVER_KEY = 'opencode-rune.server';
-  const SERVER_COOKIE = 'opencode-rune-server';
-  const NOTICE_KEY = 'opencode-rune.notice-seen';
+  const SERVER_KEY = 'vcode.server';
+  const SERVER_COOKIE = 'vcode-server';
+  const NOTICE_KEY = 'vcode.notice-seen';
   // Stay signed in, only when the user says so: the password for a server, on this device, in
   // this page's storage and in a cookie of the page's folder, because iOS copies a tab's cookies,
   // and nothing else, into a Home Screen app added from it, which then opens signed in. The cookie
@@ -307,9 +307,9 @@
   // store a page can offer to (`PasswordCredential`: Chrome, Edge, Android) it's offered there
   // too, so its own autofill has it, but never relied on: `store()` resolves whether or not the
   // user saved it, and a silent `get()` answers nothing without the browser's auto sign-in.
-  const SIGNIN_KEY = 'opencode-rune.signin';
-  const DECLINED_KEY = 'opencode-rune.signin-declined';
-  const COOKIE = 'opencode-rune-signin';
+  const SIGNIN_KEY = 'vcode.signin';
+  const DECLINED_KEY = 'vcode.signin-declined';
+  const COOKIE = 'vcode-signin';
   const folder = location.pathname.replace(/[^/]*$/, '');
   const credentials = 'PasswordCredential' in window && !!navigator.credentials;
   const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; } };

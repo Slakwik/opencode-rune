@@ -4,9 +4,9 @@
 mod pane;
 mod strip;
 
-use opencode_ui::keymap::Bind;
+use vcode_ui::keymap::Bind;
 use rune::{Anim, AnimExt, Curve, Cursor, Cx, Drag, Easing, El, Icon, Phase, Spring, Tx, col, el, icon};
-use opencode_ui::palette::{Elevate as _, Pal};
+use vcode_ui::palette::{Elevate as _, Pal};
 
 use crate::SessionPane;
 use crate::drag::note_zones;
@@ -112,7 +112,7 @@ pub fn side_region<H: PanelsHost + 'static>(
     let chrome = host.panel_chrome();
     let inputs = (
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
+        vcode_i18n::locale().id(),
         (chrome.top.to_bits(), chrome.foot.to_bits(), chrome.stamp),
         laid_w.to_bits(),
         bottom_reserve.to_bits(),
@@ -185,7 +185,7 @@ fn side_region_in<H: PanelsHost + 'static>(
         let mut card = card_frame(p, w)
             .key("side-panel")
             .role("region")
-            .label_static(opencode_i18n::t!("session.panel.reviewAndFiles"))
+            .label_static(vcode_i18n::t!("session.panel.reviewAndFiles"))
             // No ring, as `#review-panel` (`tabIndex={-1}`, `outline-none`, `side-region.tsx:105-109`).
             .focusable(col_open)
             .tab_index(-1)
@@ -361,9 +361,9 @@ fn side_toggle_shell(host: &dyn PanelsHost, p: &Pal, pinned: bool) -> Option<El>
         toggle
             .role("button")
             // `SessionHeaderActions`: "Toggle review" and its keybind in the tooltip under it.
-            .label_static(opencode_i18n::t!("command.review.toggle"))
+            .label_static(vcode_i18n::t!("command.review.toggle"))
             .expanded(open)
-            .help(opencode_i18n::t!("command.review.toggle"))
+            .help(vcode_i18n::t!("command.review.toggle"))
             .help_keys(Bind::SideToggle.keycaps())
             .size(28.0, 28.0)
             .radius(6.0)
@@ -448,7 +448,7 @@ fn on_chat_resize_drag(host: &mut dyn PanelsHost, chat: f32, max: f32, d: &Drag,
         Phase::Down => ResizeEvent::Down { size: chat, stored, clicks: d.clicks },
         // The chat grows toward the side region: right, or left in a right-to-left window.
         Phase::Move => ResizeEvent::Move {
-            by: if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { -d.dx } else { d.dx },
+            by: if vcode_i18n::direction() == vcode_i18n::Direction::Rtl { -d.dx } else { d.dx },
         },
         Phase::Up => ResizeEvent::Up { cancelled: d.cancelled() },
     };

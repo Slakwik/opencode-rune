@@ -1,13 +1,13 @@
 //! Off-thread server jobs scheduled by Settings pages (`SettingsJob`, `SettingsRequest`,
 //! `SettingsReply`) and applied back on the UI thread via [`apply_reply`].
 
-use opencode_i18n::t;
-use opencode_kit::client::{PluginEndpoint, Server};
-use opencode_kit::integration::location_query;
-use opencode_kit::model::{ConsoleMcp, PluginInfo, Project, SkillInfo, console_mcps, parse_project, plugin_labels};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::{WireError, WireKind};
-use opencode_search::query::percent_encode;
+use vcode_i18n::t;
+use vcode_kit::client::{PluginEndpoint, Server};
+use vcode_kit::integration::location_query;
+use vcode_kit::model::{ConsoleMcp, PluginInfo, Project, SkillInfo, console_mcps, parse_project, plugin_labels};
+use vcode_kit::servers::ServerKey;
+use vcode_kit::wire_error::{WireError, WireKind};
+use vcode_search::query::percent_encode;
 use rune::Tx;
 use serde_json::{Value, json};
 

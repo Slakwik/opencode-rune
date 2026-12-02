@@ -5,12 +5,12 @@
 //! link to Console and show "Replaces OpenCode Console" when overridden locally
 //! (`anomalyco/opencode#63125`).
 
-use opencode_i18n::t;
-use opencode_kit::integration::{McpServer, McpStatus};
-use opencode_kit::model::{ConsoleMcp, Project, SkillInfo};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::widgets;
+use vcode_i18n::t;
+use vcode_kit::integration::{McpServer, McpStatus};
+use vcode_kit::model::{ConsoleMcp, Project, SkillInfo};
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::Pal;
+use vcode_ui::widgets;
 use rune::{El, Icon, TextStyle, Tx, col, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::Value;

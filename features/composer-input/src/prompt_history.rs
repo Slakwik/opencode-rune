@@ -4,16 +4,16 @@
 //! ([`PROMPT_HISTORY_DOCUMENT`]; long prompts are chunked there). The first frame doesn't draw it,
 //! so it comes in after ([`PromptHistory::hydrate`]).
 
-use opencode_platform::storage;
+use vcode_platform::storage;
 use rune::{TextEdit, Waker};
 use serde_json::Value;
 
-pub use opencode_platform::storage::DocLookup;
+pub use vcode_platform::storage::DocLookup;
 pub use session_view::composer::history::Entry;
 use session_view::composer::history::PromptHistory as Inner;
 
-/// Document key matching `opencode_storage::PROMPT_HISTORY_DOCUMENT`.
-pub const PROMPT_HISTORY_DOCUMENT: &str = "opencode.global.dat:prompt-history.v1";
+/// Document key matching `vcode_storage::PROMPT_HISTORY_DOCUMENT`.
+pub const PROMPT_HISTORY_DOCUMENT: &str = "vcode.global.dat:prompt-history.v1";
 
 #[derive(Default)]
 pub struct PromptHistory {

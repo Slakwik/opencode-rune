@@ -6,7 +6,7 @@
 use super::*;
 use crate::tabs::sections::drag::Carried;
 use crate::tabs::sections::{self as sec, LIVE};
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{Drag, PointerPress};
 use rune_kit::shell::TabItemStatus;
 

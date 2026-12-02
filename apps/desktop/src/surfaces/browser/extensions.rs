@@ -1,5 +1,5 @@
 //! Desktop-side MV3 browser extension lifecycle, verified startup spec sync, and monotonic
-//! [`InstallMachine`] state stored in an `opencode_kernel::Slot` (zero `struct App` fields).
+//! [`InstallMachine`] state stored in an `vcode_kernel::Slot` (zero `struct App` fields).
 //!
 //! Security invariants (`notes/review-rd274.md` & `notes/review-rd280.md`):
 //! - Always constructs [`ExtensionManager`] via [`ExtensionManager::in_user_data`] anchored at the
@@ -7,7 +7,7 @@
 //! - Never writes profile files during unattended runs without `RUNE_DIRS_ROOT`.
 //! - Drives install/review/swap transitions strictly through [`InstallMachine::step`] with a
 //!   monotonic [`Instant`]-derived millisecond clock (never wall-clock `SystemTime`).
-//! - Persisted [`StoredExtension`] records live in `opencode-storage` (`plugin.browser/extensions`),
+//! - Persisted [`StoredExtension`] records live in `vcode-storage` (`plugin.browser/extensions`),
 //!   updated ONLY after disk swap + verification succeed.
 
 #![forbid(unsafe_code)]
@@ -26,7 +26,7 @@ use browser_extensions::{
     StoredExtension,
 };
 use browser_pane::StartupExtensionSpec;
-use opencode_kernel::Slot;
+use vcode_kernel::Slot;
 use rune::time::Instant;
 
 use crate::App;
@@ -580,7 +580,7 @@ pub fn poll(app: &mut App) -> bool {
 }
 
 /// Syncs app notification settings to the browser engine and delivers extension OS notifications
-/// (`chrome.notifications`, `extension-api/notifications.ts:18-92`) via `opencode-feature-notifications`.
+/// (`chrome.notifications`, `extension-api/notifications.ts:18-92`) via `vcode-feature-notifications`.
 fn poll_extension_notifications(app: &mut App) {
     let allowed = crate::notifications::extension_notifications_allowed(app);
     app.workspace_panes
@@ -621,7 +621,7 @@ fn poll_extension_notifications(app: &mut App) {
                 let title = if ext_id.starts_with("page:") {
                     ext_name
                 } else {
-                    opencode_i18n::t!("rune.browser.extension.notification.title", name = ext_name).to_string()
+                    vcode_i18n::t!("rune.browser.extension.notification.title", name = ext_name).to_string()
                 };
                 if !crate::notifications::post_extension(app, &os_id, &title, &body, &ext_id, &notif_id) {
                     app.workspace_panes.browser.host.send_extension_notification_event(

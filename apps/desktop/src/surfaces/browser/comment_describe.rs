@@ -4,7 +4,7 @@
 //! even when the engine's `PickedElement` carries placeholder `node#N` metadata and a zero rect.
 
 use browser_pane::PickedElement;
-use opencode_kit::model::NoteComment;
+use vcode_kit::model::NoteComment;
 use serde_json::{Value, json};
 
 use crate::App;
@@ -240,7 +240,7 @@ pub fn element_note(tab_id: u64, url: &str, element: &PickedElement, live: bool,
         origin: "browser".into(),
         label,
         title: Some(title),
-        subtitle: Some(opencode_i18n::t!("plugin.browser.comment.annotation").to_owned()),
+        subtitle: Some(vcode_i18n::t!("plugin.browser.comment.annotation").to_owned()),
         icon: Some("select-element".into()),
         subject: durable,
         comment: comment.to_owned(),

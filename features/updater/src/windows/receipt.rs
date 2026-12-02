@@ -52,13 +52,13 @@ pub(super) fn staged() -> Option<Release> {
 }
 
 fn read(key: &str) -> Option<Release> {
-    serde_json::from_value(opencode_platform::storage::read_json(NAMESPACE, key)?).ok()
+    serde_json::from_value(vcode_platform::storage::read_json(NAMESPACE, key)?).ok()
 }
 
 pub(super) fn stage(path: &Path, version: &str, sha256: &str) -> Result<(), String> {
     let bundle = bundle::identify(path).map_err(|e| format!("could not identify staged bundle: {e}"))?;
     let dir = path.file_name().map(|n| n.to_string_lossy().into_owned());
-    opencode_platform::storage::write_json(NAMESPACE, STAGE, &serde_json::json!(Release { version: version.into(), sha256: sha256.into(), bundle, dir }));
+    vcode_platform::storage::write_json(NAMESPACE, STAGE, &serde_json::json!(Release { version: version.into(), sha256: sha256.into(), bundle, dir }));
     Ok(())
 }
 
@@ -76,9 +76,9 @@ pub(super) fn at(root: &Path) -> Option<Release> {
         // Refresh `file_id` at `root` so even on filesystems (FAT32/exFAT) whose synthetic IDs
         // move across a directory rename, later launches match `file_id` without re-hashing.
         r.bundle.file_id = bundle::current_file_id(root);
-        opencode_platform::storage::write_json(NAMESPACE, INSTALL, &serde_json::json!(r));
+        vcode_platform::storage::write_json(NAMESPACE, INSTALL, &serde_json::json!(r));
         super::super::engine::record_installed(&r.version, &r.sha256);
-        opencode_platform::storage::delete(NAMESPACE, STAGE);
+        vcode_platform::storage::delete(NAMESPACE, STAGE);
         return Some(r);
     }
     read(INSTALL).filter(|r| bundle::matches_id(root, &r.bundle))
@@ -103,5 +103,5 @@ pub(super) fn take_apply_failure(updates: &Path, running_version: &str, installe
         return None;
     }
     eprintln!("updater: previous helper couldn't install {}: {}", f.version, f.error);
-    Some(opencode_i18n::t!("rune.updater.applyFailed", version = &f.version, why = crate::plain_error(&f.error)).to_string())
+    Some(vcode_i18n::t!("rune.updater.applyFailed", version = &f.version, why = crate::plain_error(&f.error)).to_string())
 }

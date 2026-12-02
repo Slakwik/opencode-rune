@@ -56,10 +56,10 @@ pub fn publish_vms(app: &crate::App) {
 /// and SQLite's own heap, which the allocator sites can't name by plugin or see at all.
 #[cfg(all(feature = "alloc-sites", not(target_arch = "wasm32")))]
 pub fn register_reports() {
-    opencode_storage::count_sqlite_memory();
+    vcode_storage::count_sqlite_memory();
     procwatch::alloc::sites::contribute("luau-vms", || VMS.lock().map(|v| v.iter().map(|(id, bytes)| format!("vm {bytes} {id}\n")).collect()).unwrap_or_default());
     procwatch::alloc::sites::contribute("sqlite", || {
-        let (used, high) = opencode_storage::sqlite_memory();
+        let (used, high) = vcode_storage::sqlite_memory();
         format!("sqlite {used} {high}\n")
     });
     procwatch::alloc::sites::contribute("mimalloc-pages", mimalloc_pages);

@@ -1,11 +1,11 @@
-//! Desktop Luau server sources adapter over `opencode_plugin_runtime::server_sources`: persists
+//! Desktop Luau server sources adapter over `vcode_plugin_runtime::server_sources`: persists
 //! inventories via `crate::storage` and dispatches `connect`/`reconnect`/`remove` callbacks.
 
 use std::cell::RefCell;
 
 use mlua::Function;
-use opencode_plugin_runtime::server_sources::{Registry, ServerRec};
-use opencode_plugin_spec::ServerEntry;
+use vcode_plugin_runtime::server_sources::{Registry, ServerRec};
+use vcode_plugin_spec::ServerEntry;
 use rune::Tx;
 
 use crate::App;
@@ -15,7 +15,7 @@ thread_local! {
 }
 
 fn load_stored() -> Option<serde_json::Value> {
-    crate::storage::json("opencode.global.dat", "plugin.servers")
+    crate::storage::json("vcode.global.dat", "plugin.servers")
 }
 
 /// `AddServerSource`: source `source` of plugin `plugin`, in `order`, nothing listed yet.
@@ -28,7 +28,7 @@ pub fn add(plugin: &str, source: &str, order: i64) {
 pub fn set_entries(plugin: &str, source: &str, entries: Vec<ServerEntry>, ready: bool) {
     let save = REGISTRY.with_borrow_mut(|r| r.set_entries(plugin, source, entries, ready, load_stored));
     if let Some(value) = save {
-        crate::storage::set_json("opencode.global.dat", "plugin.servers", &value);
+        crate::storage::set_json("vcode.global.dat", "plugin.servers", &value);
     }
     crate::plugin_host::bump();
 }
@@ -104,7 +104,7 @@ fn run(script: &rune_luau::Script, f: &Function, id: &str, settle: Option<Settle
     };
     let settle = RefCell::new(Some(settle));
     let wrapped = script.with_lua(|lua| -> mlua::Result<(Function, Function)> {
-        let wrapper: Function = opencode_plugin_runtime::chunk::load(lua, "local f, id, done = ...\nlocal ok, result = pcall(f, id)\ndone(ok and result == true)").into_function()?;
+        let wrapper: Function = vcode_plugin_runtime::chunk::load(lua, "local f, id, done = ...\nlocal ok, result = pcall(f, id)\ndone(ok and result == true)").into_function()?;
         let done = lua.create_function(move |_, ready: bool| {
             if let Some(s) = settle.borrow_mut().take() {
                 s(ready);

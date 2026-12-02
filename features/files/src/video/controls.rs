@@ -1,8 +1,8 @@
 //! Stage layout and Chromium-style playback controls for a video open in the Files panel.
 
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
-use opencode_ui::widgets::button as ui_button;
+use vcode_ui::palette::{Pal, kit};
+use vcode_ui::style::{UI, UI_MED};
+use vcode_ui::widgets::button as ui_button;
 use rune::{
     Align, Anim, Color, Curve, Easing, El, Family, Icon, Key, Shadow, SurfaceFit, TextStyle, Tx,
     col, el, icon, row, text,
@@ -40,7 +40,7 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
     if can_browser {
         let (sid, at) = (session_id.to_owned(), path.to_owned());
         actions.push(
-            ui_button(opencode_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
+            ui_button(vcode_i18n::t!("plugin.file.view.openInBrowser"), ButtonVariant::Neutral)
                 .build(kit(p))
                 .key("artifact-video-open-browser")
                 .on_press_tx(move |h: &mut H, tx: &mut Tx| {
@@ -51,7 +51,7 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
     }
     if can_reveal {
         let at = path.to_owned();
-        let label = opencode_i18n::t!("plugin.file.view.reveal", app = s.open_in_finder_label());
+        let label = vcode_i18n::t!("plugin.file.view.reveal", app = s.open_in_finder_label());
         let variant = if actions.is_empty() { ButtonVariant::Neutral } else { ButtonVariant::Ghost };
         actions.push(
             ui_button(label, variant)
@@ -59,7 +59,7 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
                 .key("artifact-video-reveal")
                 .on_press_tx(move |h: &mut H, tx: &mut Tx| {
                     tx.instant();
-                    if opencode_kit::path::is_absolute(&at) {
+                    if vcode_kit::path::is_absolute(&at) {
                         crate::links::reveal_outside_file(h, &at);
                     } else {
                         h.open_in_reveal(&at);
@@ -74,14 +74,14 @@ fn failed_stage<H: FilesHost + 'static>(s: &H, p: &Pal, session_id: &str, path: 
         .items_center()
         .child(icon(&ic::OUTLINE_HEXAGONAL_WARNING, 20.0).color(p.muted))
         .child(
-            text(opencode_i18n::t!("rune.files.video.unsupported"))
+            text(vcode_i18n::t!("rune.files.video.unsupported"))
                 .font(UI_MED)
                 .color(p.text)
                 .align(Align::Center)
                 .wrap(),
         )
         .child(
-            text(opencode_i18n::t!("rune.files.video.unsupportedHint"))
+            text(vcode_i18n::t!("rune.files.video.unsupportedHint"))
                 .font(UI)
                 .color(p.muted)
                 .align(Align::Center)
@@ -376,8 +376,8 @@ fn expand_button(p: &Pal, shown: bool) -> El {
         .center()
         .opacity(if shown { 1.0 } else { 0.0 })
         .role("button")
-        .label_static(opencode_i18n::t!("plugin.file.view.fullscreen"))
-        .help(opencode_i18n::t!("plugin.file.view.fullscreen").to_owned())
+        .label_static(vcode_i18n::t!("plugin.file.view.fullscreen"))
+        .help(vcode_i18n::t!("plugin.file.view.fullscreen").to_owned())
         .child(
             el().size(HOVER_DISC, HOVER_DISC)
                 .radius(HOVER_DISC / 2.0)

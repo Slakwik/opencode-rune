@@ -1,0 +1,15 @@
+[package]
+name = "vcode-servers"
+version = "0.0.1"
+description = "Desktop shell multi-server registry, health, controller, Home, Settings, tab, and legacy migration state machines for vcode"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+vcode-kit = { path = "../vcode-kit" }
+rune.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

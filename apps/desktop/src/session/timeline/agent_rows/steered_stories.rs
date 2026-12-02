@@ -4,7 +4,7 @@
 //! next took over, and only the newest runs on and finishes. S steers it again, F finishes it,
 //! R replays.
 
-use opencode_kit::model::{Assistant, Message, Part, SessionInfo, ToolStatus, Transcript};
+use vcode_kit::model::{Assistant, Message, Part, SessionInfo, ToolStatus, Transcript};
 use rune::{Play, Tx};
 use serde_json::json;
 

@@ -178,7 +178,7 @@ impl App {
             if is_http_with_credentials(trimmed) {
                 crate::status_toast::fail(
                     self,
-                    opencode_i18n::t!("plugin.browser.refused.credentials").to_owned(),
+                    vcode_i18n::t!("plugin.browser.refused.credentials").to_owned(),
                     String::new(),
                 );
                 return;
@@ -223,7 +223,7 @@ impl App {
                 } else {
                     crate::status_toast::fail(
                         self,
-                        opencode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(),
+                        vcode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(),
                         String::new(),
                     );
                 }
@@ -252,11 +252,11 @@ impl App {
                     return;
                 }
                 tx.copy(href.to_owned());
-                crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                crate::status_toast::say(self, vcode_i18n::t!("common.copied").to_owned(), String::new());
             }
             Some(AppSchemeAction::Copy) => {
                 tx.copy(href.to_owned());
-                crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                crate::status_toast::say(self, vcode_i18n::t!("common.copied").to_owned(), String::new());
             }
             None => {}
         }
@@ -742,7 +742,7 @@ impl App {
             crate::open_in::open_confirmed_app_url(tx, &review.url, review.source);
         } else {
             tx.copy(review.url);
-            crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+            crate::status_toast::say(self, vcode_i18n::t!("common.copied").to_owned(), String::new());
         }
         crate::plugin_host::bump();
         tx.instant();

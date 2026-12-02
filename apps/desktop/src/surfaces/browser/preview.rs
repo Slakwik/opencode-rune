@@ -25,8 +25,8 @@ use browser_pane::policy::preview::{
     root_is_windows, sanitize_response_mime, workspace_prefix,
 };
 use browser_pane::{EngineStatus, PreviewFetchRequest, PreviewKindTag, PreviewResponder, PreviewSpec};
-use opencode_kit::client::PreviewAbort;
-use opencode_servers::ServerKey;
+use vcode_kit::client::PreviewAbort;
+use vcode_servers::ServerKey;
 
 use super::PLUGIN;
 use super::preview_pool::PreviewFetchPool;
@@ -38,7 +38,7 @@ use crate::panels::{SessionPane, panel_key};
 /// concurrent-fetch counter.
 pub(crate) struct PreviewTabBinding {
     pub server_key: ServerKey,
-    pub server: opencode_kit::client::Server,
+    pub server: vcode_kit::client::Server,
     pub generation: u64,
     pub alive: Arc<AtomicBool>,
     pub abort: PreviewAbort,
@@ -46,7 +46,7 @@ pub(crate) struct PreviewTabBinding {
 
 struct BoundFetch {
     server_id: String,
-    server: opencode_kit::client::Server,
+    server: vcode_kit::client::Server,
     generation: u64,
     alive: Arc<AtomicBool>,
     abort: PreviewAbort,
@@ -78,7 +78,7 @@ impl App {
 
     /// Resolves `(ServerKey, Server)` strictly for `sid` (never substituting `active` for a parked
     /// session). Only falls back to `active` when `sid` is `None`.
-    pub(crate) fn preview_server_for(&self, sid: Option<&str>) -> Option<(ServerKey, opencode_kit::client::Server)> {
+    pub(crate) fn preview_server_for(&self, sid: Option<&str>) -> Option<(ServerKey, vcode_kit::client::Server)> {
         if let Some(id) = sid {
             let key = crate::servers::runtime::session_server_key(self, id)
                 .or_else(|| crate::surfaces::browser::rpc::server_for_session(self, id))?;
@@ -603,7 +603,7 @@ fn dispatch_preview_fetch(
                     return;
                 }
                 let encoded = encode_rel_path(&decoded_rel);
-                let query = opencode_kit::integration::location_query(Some(&root));
+                let query = vcode_kit::integration::location_query(Some(&root));
                 (
                     format!("/api/fs/read/{encoded}{query}"),
                     MAX_PREVIEW_FILE_BYTES,

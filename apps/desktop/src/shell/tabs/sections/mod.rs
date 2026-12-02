@@ -15,7 +15,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_kernel::{EscapeLayer, Feature, KernelBuilder, OverlayRegistration, Slot};
 use rune::{KeyEvent, Live as RuneLive, ScrollPos, TextEdit, Tx};
 
 pub use model::{Doc, Drop, Entry, Laid, Section};
@@ -169,7 +169,7 @@ pub(crate) fn listed_uids(s: &App) -> Vec<String> {
 /// order showed every section above the other tabs: the tabs take that order here, in memory, and
 /// keep it once anything in the list changes (`persists()` reads false this early).
 pub fn restore(s: &mut App) {
-    let ns = opencode_storage::window_namespace(&s.window.id);
+    let ns = vcode_storage::window_namespace(&s.window.id);
     let saved = crate::storage::json(&ns, ROW);
     let mut doc = saved.as_ref().map(Doc::from_json).unwrap_or_default();
     let uids: Vec<String> = s.tabs.iter().map(Tab::uid).collect();

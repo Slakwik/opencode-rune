@@ -1,6 +1,6 @@
-//! Desktop hot-reload wrapper delegating to `opencode_plugin_runtime::hot`.
+//! Desktop hot-reload wrapper delegating to `vcode_plugin_runtime::hot`.
 
-pub use opencode_plugin_runtime::hot::{Prepared, Watcher};
+pub use vcode_plugin_runtime::hot::{Prepared, Watcher};
 
 use std::path::PathBuf;
 
@@ -12,6 +12,6 @@ pub fn spawn(dirs: Vec<(usize, PathBuf)>, waker: Option<rune::Waker>) -> Option<
 }
 
 /// Reads plugin `m`'s files again (a folder's from disk) and compiles its window half.
-pub fn prepare(origin: &Origin, m: &opencode_plugin_spec::Manifest) -> Result<Prepared, String> {
-    opencode_plugin_runtime::hot::prepare_with_luaurc(origin, m, sources::parent_luaurc(), sources::precompiled())
+pub fn prepare(origin: &Origin, m: &vcode_plugin_spec::Manifest) -> Result<Prepared, String> {
+    vcode_plugin_runtime::hot::prepare_with_luaurc(origin, m, sources::parent_luaurc(), sources::precompiled())
 }

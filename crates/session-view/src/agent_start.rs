@@ -19,7 +19,7 @@ use crate::style::{activity_ring_sized, busy_ink};
 const WAKE: SpringPair = SpringPair::new(Spring::new(0.7, 0.0), Spring::new(0.7, 0.0));
 
 fn delegating() -> &'static str {
-    opencode_i18n::t!("ui.tool.agent.delegating")
+    vcode_i18n::t!("ui.tool.agent.delegating")
 }
 
 /// The 14pt spinner: the starting dots while `starting`, else Desktop's radar. Either fades in

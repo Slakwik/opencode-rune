@@ -8,8 +8,8 @@ use std::rc::Rc;
 
 use mlua::{Function, Value};
 
-pub use opencode_plugin_runtime::contribs::{Contrib, Contribs, Kind};
-pub use opencode_plugin_runtime::luau::Resource;
+pub use vcode_plugin_runtime::contribs::{Contrib, Contribs, Kind};
+pub use vcode_plugin_runtime::luau::Resource;
 
 use crate::plugin_host::cx::Dep;
 
@@ -45,13 +45,13 @@ pub struct Half {
     pub reads: RefCell<HashMap<String, Vec<Dep>>>,
     pub catalogs: Rc<RefCell<crate::plugin_host::Catalogs>>,
     /// Supervised processes (`Process:Spawn` and `Process:RunAsync`) owned by this half.
-    pub procs: Rc<opencode_plugin_runtime::process::service::Procs>,
+    pub procs: Rc<vcode_plugin_runtime::process::service::Procs>,
     /// Live client WebSockets (`WebSocket:Connect`) owned by this half.
-    pub sockets: Rc<opencode_plugin_runtime::websocket::WebSockets>,
+    pub sockets: Rc<vcode_plugin_runtime::websocket::WebSockets>,
     /// Workspace-confined filesystem watchers (`Workspace:WatchPath`) owned by this half.
-    pub watchers: Rc<opencode_plugin_runtime::watcher::Watchers>,
+    pub watchers: Rc<vcode_plugin_runtime::watcher::Watchers>,
     /// Pending binary payloads for async Luau `buffer` returns (`Http:FetchAsync`, `Workspace:ReadBytesAsync`).
-    pub bytes_stash: opencode_plugin_runtime::bytes::ByteStash,
+    pub bytes_stash: vcode_plugin_runtime::bytes::ByteStash,
     /// Last seen process-wide `App.HostWindowClosed` sequence watermark.
     pub host_window_closed_seq: Cell<u64>,
     /// Last seen process-wide `Workspace.Removed` sequence watermark.
@@ -94,7 +94,7 @@ impl Half {
             procs: Rc::default(),
             sockets: Rc::default(),
             watchers: Rc::default(),
-            bytes_stash: opencode_plugin_runtime::bytes::ByteStash::default(),
+            bytes_stash: vcode_plugin_runtime::bytes::ByteStash::default(),
             host_window_closed_seq: Cell::new(crate::plugin_host::services::app_meta::host_window_closed_seq()),
             workspace_removed_seq: Cell::new(crate::plugin_host::services::app_meta::workspace_removed_seq()),
             held: RefCell::default(),

@@ -8,8 +8,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_i18n::t;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_i18n::t;
 use rune::Tx;
 
 use crate::App;

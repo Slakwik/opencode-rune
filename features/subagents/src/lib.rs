@@ -15,7 +15,7 @@ pub mod shells;
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{self, Message, Part, SessionInfo, Transcript};
+use vcode_kit::model::{self, Message, Part, SessionInfo, Transcript};
 use rune::{El, KeyEvent, Tx, col, row, text};
 use rune_knobs::{Knob, Knobs};
 use session_view::focus::FocusExt;
@@ -58,7 +58,7 @@ pub struct SubagentModel {
 
 /// Object-safe host boundary for the subagents activity capsule, background shells, shell output
 /// followers, and subagent reply bar.
-pub trait SubagentsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait SubagentsHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     /// Background shells state (tracked read).
     fn shells(&self) -> &Shells;
     /// Background shells state (tracked write — callers only invoke when mutating).
@@ -437,7 +437,7 @@ fn prepare_panel_layout(host: &dyn SubagentsHost, id: &str) -> Option<PanelLayou
 }
 
 fn subagent_name(it: &Running) -> String {
-    if it.agent.is_empty() { opencode_i18n::t!("ui.tool.agent.default").to_owned() } else { model::capitalize(&it.agent) }
+    if it.agent.is_empty() { vcode_i18n::t!("ui.tool.agent.default").to_owned() } else { model::capitalize(&it.agent) }
 }
 
 fn build_subagent_row_shell(p: &Pal, it: &Running, name: String, agent_w: f32, end_el: El) -> El {

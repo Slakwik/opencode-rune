@@ -30,7 +30,7 @@
 //! mapped (`/proc/self/pagemap`) and, when the list lacks enough of them, writes the two joined.
 //! The list names the exe by its file's size and time, so a new build never uses an old one's.
 //!
-//! `OPENCODE_RUNE_IMAGE_PAGES=off` skips all of it; `=all` asks for the whole code and constants
+//! `VCODE_IMAGE_PAGES=off` skips all of it; `=all` asks for the whole code and constants
 //! and `=listed` for a list's pages, both without looking first (a bench's arms).
 // Reading this process's own program headers and advising the kernel about its own mapping is
 // libc; each block says what it relies on.
@@ -86,7 +86,7 @@ enum Mode {
 
 /// First thing in `main`: starts the thread that asks for the launch's pages.
 pub fn ask() {
-    let mode = match std::env::var_os("OPENCODE_RUNE_IMAGE_PAGES").as_deref().and_then(|v| v.to_str()) {
+    let mode = match std::env::var_os("VCODE_IMAGE_PAGES").as_deref().and_then(|v| v.to_str()) {
         Some("off") => return,
         Some("all") => Mode::All,
         Some("listed") => Mode::Listed,

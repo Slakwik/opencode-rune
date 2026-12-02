@@ -6,7 +6,7 @@
 //! alone) renders as a 32 pt bordered counts card ([`super::files::counts_row`]), also separated
 //! by `CARD_GAP`.
 
-use opencode_kit::model::ToolStatus;
+use vcode_kit::model::ToolStatus;
 use rune::{El, col};
 use serde_json::{Value, json};
 

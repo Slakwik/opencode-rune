@@ -8,7 +8,7 @@ use browser_pane::tools::frames::parse_frame_tree;
 use browser_pane::tools::snapshot::{
     DEFAULT_MAX_CHARS, PreparedSnapshot, SnapshotOptions, prepare_snapshot,
 };
-use opencode_kit::browser_rpc::{Command, Outcome, TargetMeta, failure_code};
+use vcode_kit::browser_rpc::{Command, Outcome, TargetMeta, failure_code};
 use serde_json::{Value, json};
 
 use super::super::session::SessionAttachment;

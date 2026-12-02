@@ -6,7 +6,7 @@
 //! S starts another, F finishes the oldest, E fails the newest, X stops the oldest, U sends the
 //! oldest running a follow-up, R replays.
 
-use opencode_kit::model::{Assistant, Finished, Message, Notice, NoticeKind, Outcome, Part, SessionInfo, ToolStatus, Transcript};
+use vcode_kit::model::{Assistant, Finished, Message, Notice, NoticeKind, Outcome, Part, SessionInfo, ToolStatus, Transcript};
 use rune::{Play, Tx};
 use serde_json::json;
 

@@ -8,7 +8,7 @@
 -- - Collapsible `Advanced` section automatically expands when Settings search targets an entry
 --   inside it, without mutating the stored `advanced` preference.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local hostDisplay = require("./host_display")
 
 local settings = {}

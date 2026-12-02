@@ -28,9 +28,9 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-pub use opencode_plugin_runtime::dormant::{Asleep, Record, Wait, Why};
-use opencode_plugin_runtime::dormant::{Records, RecordsEffect, RecordsEvent, contribs_of, parse_records, record_kinds};
-use opencode_plugin_spec as spec;
+pub use vcode_plugin_runtime::dormant::{Asleep, Record, Wait, Why};
+use vcode_plugin_runtime::dormant::{Records, RecordsEffect, RecordsEvent, contribs_of, parse_records, record_kinds};
+use vcode_plugin_spec as spec;
 use rune::Tx;
 
 use super::plugin::Contribs;
@@ -64,14 +64,14 @@ impl Dormant {
 
     /// [`Dormant::record`] of records already read ([`Dormant::ensure_read`]).
     pub fn kept(&self, id: &str, hash: &str) -> Option<&Record> {
-        let locale = opencode_i18n::locale().id();
+        let locale = vcode_i18n::locale().id();
         self.records.get(id).filter(|r| r.hash == hash && r.locale == locale)
     }
 
     /// The record of built-in `id` for `hash`, in the current language.
     pub fn record(&mut self, id: &str, hash: &str) -> Option<Record> {
         self.ensure_read();
-        let locale = opencode_i18n::locale().id();
+        let locale = vcode_i18n::locale().id();
         self.records.get(id).filter(|r| r.hash == hash && r.locale == locale).cloned()
     }
 }
@@ -80,7 +80,7 @@ impl Dormant {
 const RECORDS: (&str, &str) = (crate::storage::DEV, "plugins.contributions");
 
 /// `record`'s `session.panel` rows.
-fn panel_rows(record: &Record) -> impl Iterator<Item = &opencode_plugin_runtime::dormant::Entry> {
+fn panel_rows(record: &Record) -> impl Iterator<Item = &vcode_plugin_runtime::dormant::Entry> {
     record.window.get("menu_items").into_iter().flatten().filter(|e| e.spec.get("menu").and_then(|v| v.as_str()) == Some("session.panel"))
 }
 
@@ -89,12 +89,12 @@ fn panel_rows(record: &Record) -> impl Iterator<Item = &opencode_plugin_runtime:
 /// plugin with no entry there needn't, nor one whose entries are all in its record: of fifteen
 /// built-ins a side panel restored on New tab started before its first frame, four have such an
 /// entry (strobe `rec_7ecdd3`, `rec_5a45c9`, `rec_2fd572`: 18.5 ms of plugin starts).
-fn is_new_tab_slot(e: &opencode_plugin_runtime::dormant::Entry) -> bool {
+fn is_new_tab_slot(e: &vcode_plugin_runtime::dormant::Entry) -> bool {
     matches!(e.spec.get("at").and_then(|v| v.as_str()), Some("session.panel.new" | "session.panel.new.list"))
 }
 
 pub(super) fn launcher_needs(record: &Record) -> bool {
-    let asks = |e: &opencode_plugin_runtime::dormant::Entry, name: &str| e.fns.iter().any(|f| f == name);
+    let asks = |e: &vcode_plugin_runtime::dormant::Entry, name: &str| e.fns.iter().any(|f| f == name);
     let panel = record.window.get("panels").is_some_and(|es| es.iter().any(|e| !asks(e, "list") && asks(e, "enabled") && e.spec.get("launcher").and_then(|v| v.as_bool()) != Some(false)));
     let new_tab_slot = record.window.get("slots").is_some_and(|es| es.iter().any(is_new_tab_slot));
     panel || new_tab_slot || panel_rows(record).any(|e| asks(e, "when"))
@@ -137,7 +137,7 @@ pub fn note_started(app: &mut App, i: usize) {
     signals.dedup();
     let record = Record {
         hash,
-        locale: opencode_i18n::locale().id().to_owned(),
+        locale: vcode_i18n::locale().id().to_owned(),
         window: record_kinds(&p.half.contribs.borrow(), &[]),
         app: app_half,
         events: p.half.events.borrow().iter().map(|(_, prefix, _, _)| prefix.clone()).collect(),
@@ -266,7 +266,7 @@ fn debug_held(id: &str) -> bool {
     #[cfg(debug_assertions)]
     {
         id == "updater"
-            && std::env::var_os("OPENCODE_RUNE_HOLD_UPDATER_DORMANT").is_some()
+            && std::env::var_os("VCODE_HOLD_UPDATER_DORMANT").is_some()
             && std::env::var_os("RUNE_DIRS_ROOT").is_some()
     }
     #[cfg(not(debug_assertions))]

@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use opencode_kernel::AppFeedback;
+use vcode_kernel::AppFeedback;
 use rune::Tx;
 use rune_luau::Data;
 
@@ -62,19 +62,19 @@ fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, tx: &mut Tx
             let Some(sid) = session.or_else(|| app.active_session_id().map(str::to_owned)) else { return };
             let Some(key) = validated_panel_key(app, plugin, &panel, instance.as_deref()) else { return };
             let open_it = |app: &mut App| match mode.unwrap_or_default() {
-                opencode_plugin_spec::OpenPanelMode::Select => {
+                vcode_plugin_spec::OpenPanelMode::Select => {
                     crate::panels::show_side_tab(app, &sid, &key, None);
                 }
                 mode if background => {
-                    append_panel_in_background(app, &sid, &key, mode == opencode_plugin_spec::OpenPanelMode::Preview);
+                    append_panel_in_background(app, &sid, &key, mode == vcode_plugin_spec::OpenPanelMode::Preview);
                 }
-                opencode_plugin_spec::OpenPanelMode::Preview => {
+                vcode_plugin_spec::OpenPanelMode::Preview => {
                     crate::panels::open_side_tab_for_session(app, &sid, &key, None, true, false);
                 }
-                opencode_plugin_spec::OpenPanelMode::Append => {
+                vcode_plugin_spec::OpenPanelMode::Append => {
                     crate::panels::show_side_tab(app, &sid, &key, None);
                 }
-                opencode_plugin_spec::OpenPanelMode::Open => {
+                vcode_plugin_spec::OpenPanelMode::Open => {
                     crate::panels::open_side_tab_for_session(app, &sid, &key, None, false, false);
                 }
             };
@@ -186,7 +186,7 @@ fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, tx: &mut Tx
                 tx.focused().map(str::to_owned)
             };
             app.plugins.dialog = Some(OpenDialog { plugin: plugin.clone(), id, data });
-            opencode_kernel::AppOverlays::on_overlay_opened(app, "plugin.dialog", return_focus);
+            vcode_kernel::AppOverlays::on_overlay_opened(app, "plugin.dialog", return_focus);
         }
         // Only the drawer kind view of this plugin that the More drawer shows opens one.
         Request::DrawerView { title, data } => {
@@ -261,8 +261,8 @@ fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, tx: &mut Tx
         Request::OpenDraft { server, directory, prompt } => {
             let key = match server.as_deref() {
                 None => crate::servers::runtime::active(app).clone(),
-                Some(opencode_kit::servers::ServerScope::LOCAL) => opencode_kit::servers::ServerKey::sidecar(),
-                Some(key) => opencode_kit::servers::ServerKey::new(key),
+                Some(vcode_kit::servers::ServerScope::LOCAL) => vcode_kit::servers::ServerKey::sidecar(),
+                Some(key) => vcode_kit::servers::ServerKey::new(key),
             };
             if !crate::servers::runtime::listed().iter().any(|l| l.key == key) {
                 return;
@@ -304,10 +304,10 @@ fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, tx: &mut Tx
                 if !browser_policy::is_safe_os_external_url(trimmed) {
                     if browser_policy::classify_app_link(trimmed, browser_policy::AppSchemeSource::Conversation).is_some() {
                         tx.copy(trimmed.to_owned());
-                        app.toast_say(opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        app.toast_say(vcode_i18n::t!("common.copied").to_owned(), String::new());
                     }
                 } else if is_http && !app.external_url_allowed_for_session(app.active_session_id(), trimmed) {
-                    app.toast_fail(opencode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(), String::new());
+                    app.toast_fail(vcode_i18n::t!("rune.browser.menu.pageUnavailable").to_owned(), String::new());
                 } else {
                     crate::open_in::open_external(tx, trimmed);
                 }
@@ -353,15 +353,15 @@ fn apply(app: &mut App, plugin: &std::rc::Rc<str>, request: Request, tx: &mut Tx
             let server_row_key = match &anchor {
                 crate::popup::PopupAnchor::Key(k) => k
                     .strip_prefix("wsl-row-menu-")
-                    .map(|id| opencode_kit::servers::ServerKey::new(format!("wsl:{id}")))
-                    .or_else(|| k.strip_prefix("ssh-row-menu-").map(|id| opencode_kit::servers::ServerKey::new(format!("ssh:{id}")))),
+                    .map(|id| vcode_kit::servers::ServerKey::new(format!("wsl:{id}")))
+                    .or_else(|| k.strip_prefix("ssh-row-menu-").map(|id| vcode_kit::servers::ServerKey::new(format!("ssh:{id}")))),
                 _ => None,
             };
             if let Some(ref key) = server_row_key {
                 if crate::servers::registry::is_hidden(app, key) {
-                    menu = menu.item(crate::popup::Item::new("__host:server.show", opencode_i18n::t!("server.menu.show")));
+                    menu = menu.item(crate::popup::Item::new("__host:server.show", vcode_i18n::t!("server.menu.show")));
                 } else if crate::servers::registry::can_hide(app, key) {
-                    menu = menu.item(crate::popup::Item::new("__host:server.hide", opencode_i18n::t!("server.menu.hide")));
+                    menu = menu.item(crate::popup::Item::new("__host:server.hide", vcode_i18n::t!("server.menu.hide")));
                 }
             }
             let done = RefCell::new(Some(done));
@@ -592,9 +592,9 @@ pub fn step_flyout(app: &mut App, plugin: Option<&std::rc::Rc<str>>, event: Flyo
 /// Pops `"plugin.dialog"` from `OverlayStack` and restores focus to whatever held it before open
 /// (yielding to any focus move the close handler itself makes).
 fn close_dialog_overlay(app: &mut App, tx: &mut Tx) {
-    let effects = app.kernel.step_overlay(opencode_kernel::OverlayEvent::Close("plugin.dialog"));
+    let effects = app.kernel.step_overlay(vcode_kernel::OverlayEvent::Close("plugin.dialog"));
     for effect in effects {
-        if let opencode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = effect {
+        if let vcode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = effect {
             tx.return_focus(focus, tx.focus_visible());
         }
     }

@@ -2,14 +2,14 @@
 //! `pinned-area.tsx`, #64668).
 //!
 //! Groups exist only among pins (Arc's folders): grouping a session pins it, and unpinning removes
-//! it from its group (pruning empty groups). Persisted globally in `opencode.global.dat` under
+//! it from its group (pruning empty groups). Persisted globally in `vcode.global.dat` under
 //! `"navigation.pins"` in Desktop's exact JSON shape.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use vcode_i18n::t;
+use vcode_kernel::Slot;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -20,7 +20,7 @@ use crate::tabs::Tab;
 
 pub static PINS: Slot<PinsState> = Slot::new();
 
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "navigation.pins";
 
 /// Group color palette shared with tab groups (`TAB_GROUP_COLORS`).

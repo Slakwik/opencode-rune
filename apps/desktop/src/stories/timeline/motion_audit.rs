@@ -176,7 +176,7 @@ fn subagent_completion() -> Vec<Ev> {
     end(&mut v, M[1], 2.2, "tool-calls");
     deliver(&mut v, "msg_zzzzaudit_n1", 2.21);
     begin(&mut v, M[2], 2.3);
-    shell(&mut v, M[2], "call_zzzzaudit_c4", "cargo test -p opencode-desktop", 2.4, 4.0);
+    shell(&mut v, M[2], "call_zzzzaudit_c4", "cargo test -p vcode-desktop", 2.4, 4.0);
     report(&mut v, "msg_zzzzaudit_n2", "API-Design Lens 2 (Functional Core)", 4.0);
     end(&mut v, M[2], 6.45, "tool-calls");
     deliver(&mut v, "msg_zzzzaudit_n2", 6.46);
@@ -234,7 +234,7 @@ fn streaming_lane() -> Vec<Ev> {
     begin(&mut v, M[0], 0.1);
     let t = words(&mut v, M[0], "The backoff resets on every message, so a flapping server never waits longer than the first delay. I'll keep the last success time and reset only after a healthy minute, so a server that drops every few seconds backs off properly.", 0.2, 0.06);
     think(&mut v, M[0], "Run the suite before touching the timer.", t + 0.1, 0.6);
-    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo test -p opencode-kit reconnect", t + 0.8, 3.2);
+    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo test -p vcode-kit reconnect", t + 0.8, 3.2);
     end(&mut v, M[0], t + 4.1, "tool-calls");
     begin(&mut v, M[1], t + 4.2);
     let t2 = words(&mut v, M[1], "Suite passes; the change is in.", t + 4.3, 0.05);
@@ -249,7 +249,7 @@ fn queued_handoff() -> Vec<Ev> {
     begin(&mut v, M[0], 0.1);
     let t = words(&mut v, M[0], "Writing the patch for the reconnect path now.", 0.2, 0.04);
     v.push((0.9, "session.inbox.enqueued", json!({ "inboxID": "msg_zzzzaudit_q1", "item": { "type": "user", "delivery": "queue", "payload": { "text": text } } })));
-    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo check -p opencode-kit", t + 0.1, 0.8);
+    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo check -p vcode-kit", t + 0.1, 0.8);
     end(&mut v, M[0], t + 1.0, "tool-calls");
     begin(&mut v, M[1], t + 1.1);
     let t2 = words(&mut v, M[1], "Patched and checked.", t + 1.2, 0.05);
@@ -269,7 +269,7 @@ fn stop_run() -> Vec<Ev> {
     let mut v = Vec::new();
     begin(&mut v, M[0], 0.1);
     words(&mut v, M[0], "Reading the reconnect loop first, then the backoff it sleeps on, then the tests that wait on real timers and how long each takes on a busy machine.", 0.2, 0.08);
-    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo test -p opencode-kit", 2.2, 9.0);
+    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo test -p vcode-kit", 2.2, 9.0);
     v
 }
 
@@ -311,7 +311,7 @@ fn thinking_to_tool_group() -> Vec<Ev> {
     shell(&mut v, M[0], "call_zzzzaudit_c2", "git diff --stat", t + 0.15, 0.45);
     // (c) A trailing thought after the group, and the next call folds it in too.
     let t2 = think_words(&mut v, M[0], 2, "The cache is stale.", t + 1.05, 0.05);
-    shell(&mut v, M[0], "call_zzzzaudit_c3", "cargo test -p opencode-kit", t2 + 0.15, 0.5);
+    shell(&mut v, M[0], "call_zzzzaudit_c3", "cargo test -p vcode-kit", t2 + 0.15, 0.5);
     end(&mut v, M[0], t2 + 0.8, "tool-calls");
     begin(&mut v, M[1], t2 + 0.9);
     let t3 = words(&mut v, M[1], "Two files changed; the suite passes.", t2 + 1.0, 0.04);
@@ -353,7 +353,7 @@ fn empty_text() -> Vec<Ev> {
     begin(&mut v, M[0], 0.2);
     v.push((0.25, "session.text.started", on(M[0], json!({ "ordinal": 0 }))));
     v.push((0.5, "session.text.ended", on(M[0], json!({ "ordinal": 0, "text": "" }))));
-    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo check -p opencode-kit", 0.6, 0.5);
+    shell(&mut v, M[0], "call_zzzzaudit_c1", "cargo check -p vcode-kit", 0.6, 0.5);
     v.push((1.25, "session.text.started", on(M[0], json!({ "ordinal": 1 }))));
     let t = stream_code(&mut v, M[0], 1, &ts, 1.45, 0.1);
     v.push((t, "session.text.ended", on(M[0], json!({ "ordinal": 1, "text": "```ts\nconst wait = Math.min(10_000, 250 * 2 ** attempt);\n```\n" }))));
@@ -400,7 +400,7 @@ fn continuous(base_ms: f64) -> Vec<Ev> {
     let t = think_words(&mut v, C[0], 1, "Two files changed; read the diff.", t + 1.0, 0.05);
     shell(&mut v, C[0], "call_zzzzcont_c2", "git diff --stat", t + 0.15, 0.6);
     let t = think_words(&mut v, C[0], 2, "Run the reconnect suite.", t + 1.0, 0.05);
-    shell(&mut v, C[0], "call_zzzzcont_c3", "cargo test -p opencode-kit reconnect", t + 0.15, 0.7);
+    shell(&mut v, C[0], "call_zzzzcont_c3", "cargo test -p vcode-kit reconnect", t + 0.15, 0.7);
     // A background subagent, words over a shell, and its report landing above that shell.
     spawn(&mut v, C[0], "call_zzzzcont_s1", "Audit the reconnect path", 4.5);
     end(&mut v, C[0], 4.7, "tool-calls");
@@ -424,7 +424,7 @@ fn continuous(base_ms: f64) -> Vec<Ev> {
     v.push((14.0, "session.execution.started", json!({ "assistantMessageID": C[4] })));
     begin(&mut v, C[4], 14.1);
     let t = words(&mut v, C[4], "Writing the test against the fake clock.", 14.2, 0.05);
-    shell(&mut v, C[4], "call_zzzzcont_c5", "cargo test -p opencode-kit flapping", t + 0.2, 21.0 - t - 0.2);
+    shell(&mut v, C[4], "call_zzzzcont_c5", "cargo test -p vcode-kit flapping", t + 0.2, 21.0 - t - 0.2);
     // A steer waits under turn 2's tail, and lands once its shell returns, opening turn 3.
     prompt(&mut v, C[5], "Use the fake clock from the test utils", "steer", 18.0, 21.35);
     end(&mut v, C[4], 21.3, "tool-calls");
@@ -434,7 +434,7 @@ fn continuous(base_ms: f64) -> Vec<Ev> {
     let retry = t + 0.3;
     v.push((retry, "session.retry.scheduled", on(C[6], json!({ "attempt": 1, "at": (base_ms + retry * 1000.0 + 6000.0).round() as i64, "error": { "type": "provider", "message": "Rate limit exceeded: Too many requests, please slow down." } }))));
     begin(&mut v, C[6], retry + 2.6);
-    let tool = json!({ "id": "call_zzzzcont_c6", "name": "shell", "input": { "command": "cargo test -p opencode-kit" } });
+    let tool = json!({ "id": "call_zzzzcont_c6", "name": "shell", "input": { "command": "cargo test -p vcode-kit" } });
     v.push((26.5, "session.tool.input.started", on(C[6], tool.clone())));
     v.push((26.52, "session.tool.called", on(C[6], tool)));
     v

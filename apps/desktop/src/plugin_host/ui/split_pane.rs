@@ -1,7 +1,7 @@
 //! Resizable `ui.splitPane(props, { first, second })` host node (contract 1.15).
 //!
 //! Divider dragging is governed by an explicit `SplitDragState` state machine stored in a
-//! registered `opencode_kernel::Slot`, with pointer drag and `Shift+Arrow` keyboard resize
+//! registered `vcode_kernel::Slot`, with pointer drag and `Shift+Arrow` keyboard resize
 //! clamped cleanly to `[minSize, maxSize]`.
 
 use std::cell::RefCell;
@@ -22,7 +22,7 @@ const KEY_STEP: f32 = 16.0;
 const HANDLE_THICKNESS: f32 = 6.0;
 
 /// Kernel slot holding this window's plugin `ui.splitPane` runtime state.
-pub(crate) static SPLIT_PANE: opencode_kernel::Slot<SplitPaneRuntime> = opencode_kernel::Slot::new();
+pub(crate) static SPLIT_PANE: vcode_kernel::Slot<SplitPaneRuntime> = vcode_kernel::Slot::new();
 
 thread_local! {
     /// Per-render sequence counter for unkeyed `ui.splitPane` calls within one surface.
@@ -377,7 +377,7 @@ pub(crate) fn node(a: &mut NodeArgs) -> Result<El, String> {
             if !ev.mods.shift || ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                 return false;
             }
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
             let step_delta = match (dir, &ev.key) {
                 (SplitDir::Horizontal, Key::Left) => if rtl { KEY_STEP } else { -KEY_STEP },
                 (SplitDir::Horizontal, Key::Right) => if rtl { -KEY_STEP } else { KEY_STEP },

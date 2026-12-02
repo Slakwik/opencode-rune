@@ -3,11 +3,11 @@
 //! own bar under it (the timeline's header hides), then the conversation, or the view a tab or
 //! the More drawer picked.
 
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::INSTANT;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::style::INSTANT;
 
 use crate::host::{NarrowChrome, NarrowHost};
 use crate::machine::{CONVERSATION, MoreEvent};
@@ -201,7 +201,7 @@ pub fn more<H: NarrowHost + 'static>(s: &H, p: &Pal) -> El {
         // after the panel's view (`mb-2 !justify-start`), then what the panel draws for it.
         let back = s.narrow_state().more.nested().map(|_| {
             let title = all.iter().find(|v| v.id == view).map(|v| v.title.clone()).unwrap_or_default();
-            let button = opencode_ui::widgets::button(title, rune_kit::ButtonVariant::Ghost).icon(&ic::ARROW_LEFT).build(kit(p));
+            let button = vcode_ui::widgets::button(title, rune_kit::ButtonVariant::Ghost).icon(&ic::ARROW_LEFT).build(kit(p));
             row().key("narrow-more-back").w_full().mb(8.0).child(
                 button
                     .key("narrow-more-back-button")

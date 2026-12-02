@@ -5,10 +5,10 @@
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
-use opencode_i18n::t;
-use opencode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
+use vcode_i18n::t;
+use vcode_kernel::{Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::widgets::{self, DialogSize, Fit, dialog_window, sized};
 use rune::{Cx, El, Key, KeyEvent, TextStyle, Tx, col, row, spacer, text};
 use rune_kit::ButtonVariant;
 

@@ -1,13 +1,13 @@
 //! Quoting timeline text into the composer, as Desktop does (`session/timeline/quote.tsx`): a
 //! Quote button over a settled timeline selection adds it to the composer as a card, where it
 //! can carry a comment (`cards`). It goes out as lines in the prompt's text and an entry
-//! in `metadata.comments` (`opencode_kit::quote`).
+//! in `metadata.comments` (`vcode_kit::quote`).
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{PromptComment, Quote};
+use vcode_kit::client::Server;
+use vcode_kit::model::{PromptComment, Quote};
 use rune::{Cx, El, SelectionChange, TextEdit, TextStyle, Transition, Tx, Waker, icon, row, text};
 use rune_knobs::Knobs;
 use session_view::composer::composer_fill;
@@ -39,7 +39,7 @@ use machine::Ident;
 /// Every state transition, polling entrypoint, and action operates on `&dyn QuoteHost` /
 /// `&mut dyn QuoteHost`. Generic `H: QuoteHost + 'static` bounds appear only at `rune::El`
 /// view/callback boundaries, delegating 1-line to non-generic handlers.
-pub trait QuoteHost: opencode_kernel::AppEnv {
+pub trait QuoteHost: vcode_kernel::AppEnv {
     /// Quote state (tracked read).
     fn quotes(&self) -> &Quotes;
     /// Quote state (tracked write — callers only invoke when mutating).
@@ -439,7 +439,7 @@ pub fn quote_selected(host: &mut dyn QuoteHost, selected: &str, tx: &mut Tx) {
 }
 
 /// [`quote_selected`] for text from outside the timeline, such as a terminal's output: the
-/// quote keeps `source` (`opencode_kit::quote::source`), which its card and the model name.
+/// quote keeps `source` (`vcode_kit::quote::source`), which its card and the model name.
 /// With `comment` its comment editor opens, beside its source at `anchor` (`quote.tsx`'s
 /// anchor), else at the composer.
 pub fn quote_selected_from(host: &mut dyn QuoteHost, selected: &str, source: serde_json::Value, comment: bool, anchor: Option<comment::Anchor>, tx: &mut Tx) {
@@ -587,23 +587,23 @@ fn bar_button_shell(p: &Pal) -> El {
     row()
         .key("quote-add")
         .role("button")
-        .label_static(opencode_i18n::t!("session.quote.add"))
-        .help(opencode_i18n::t!("session.quote.addWithoutComment"))
-        .help_keys([opencode_ui::keymap::modifier_label(rune::ChordMod::Alt)])
+        .label_static(vcode_i18n::t!("session.quote.add"))
+        .help(vcode_i18n::t!("session.quote.addWithoutComment"))
+        .help_keys([vcode_ui::keymap::modifier_label(rune::ChordMod::Alt)])
         .h(24.0)
         .px(9.0)
         .gap(6.0)
         .center_y()
         .radius(4.0)
         .child(icon(&OUTLINE_QUOTE, 16.0).color(p.text))
-        .child(text(opencode_i18n::t!("session.quote.add")).font(BUTTON).color(p.text))
+        .child(text(vcode_i18n::t!("session.quote.add")).font(BUTTON).color(p.text))
 }
 
 fn bar_frame_shell(p: &Pal, truncated: bool, button: El) -> El {
     row()
         .key("quote-toolbar")
         .role("toolbar")
-        .label_static(opencode_i18n::t!("session.quote.actions"))
+        .label_static(vcode_i18n::t!("session.quote.actions"))
         .padding(2.0)
         .gap(2.0)
         .center_y()
@@ -619,7 +619,7 @@ fn bar_frame_shell(p: &Pal, truncated: bool, button: El) -> El {
         .opacity_motion(rune::Anim::INSTANT)
         // Pressing it leaves the selection, and the prompt's focus, where they are.
         .keeps_text_selection()
-        .children(truncated.then(|| text(opencode_i18n::t!("session.quote.tooLong")).font(TOO_LONG).color(p.muted).px(8.0)))
+        .children(truncated.then(|| text(vcode_i18n::t!("session.quote.tooLong")).font(TOO_LONG).color(p.muted).px(8.0)))
         .child(button)
 }
 

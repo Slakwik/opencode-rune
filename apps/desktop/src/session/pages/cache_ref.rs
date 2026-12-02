@@ -3,7 +3,7 @@
 
 use std::sync::{Arc, Condvar, Mutex, PoisonError, Weak};
 
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 
 use super::{QueueState, State};
 

@@ -10,12 +10,12 @@ pub mod machine;
 
 use std::time::Duration;
 
-use opencode_kit::client::{Ticket, TicketKind, Write};
-use opencode_kit::mention;
-use opencode_kit::model::{Message, SessionInfo, Transcript};
-use opencode_kit::wire_error::WireError;
-use opencode_search::query::cycle;
-use opencode_ui::widgets::{DialogSize, dialog_window};
+use vcode_kit::client::{Ticket, TicketKind, Write};
+use vcode_kit::mention;
+use vcode_kit::model::{Message, SessionInfo, Transcript};
+use vcode_kit::wire_error::WireError;
+use vcode_search::query::cycle;
+use vcode_ui::widgets::{DialogSize, dialog_window};
 use rune::machine::Attempt;
 use rune::{Color, Cx, El, Key, KeyEvent, LocalTime, Spring, TextEdit, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
@@ -26,7 +26,7 @@ use session_view::style::{INSTANT, UI, activity_ring_sized, field};
 use crate::rewind::{SavedDraft, draft_from_message_with};
 use machine::{Boundary, Effect, Event, Surface, Target};
 
-/// Overlay stack identifier for the `"Fork from message"` dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the `"Fork from message"` dialog (`vcode_kernel::OverlayStack`).
 pub const FORK_OVERLAY_ID: &str = "dialog.fork";
 
 /// Row key for the `"Full session"` option above the prompts (`FULL_SESSION_KEY`,
@@ -118,7 +118,7 @@ impl ForkState {
 }
 
 /// Object-safe host boundary for forking a session from a user message and the `"Fork from message"` dialog.
-pub trait ForkHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ForkHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_kernel::AppOverlays {
     fn fork(&self) -> &ForkState;
     fn fork_mut(&mut self) -> &mut ForkState;
 
@@ -279,7 +279,7 @@ fn step_fork(host: &mut dyn ForkHost, event: Event, tx: &mut Tx) -> bool {
             Effect::CloseDialog => close(host, false),
             Effect::Fail { why } => {
                 let why = why.split_once(": ").map_or(why.as_str(), |(_, why)| why).to_owned();
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), why);
+                host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), why);
             }
         }
     }
@@ -420,7 +420,7 @@ pub fn options(host: &dyn ForkHost) -> Vec<ForkableMessage> {
     let mut out = Vec::with_capacity(msgs.len() + 1);
     out.push(ForkableMessage {
         id: FULL_SESSION_KEY.to_owned(),
-        text: opencode_i18n::t!("dialog.fork.full").to_owned(),
+        text: vcode_i18n::t!("dialog.fork.full").to_owned(),
         time: String::new(),
     });
     out.extend(msgs);
@@ -434,7 +434,7 @@ pub fn filtered(host: &dyn ForkHost) -> Vec<ForkableMessage> {
     if q.is_empty() {
         return all;
     }
-    let fold = rune_kit::search::Fold::for_language(opencode_i18n::locale().tag());
+    let fold = rune_kit::search::Fold::for_language(vcode_i18n::locale().tag());
     all.into_iter().filter(|m| fold.contains(&m.text, q)).collect()
 }
 
@@ -561,7 +561,7 @@ fn short_time(id: &str) -> String {
         u64::from_str_radix(hex, 16).ok().map(|v| (v >> 12) as i64).filter(|&v| v > 1_500_000_000_000)
     });
     let moment = |ms| session_view::turn_errors::moment(LocalTime::at(ms));
-    ms.map(|ms| opencode_i18n::date::format_in(opencode_i18n::system_locale(), opencode_i18n::date::Style::Time, moment(ms)))
+    ms.map(|ms| vcode_i18n::date::format_in(vcode_i18n::system_locale(), vcode_i18n::date::Style::Time, moment(ms)))
         .unwrap_or_default()
 }
 
@@ -633,7 +633,7 @@ fn search_input_shell(host: &dyn ForkHost, p: &Pal) -> El {
         .shrink()
         .min_w(0.0)
         .color(p.text)
-        .placeholder(opencode_i18n::t!("common.search.placeholder"), p.text.alpha(p.text.a * 0.5))
+        .placeholder(vcode_i18n::t!("common.search.placeholder"), p.text.alpha(p.text.a * 0.5))
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
 }
@@ -641,7 +641,7 @@ fn search_input_shell(host: &dyn ForkHost, p: &Pal) -> El {
 fn clear_button_shell(p: &Pal) -> El {
     el().key("fork-clear")
         .role("button")
-        .label_static(opencode_i18n::t!("common.clear"))
+        .label_static(vcode_i18n::t!("common.clear"))
         .size(20.0, 20.0)
         .radius(4.0)
         .center()
@@ -653,7 +653,7 @@ fn clear_button_shell(p: &Pal) -> El {
 fn row_shell(p: &Pal, item: &ForkableMessage, is_active: bool, is_pending: bool, slow: bool) -> El {
     let trailing = if is_pending {
         // Past `SLOW` the wait says what it waits for (Desktop's loader says nothing).
-        let words = slow.then(|| text(opencode_i18n::t!("rune.fork.slow")).key("slow").font(UI).color(p.muted));
+        let words = slow.then(|| text(vcode_i18n::t!("rune.fork.slow")).key("slow").font(UI).color(p.muted));
         Some(row().key("pending").gap(6.0).center_y().children(words).child(activity_ring_sized(p, 12.0)))
     } else {
         (!item.time.is_empty()).then(|| text(item.time.clone()).key("time").font(TIME).color(p.muted))
@@ -682,7 +682,7 @@ fn dialog_shell(p: &Pal, w: f32, scroll_h: f32, search: El, scroll: El) -> El {
     col()
         .key("fork-dialog")
         .role("dialog")
-        .label_static(opencode_i18n::t!("command.session.fork"))
+        .label_static(vcode_i18n::t!("command.session.fork"))
         .w(w)
         .h(HEAD_H + SECTION_H + scroll_h)
         .radius(12.0)
@@ -704,7 +704,7 @@ fn dialog_shell(p: &Pal, w: f32, scroll_h: f32, search: El, scroll: El) -> El {
                 .pt(10.0)
                 .pb(2.0)
                 .center_y()
-                .child(text(opencode_i18n::t!("dialog.fork.description")).font(SECTION).color(p.faint)),
+                .child(text(vcode_i18n::t!("dialog.fork.description")).font(SECTION).color(p.faint)),
         )
         .child(scroll)
 }
@@ -751,7 +751,7 @@ pub fn view<H: ForkHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> [El; 2] {
 
     // `search-list-results` in the compact dialog: 6 in at the sides and foot, rows 2 apart.
     let (list, content_h) = if list_items.is_empty() {
-        let empty = if all.is_empty() { opencode_i18n::t!("dialog.fork.empty") } else { opencode_i18n::t!("dialog.fork.search.empty") };
+        let empty = if all.is_empty() { vcode_i18n::t!("dialog.fork.empty") } else { vcode_i18n::t!("dialog.fork.search.empty") };
         let el = col().key("fork-results").w_full().child(col().key("fork-empty").w_full().h(EMPTY_H).center().child(text(empty).font(UI).color(p.muted)));
         (el, EMPTY_H)
     } else {

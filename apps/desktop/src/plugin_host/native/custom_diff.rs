@@ -1,5 +1,5 @@
 //! Custom in-memory `DiffDocument`s created via `Diff:FromFiles` and `Diff:FromPatch`,
-//! rendered natively inside `ui.diffView` using `opencode_code_view::DiffViewer` and reaped on
+//! rendered natively inside `ui.diffView` using `vcode_code_view::DiffViewer` and reaped on
 //! plugin reload or stop.
 
 use std::cell::RefCell;
@@ -8,8 +8,8 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_kernel::Slot;
-use opencode_plugin_spec as spec;
+use vcode_kernel::Slot;
+use vcode_plugin_spec as spec;
 use rune::{El, Tx, col};
 use rune_kit::diff::{DiffMode, FileDiff, FileStatus};
 use rune_luau::{Data, NodeArgs};

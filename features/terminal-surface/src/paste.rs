@@ -10,11 +10,11 @@
 //! Without bracketed paste a shell reads each line break as Enter, so a pasted script runs line
 //! by line as it arrives; Ghostty's own `clipboard-paste-protection` asks in the same cases.
 
-use opencode_i18n::t;
-use opencode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized};
+use vcode_i18n::t;
+use vcode_ui::widgets::{BODY, DialogSize, Fit, button, dialog_window, sized};
 use rune::{Cx, El, Family, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::ButtonVariant;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::palette::{Elevate as _, Pal, kit};
 
 use crate::{FocusClaimEvent, TerminalSurfaceHost, ops};
 

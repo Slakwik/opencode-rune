@@ -43,18 +43,18 @@ members = [
     "crates/hex-client",
     "crates/net-trust",
     "crates/office-protocol",
-    "crates/opencode-code-view",
-    "crates/opencode-i18n",
-    "crates/opencode-kernel",
-    "crates/opencode-kit",
-    "crates/opencode-platform",
-    "crates/opencode-plugin-runtime",
-    "crates/opencode-plugin-spec",
-    "crates/opencode-runtime",
-    "crates/opencode-search",
-    "crates/opencode-servers",
-    "crates/opencode-storage",
-    "crates/opencode-ui",
+    "crates/vcode-code-view",
+    "crates/vcode-i18n",
+    "crates/vcode-kernel",
+    "crates/vcode-kit",
+    "crates/vcode-platform",
+    "crates/vcode-plugin-runtime",
+    "crates/vcode-plugin-spec",
+    "crates/vcode-runtime",
+    "crates/vcode-search",
+    "crates/vcode-servers",
+    "crates/vcode-storage",
+    "crates/vcode-ui",
     "crates/otlp-lite",
     "crates/project-icon",
     "crates/rune-drive",
@@ -156,7 +156,7 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.crc32fast]
 opt-level = 3
-[profile.dev.package.opencode-search]
+[profile.dev.package.vcode-search]
 opt-level = 3
 [profile.dev.package.memchr]
 opt-level = 3

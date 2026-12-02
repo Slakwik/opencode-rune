@@ -5,11 +5,11 @@
 
 use std::cell::Cell;
 
-use opencode_kit::model::project_git;
-use opencode_kit::path;
+use vcode_kit::model::project_git;
+use vcode_kit::path;
 
 use super::*;
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// The worktree onboarding's flag (Desktop's `workspace-onboarding`): once a worktree is
 /// picked, the dot after `Local` goes for good.
@@ -146,7 +146,7 @@ fn fit_path(value: &str, width: f32) -> (String, f32) {
 /// Whether a worktree has been picked once, read the first time it's asked.
 fn used() -> bool {
     USED.get().unwrap_or_else(|| {
-        let used = crate::storage::json("opencode.global.dat", ONBOARDING).is_some_and(|v| v["used"].as_bool() == Some(true));
+        let used = crate::storage::json("vcode.global.dat", ONBOARDING).is_some_and(|v| v["used"].as_bool() == Some(true));
         USED.set(Some(used));
         used
     })
@@ -169,6 +169,6 @@ pub(crate) fn mark_used(s: &App) {
     }
     USED.set(Some(true));
     if s.persists() {
-        crate::storage::set("opencode.global.dat", ONBOARDING, r#"{"used":true}"#.into());
+        crate::storage::set("vcode.global.dat", ONBOARDING, r#"{"used":true}"#.into());
     }
 }

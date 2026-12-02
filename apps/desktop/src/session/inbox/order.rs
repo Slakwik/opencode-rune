@@ -9,7 +9,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 use std::rc::Rc;
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::Tracked;
 
 use crate::App;

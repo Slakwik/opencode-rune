@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-settings` (`features/settings`).
+//! Desktop host adapter for `vcode-feature-settings` (`features/settings`).
 
-pub use opencode_feature_settings::*;
+pub use vcode_feature_settings::*;
 
 mod feature;
 mod updater_fallback;
@@ -10,13 +10,13 @@ pub use feature::SettingsFeature;
 
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use opencode_kit::integration::{Integration, McpServer};
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
-use opencode_servers::health::Health;
-use opencode_servers::plugin_server::{PluginStage, PluginStatus};
-use opencode_kit::wire_error::WireError;
+use vcode_kit::integration::{Integration, McpServer};
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
+use vcode_servers::ServerConn;
+use vcode_servers::health::Health;
+use vcode_servers::plugin_server::{PluginStage, PluginStatus};
+use vcode_kit::wire_error::WireError;
 use rune::{El, Tx};
 use session_view::palette::Pal;
 use session_view::pickers::Model;
@@ -27,13 +27,13 @@ use crate::pickers::PickerHost as _;
 
 /// Configures the extracted settings crate with desktop's build metadata.
 pub fn init() {
-    opencode_feature_settings::configure(SettingsConfig {
+    vcode_feature_settings::configure(SettingsConfig {
         build_channel: crate::updater::build_channel(),
         build_version: crate::updater::build_version(),
     });
 }
 
-fn plugin_state_name(state: opencode_plugin_spec::ServerState) -> &'static str {
+fn plugin_state_name(state: vcode_plugin_spec::ServerState) -> &'static str {
     ["stopped", "starting", "auth", "ready", "failed", "incompatible"]
         .get(state as usize)
         .copied()
@@ -48,7 +48,7 @@ fn make_server_entry(
     source: Option<Option<PluginStage>>,
 ) -> ServerEntry {
     let health = crate::servers::health::get(&key);
-    let availability = opencode_servers::settings::availability(opencode_servers::settings::Input {
+    let availability = vcode_servers::settings::availability(vcode_servers::settings::Input {
         connection: connection.as_ref(),
         source,
         health: health.as_ref(),
@@ -117,8 +117,8 @@ fn trace_about_wordmark(now: f64, letters: &str) {
     });
 }
 
-pub(crate) static SETTINGS_SCREEN: opencode_kernel::Slot<SettingsScreen> = opencode_kernel::Slot::new();
-pub(crate) static SETTINGS_PAGES: opencode_kernel::Slot<pages::State> = opencode_kernel::Slot::new();
+pub(crate) static SETTINGS_SCREEN: vcode_kernel::Slot<SettingsScreen> = vcode_kernel::Slot::new();
+pub(crate) static SETTINGS_PAGES: vcode_kernel::Slot<pages::State> = vcode_kernel::Slot::new();
 
 impl SettingsHost for App {
     fn settings(&self) -> &Settings {
@@ -500,7 +500,7 @@ impl SettingsHost for App {
             .collect();
         for c in contributed.iter().filter(|c| !c.by_address() && !c.rec.listed) {
             let key = ServerKey::new(&c.key);
-            let stage = (c.rec.state != opencode_plugin_spec::ServerState::Ready).then(|| crate::plugin_host::servers_stage(c.rec.state));
+            let stage = (c.rec.state != vcode_plugin_spec::ServerState::Ready).then(|| crate::plugin_host::servers_stage(c.rec.state));
             let info = PluginServerInfo {
                 key: c.key.clone(),
                 name: c.rec.name.clone(),

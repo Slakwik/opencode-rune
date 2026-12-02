@@ -337,7 +337,7 @@ fn scene_side_new_tab(s: &mut App) {
 /// Console artifact link with Console logo, a normalized 0.0.0.0 -> localhost link, and a preview
 /// link) plus deduplicated "Recent" visits below.
 fn scene_browser_new_tab_links(s: &mut App) {
-    use opencode_kit::model::{Assistant, Message, Part};
+    use vcode_kit::model::{Assistant, Message, Part};
     crate::stories::scenes::open_scene(s);
     s.finish_stream();
     *s.kernel.slots.get_mut(&crate::panels::SIDE) = Default::default();

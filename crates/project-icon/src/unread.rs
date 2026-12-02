@@ -84,7 +84,7 @@ impl Icons {
         // The unread mask changes the top-right corner, not the other three corners.
         let mut tile = el().size(PT, PT).radius(PT * styles::RADIUS).pixels_fit(face, SurfaceFit::Fill);
         if src.is_none() {
-            let name = if p.name.is_empty() { opencode_kit::path::basename(p.directory) } else { p.name };
+            let name = if p.name.is_empty() { vcode_kit::path::basename(p.directory) } else { p.name };
             let first = name.chars().next().or_else(|| p.id.chars().next());
             let letter = first.map_or_else(|| "?".into(), |c| c.to_uppercase().to_string());
             tile = tile.center().child(text(letter).font(TextStyle::new(11.0, 530.0).lh(PT)).color(pal.fg));

@@ -24,8 +24,8 @@
 //!   next turn.
 //! - **Home and a draft:** nothing else.
 
-use opencode_kit::servers::ServerKey;
-use opencode_storage::Lookup;
+use vcode_kit::servers::ServerKey;
+use vcode_storage::Lookup;
 
 use crate::App;
 use crate::panels::SessionPane;
@@ -35,7 +35,7 @@ use super::sources;
 
 /// The built-in plugins `app`'s first screen shows. `record` is a built-in's record of this build
 /// in this language, when the boot record has one.
-pub fn plugins(app: &App, record: impl Fn(&str) -> Option<opencode_plugin_runtime::dormant::Record>) -> Vec<&'static str> {
+pub fn plugins(app: &App, record: impl Fn(&str) -> Option<vcode_plugin_runtime::dormant::Record>) -> Vec<&'static str> {
     let has = |id: &str, kinds: &[&str]| sources::contributions(id).iter().any(|k| kinds.contains(k));
     let mut out: Vec<&'static str> = sources::builtin_ids().filter(|id| has(id, &["ServerSource"]) && crate::plugin_host::server_sources::remembers(id)).collect();
     if debug_bar_shown() {
@@ -92,7 +92,7 @@ pub fn plugins(app: &App, record: impl Fn(&str) -> Option<opencode_plugin_runtim
     out
 }
 
-/// Whether `saved` (a session's saved turns, `opencode_kit::model::preview`: their text is in it
+/// Whether `saved` (a session's saved turns, `vcode_kit::model::preview`: their text is in it
 /// as written) holds the opening fence of a `language` code block: three or more backticks or
 /// tildes, then the language, any case, ending the word. A longer language that starts with it
 /// doesn't count; text that only quotes such a fence does, and then the plugin starts as it did.
@@ -118,7 +118,7 @@ fn fenced(saved: &[u8], language: &str) -> bool {
 /// Whether the debug bar is up at launch: the debug plugin's `bar` value says so, or it isn't in
 /// memory to say otherwise.
 pub(super) fn debug_bar_shown() -> bool {
-    let ns = opencode_storage::plugin_namespace("debug");
+    let ns = vcode_storage::plugin_namespace("debug");
     let value = match crate::storage::plugin_value(&ns, "bar") {
         Lookup::Pending => crate::storage::boot_packet().map_or(Lookup::Pending, |boot| boot.plugin_value(&ns, "bar")),
         ready => ready,

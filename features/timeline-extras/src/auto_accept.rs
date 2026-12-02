@@ -3,12 +3,12 @@
 //! it's on, each permission request is answered "once" the moment it's known, pending ones included,
 //! and the permission card stays hidden. Forms and questions still wait for a person.
 
-use opencode_kit::model::Pending;
+use vcode_kit::model::Pending;
 use rune::Tx;
 
 /// Object-safe host boundary for permission auto-accept settings, toggle commands, and
 /// immediate permission answering.
-pub trait AutoAcceptHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait AutoAcceptHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     /// Global default auto-accept preference.
     fn auto_accept_default(&self) -> bool;
     /// Project-specific auto-accept override for `project_id`, if set.
@@ -65,7 +65,7 @@ pub fn auto_accepting(host: &dyn AutoAcceptHost) -> bool {
 /// project's own choice, back to the default when they match; elsewhere the default. A toast
 /// says what it did.
 pub fn toggle_auto_accept(host: &mut dyn AutoAcceptHost, tx: &mut Tx) {
-    use opencode_i18n::t;
+    use vcode_i18n::t;
     tx.instant();
     let project = auto_accept_project(host);
     let active = !auto_accepting(host);

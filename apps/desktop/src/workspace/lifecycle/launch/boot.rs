@@ -4,8 +4,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
-use opencode_kit::client::{Request, Server};
-use opencode_kit::model::Transcript;
+use vcode_kit::client::{Request, Server};
+use vcode_kit::model::Transcript;
 use rune::Tx;
 use rune::time::Instant;
 use serde_json::Value;
@@ -50,7 +50,7 @@ pub fn write_profile() {
     }
 }
 
-/// `opencode-desktop --warm-gpu`: what the setup runs once after an install, in a process nobody
+/// `vcode-desktop --warm-gpu`: what the setup runs once after an install, in a process nobody
 /// waits for (`apps/installer` `first_start`). It makes the GPU device and Rune's pipelines
 /// with no window (`rune::warm_gpu_cache`) and exits. Direct3D keeps what that leaves (its
 /// shader-cache databases, made with 184 flushed commits inside `D3D12CreateDevice`, and the
@@ -66,7 +66,7 @@ pub fn warm_gpu_if_asked() {
     let code = match rune::warm_gpu_cache() {
         Ok(()) => 0,
         Err(why) => {
-            eprintln!("opencode-rune: the GPU's cache was not made: {why}");
+            eprintln!("vcode: the GPU's cache was not made: {why}");
             1
         }
     };
@@ -94,7 +94,7 @@ pub fn leave_install_folder() {
         std::env::set_current_dir(home).ok();
     }
 }
-/// `opencode-desktop --version`: the version and the release channel it was built for.
+/// `vcode-desktop --version`: the version and the release channel it was built for.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn print_version_if_asked() {
     if std::env::args().nth(1).as_deref() == Some("--version") {
@@ -102,14 +102,14 @@ pub fn print_version_if_asked() {
         // no reason to panic.
         std::io::Write::write_fmt(
             &mut std::io::stdout(),
-            format_args!("opencode-rune {} ({})\n", crate::updater::build_version(), crate::updater::build_channel()),
+            format_args!("vcode {} ({})\n", crate::updater::build_version(), crate::updater::build_channel()),
         )
         .ok();
         std::process::exit(0);
     }
 }
 
-/// `opencode-desktop --unwind-check`: panics 17 frames deep, each frame holding a destructor,
+/// `vcode-desktop --unwind-check`: panics 17 frames deep, each frame holding a destructor,
 /// once under `catch_unwind` and once on a thread, and says whether both ended as panics do and
 /// every destructor ran; exit 0 when they did. The packaged macOS build changes how its
 /// functions' unwind entries are stored (`scripts/rustc-compact-unwind.sh`), and the app relies
@@ -150,14 +150,14 @@ pub fn unwind_check_if_asked() {
     .ok();
     std::process::exit(if caught && alone && dropped == 34 { 0 } else { 1 });
 }
-/// Window title (`"OpenCode (Rune)"` on `main`, `"OpenCode (Rune) · <branch>"` on PR builds).
+/// Window title (`"vcode"` on `main`, `"vcode · <branch>"` on PR builds).
 pub fn window_title() -> &'static str {
     // Stable and beta builds name themselves after their channel (`win_install::default_name`).
     #[cfg(not(target_arch = "wasm32"))]
-    let fallback = win_install::default_name(option_env!("OPENCODE_RUNE_BUILD_CHANNEL"));
+    let fallback = win_install::default_name(option_env!("VCODE_BUILD_CHANNEL"));
     #[cfg(target_arch = "wasm32")]
-    let fallback = "OpenCode (Rune)";
-    option_env!("OPENCODE_RUNE_WINDOW_TITLE").unwrap_or(fallback)
+    let fallback = "vcode";
+    option_env!("VCODE_WINDOW_TITLE").unwrap_or(fallback)
 }
 
 /// The build's identity: its name, its app id (the Windows AppUserModelID, the uninstall
@@ -166,10 +166,10 @@ pub fn window_title() -> &'static str {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn product() -> win_install::Product {
     let product = win_install::Product::from_build(
-        option_env!("OPENCODE_RUNE_WINDOW_TITLE"),
-        option_env!("OPENCODE_RUNE_BUNDLE_ID"),
-        option_env!("OPENCODE_RUNE_BUILD_CHANNEL"),
-        option_env!("OPENCODE_RUNE_URL_SCHEME"),
+        option_env!("VCODE_WINDOW_TITLE"),
+        option_env!("VCODE_BUNDLE_ID"),
+        option_env!("VCODE_BUILD_CHANNEL"),
+        option_env!("VCODE_URL_SCHEME"),
         crate::updater::build_version(),
     );
     // `--app-id=<id>`, honoured only when `RUNE_DIRS_ROOT` moves every folder the app writes: a
@@ -213,11 +213,11 @@ pub fn apply_app_icon() {
 /// of the icon in its exe (1.4 MiB).
 ///
 /// Linux: the desktop finds the app's icon by the window's application id (Wayland `app_id`, X11
-/// `WM_CLASS`), matched to `opencode-rune.desktop`, as Desktop's `StartupWMClass: appId` does.
+/// `WM_CLASS`), matched to `vcode.desktop`, as Desktop's `StartupWMClass: appId` does.
 #[cfg(all(not(target_os = "windows"), not(target_arch = "wasm32")))]
 pub fn apply_app_icon() {
     #[cfg(target_os = "linux")]
-    rune::set_app_id("opencode-rune");
+    rune::set_app_id("vcode");
     #[cfg(all(target_os = "macos", not(bundle_assets)))]
     {
         let bundled = std::env::current_exe()
@@ -237,9 +237,9 @@ pub fn initial_server() -> Server {
     // This connection is also cloned by restore, prefetch and reconnect. Negotiating media
     // references can initialize a server location and count it as a project visit. A shared
     // reader must therefore take ordinary message payloads, including for the initial page.
-    let server = Server::new(&explicit.clone().unwrap_or_else(opencode_kit::client::default_server));
+    let server = Server::new(&explicit.clone().unwrap_or_else(vcode_kit::client::default_server));
     if explicit.is_none() && !deferred() {
-        opencode_kit::local_service::discover_local_server(&server)
+        vcode_kit::local_service::discover_local_server(&server)
     } else {
         server
     }
@@ -368,8 +368,8 @@ pub fn head_start() {
     let (reached, reach) = std::sync::mpsc::channel();
     let (read, first) = std::sync::mpsc::channel();
     let work = move || {
-        let default = Server::new(&opencode_kit::client::default_server());
-        let candidate = opencode_kit::local_service::registered(&default).filter(Server::reachable);
+        let default = Server::new(&vcode_kit::client::default_server());
+        let candidate = vcode_kit::local_service::registered(&default).filter(Server::reachable);
         reached.send(candidate.as_ref().map(|c| c.base.clone())).ok();
         let Some(candidate) = candidate else { return };
         REACHED.store(true, Ordering::Relaxed);
@@ -414,7 +414,7 @@ fn probe(server: &Server, discover: bool, grace: Duration, mut registered_up: Op
     loop {
         let tried = Instant::now();
         // Finding the server tried its address: it isn't tried again here.
-        let (actual, up) = if discover { opencode_kit::local_service::discover_local_reach(server, registered_up.take()) } else { (server.clone(), None) };
+        let (actual, up) = if discover { vcode_kit::local_service::discover_local_reach(server, registered_up.take()) } else { (server.clone(), None) };
         if up.unwrap_or_else(|| actual.reachable()) {
             return (actual, true);
         }
@@ -486,7 +486,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
             && let Ok(reach) = head.reach.recv()
         {
             registered_up = Some(reach.is_some());
-            let candidate = opencode_kit::local_service::registered(&server).filter(|c| reach.as_deref() == Some(c.base.as_str()));
+            let candidate = vcode_kit::local_service::registered(&server).filter(|c| reach.as_deref() == Some(c.base.as_str()));
             if let Some(candidate) = candidate {
                 took.set(Instant::now()).ok();
                 if let Some(w) = &wake {
@@ -560,7 +560,7 @@ pub(super) fn spawn_probe_waking(s: &App, beta_tabs: bool, fallback_fixture: boo
     if now {
         work();
     } else if let Err(e) = rune::task::spawn("opencode-first", work) {
-        eprintln!("opencode-rune: failed to spawn first reads: {e}");
+        eprintln!("vcode: failed to spawn first reads: {e}");
     }
     (rx, accepted)
 }
@@ -569,7 +569,7 @@ impl App {
     /// Home shows server `key` (a server picked in Settings' switcher, a plugin's `Servers:Connect`):
     /// every server stays connected, and the window's tabs stay, as Desktop never switches a
     /// window to a server (`notes/multi-server.md` §5.1).
-    pub(crate) fn focus_server(&mut self, key: &opencode_kit::servers::ServerKey, tx: &mut Tx) {
+    pub(crate) fn focus_server(&mut self, key: &vcode_kit::servers::ServerKey, tx: &mut Tx) {
         if !self.live() {
             return;
         }
@@ -595,9 +595,9 @@ impl App {
             std::sync::Arc::new(move |directory: &str, path: &str| {
                 #[cfg(not(target_arch = "wasm32"))]
                 if files.is_local() {
-                    let root = opencode_feature_open_in::pinned_local_root(directory, home.as_deref())
+                    let root = vcode_feature_open_in::pinned_local_root(directory, home.as_deref())
                         .unwrap_or_else(|| directory.to_owned());
-                    let abs = opencode_kit::path::absolute(&root, path);
+                    let abs = vcode_kit::path::absolute(&root, path);
                     if !browser_policy::verify_local_path(&abs).is_ok_and(|v| v.is_file) {
                         return Err("refused non-local or unsafe image path".to_owned());
                     }
@@ -616,7 +616,7 @@ impl App {
         // lacks: the copy is live, and newer than these reads.
         let joined = crate::windows::peer::joined(self);
         if !joined || self.projects.is_empty() {
-            *self.projects = opencode_kit::model::parse_projects(&f.projects);
+            *self.projects = vcode_kit::model::parse_projects(&f.projects);
         }
         if let Some(sessions) = &f.sessions {
             // The saved list stood in for this one: a session the server no longer lists goes.
@@ -624,7 +624,7 @@ impl App {
                 saved.retire(&mut self.sessions);
             }
             self.refresh_recent();
-            self.sessions_listed(opencode_kit::model::parse_sessions(sessions));
+            self.sessions_listed(vcode_kit::model::parse_sessions(sessions));
         }
         crate::connect::picker_reads::first(self, [f.providers, f.config, f.models, f.agents]);
         if let Some(a) = f.active.as_ref().filter(|_| !joined) {
@@ -748,7 +748,7 @@ pub(super) fn connect(s: &mut App, tx: &mut Tx) {
         && !s.transcripts.contains_key(id)
         && let Ok(v) = server.read(&format!("/api/session/{id}/message?limit={}&order=desc", session_pages::LATEST))
     {
-        s.transcripts.insert(id.clone(), Transcript { session: id.clone(), messages: opencode_kit::model::parse_messages(&v) });
+        s.transcripts.insert(id.clone(), Transcript { session: id.clone(), messages: vcode_kit::model::parse_messages(&v) });
     }
     // And what waits in its inbox: steers, and shells and subagents that came back.
     if inline

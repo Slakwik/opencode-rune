@@ -9,7 +9,7 @@
 //! first read. A loaded message that was still running when its events were missed is read
 //! again by itself.
 
-use opencode_kit::model::{CompactionStatus, Message, Part, ToolStatus, Transcript};
+use vcode_kit::model::{CompactionStatus, Message, Part, ToolStatus, Transcript};
 
 use super::machines::{Bridge, BridgeEffect, BridgeEvent, HistoryEvent};
 use super::{Job, Page};

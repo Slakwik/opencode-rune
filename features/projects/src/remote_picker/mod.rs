@@ -13,11 +13,11 @@ pub mod view;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, parse_project, project_git};
-use opencode_kit::servers::ServerKey;
-use opencode_kit::servers::fs::{absolute_path, canonical};
-use opencode_search::query::percent_encode;
+use vcode_kit::client::Server;
+use vcode_kit::model::{Project, parse_project, project_git};
+use vcode_kit::servers::ServerKey;
+use vcode_kit::servers::fs::{absolute_path, canonical};
+use vcode_search::query::percent_encode;
 use rune::machine::{Attempt, Seq};
 use rune::{FileDialogOptions, Key, KeyEvent, TextEdit, Tx};
 
@@ -168,7 +168,7 @@ pub fn pick_settling(host: &mut dyn ProjectsHost, server: &ServerKey, title: Str
                 match result {
                     Ok(Some(path)) => return on_pick(h, clean_dir(&path.to_string_lossy()), tx),
                     Ok(None) => {}
-                    Err(e) => h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e),
+                    Err(e) => h.toast_fail(vcode_i18n::t!("rune.status.folderPickerFailed"), &e),
                 }
                 if let Some(cancel) = &on_cancel {
                     cancel(h, tx);
@@ -262,7 +262,7 @@ pub fn open_preview(host: &mut dyn ProjectsHost) {
     let mut open = Open {
         server: host.active_server(),
         conn: Server::anonymous("http://localhost"),
-        title: opencode_i18n::t!("command.project.open").into(),
+        title: vcode_i18n::t!("command.project.open").into(),
         subtitle: "Development server".into(),
         home: root.clone(),
         tree,
@@ -309,7 +309,7 @@ pub(crate) fn apply_located(
 /// `inferHomeDirectory`: `/Users/<you>`, `/home/<you>`, `/root` or `C:/Users/<you>` that `dir`
 /// starts with.
 pub(crate) fn infer_home(dir: &str) -> String {
-    canonical(&opencode_kit::path::infer_home(dir))
+    canonical(&vcode_kit::path::infer_home(dir))
 }
 
 /// The tree opens on `root`, which is selected (`navigate`).
@@ -367,7 +367,7 @@ pub(crate) fn read_dirs(conn: &Server, dir: &str) -> Option<Vec<Dir>> {
         .filter(|e| e["type"].as_str() == Some("directory"))
         .filter_map(|e| {
             let absolute = absolute_path(e["path"].as_str()?, &location);
-            Some(Dir { name: opencode_kit::path::basename(&absolute).to_owned(), absolute })
+            Some(Dir { name: vcode_kit::path::basename(&absolute).to_owned(), absolute })
         })
         .collect();
     dirs.sort_by(|a, b| rune::text::compare_names(&a.name, &b.name));
@@ -420,7 +420,7 @@ pub fn typed(host: &mut dyn ProjectsHost, tx: &mut Tx) {
         let parent = if value.ends_with('/') || value.ends_with('\\') {
             absolute.clone()
         } else {
-            opencode_kit::path::parent(&absolute).to_owned()
+            vcode_kit::path::parent(&absolute).to_owned()
         };
         let attempt = o.seq.next();
         o.suggest = Suggest::Searching { attempt, query: absolute };

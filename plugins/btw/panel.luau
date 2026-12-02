@@ -3,7 +3,7 @@
 -- then Working while it runs, the answer as a reply with Copy and its agent, model and duration,
 -- or why it failed with Retry. Its label in the strip is the question beside the comment icon.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local machine = require("./machine")
 
 local panel = {}

@@ -6,9 +6,9 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use opencode_kernel::Slot;
-use opencode_kit::model::{CommentOrigin, FileComment, NoteComment, PromptComment};
-use opencode_plugin_spec as spec;
+use vcode_kernel::Slot;
+use vcode_kit::model::{CommentOrigin, FileComment, NoteComment, PromptComment};
+use vcode_plugin_spec as spec;
 use rune::Tx;
 
 use crate::{App, Route};

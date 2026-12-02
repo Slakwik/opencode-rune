@@ -7,8 +7,8 @@
 
 use std::collections::HashSet;
 
-use opencode_kernel::Slot;
-use opencode_kit::servers::ServerKey;
+use vcode_kernel::Slot;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -18,7 +18,7 @@ use crate::tabs::Tab;
 
 pub static NAV_SWITCH: Slot<NavSwitchState> = Slot::new();
 
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "navigation.list-snapshot";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -124,7 +124,7 @@ fn restore_tabs(s: &mut App, snap: &ListSnapshot, tx: &mut Tx) {
     let mut open: HashSet<String> = s.tabs.iter().map(|t| t.key().encode()).collect();
 
     for (server, session_id) in &snap.sessions {
-        let key = opencode_kit::servers::TabKey::session(server.clone(), session_id.clone()).encode();
+        let key = vcode_kit::servers::TabKey::session(server.clone(), session_id.clone()).encode();
         if open.contains(&key) {
             continue;
         }

@@ -3,13 +3,13 @@
 //! The install model, which the Windows installer lays out:
 //!
 //! ```text
-//! %LOCALAPPDATA%\Programs\OpenCode Rune\            the install root: Start menu shortcut,
-//!   opencode-desktop.exe                            taskbar pin, toast activator and
+//! %LOCALAPPDATA%\Programs\vcode\            the install root: Start menu shortcut,
+//!   vcode-desktop.exe                            taskbar pin, toast activator and
 //!                                                   uninstall entry all point in here
-//! %LOCALAPPDATA%\Programs\.OpenCode Rune.staged\    the next version, verified, beside it
-//! %LOCALAPPDATA%\Programs\.OpenCode Rune.old-<pid>\ the previous one while the swap runs
-//! %LOCALAPPDATA%\rune-opencode\Cache\Updates\       downloads, the helper's copy and its log
-//! %LOCALAPPDATA%\rune-opencode\Cache\Updates\ready  the version staged, so a restart knows it
+//! %LOCALAPPDATA%\Programs\.vcode.staged\    the next version, verified, beside it
+//! %LOCALAPPDATA%\Programs\.vcode.old-<pid>\ the previous one while the swap runs
+//! %LOCALAPPDATA%\vcode\Cache\Updates\       downloads, the helper's copy and its log
+//! %LOCALAPPDATA%\vcode\Cache\Updates\ready  the version staged, so a restart knows it
 //! ```
 //!
 //! Why: a per-user folder needs no administrator to replace, as Hex's and VS Code's user
@@ -47,7 +47,7 @@ use super::feed;
 use super::platform::Platform;
 use super::protocol::{ArchiveFormat, Target};
 
-pub const EXE: &str = "opencode-desktop.exe";
+pub const EXE: &str = "vcode-desktop.exe";
 
 /// Who signs every program and library of a release: the signing certificate's subject name as
 /// `CertGetNameStringW` reads it (`CERT_NAME_SIMPLE_DISPLAY_TYPE`: the CN), the identity Azure
@@ -91,13 +91,15 @@ pub struct Windows {
 }
 
 /// The updater for the install `exe` runs from: on with the release feed in a build that
-/// [`EXPECTED_PUBLISHER`] signed, or with `OPENCODE_RUNE_UPDATE_FEED` in a debug build. Runs on
+/// [`EXPECTED_PUBLISHER`] signed, or with `VCODE_UPDATE_FEED` in a debug build. Runs on
 /// the updater's worker thread: it reads the exe's signature and sweeps the install's siblings.
 pub fn platform(exe: &Path, version: &str, build_channel: &str, updates: PathBuf) -> Option<Windows> {
     let (service, trust) = match feed::debug_feed() {
         Some(url) if feed::loopback(&url) => (url, Trust::Anything),
         Some(url) => (url, Trust::Publisher),
-        None if release_signed(exe, build_channel) => (feed::WINDOWS_SERVICE_URL.to_owned(), Trust::Publisher),
+        None if release_signed(exe, build_channel) && !feed::WINDOWS_SERVICE_URL.is_empty() => {
+            (feed::WINDOWS_SERVICE_URL.to_owned(), Trust::Publisher)
+        }
         None => return None,
     };
     if !feed::allowed_update_url(&service) {
@@ -346,10 +348,10 @@ impl Windows {
                         stdout.read_to_string(&mut raw).ok();
                     }
                     let reported = raw.trim();
-                    let expected = format!("opencode-rune {expected_version} ({})", self.engine.facts.channel);
+                    let expected = format!("vcode {expected_version} ({})", self.engine.facts.channel);
                     let matches = match self.trust {
                         Trust::Publisher => reported == expected,
-                        Trust::Anything => reported == expected || reported.starts_with(&format!("opencode-rune {expected_version} (")),
+                        Trust::Anything => reported == expected || reported.starts_with(&format!("vcode {expected_version} (")),
                     };
                     if !matches {
                         return Err(format!("reconstructed binary reported '{reported}', expected '{expected}'"));
@@ -577,7 +579,7 @@ pub fn beside(root: &Path, what: &str) -> PathBuf {
 
 fn check_replaceable(root: &Path) -> Result<(), String> {
     let parent = root.parent().ok_or_else(|| "The install folder has no parent folder.".to_owned())?;
-    let probe = parent.join(format!(".opencode-rune-update-probe-{}", std::process::id()));
+    let probe = parent.join(format!(".vcode-update-probe-{}", std::process::id()));
     std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)

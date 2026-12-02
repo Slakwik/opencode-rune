@@ -6,8 +6,8 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::SessionInfo;
+use vcode_kit::client::Request;
+use vcode_kit::model::SessionInfo;
 
 use crate::{App, Source};
 

@@ -14,8 +14,8 @@
 //! new build's exe already on a machine that ran an earlier one: 25-48 ms where a never-seen
 //! small exe took 391-1,654 ms.
 //!
-//! The library is this file's own path with `.dll` for `.exe`: `opencode-desktop.dll` beside
-//! `opencode-desktop.exe` in an install, and the same for a copy under another name (the
+//! The library is this file's own path with `.dll` for `.exe`: `vcode-desktop.dll` beside
+//! `vcode-desktop.exe` in an install, and the same for a copy under another name (the
 //! uninstaller's in the temp folder, which the app copies with its library).
 //!
 //! An update's helper is a hard link to the staged version's exe in the updates folder
@@ -38,9 +38,9 @@ mod thin {
     use std::path::{Path, PathBuf};
 
     /// The library's name in an install folder (`apps/installer/scripts/package.ps1`).
-    const LIBRARY: &str = "opencode-desktop.dll";
+    const LIBRARY: &str = "vcode-desktop.dll";
     /// The library's one export (`apps/desktop-library/src/lib.rs`).
-    const ENTRY: &[u8] = b"opencode_desktop_run\0";
+    const ENTRY: &[u8] = b"vcode_desktop_run\0";
     const STD_ERROR_HANDLE: u32 = -12i32 as u32;
     const MB_ICONERROR: u32 = 0x10;
 
@@ -102,7 +102,7 @@ mod thin {
         // SAFETY: asks for this process's own handle.
         let stream = unsafe { GetStdHandle(STD_ERROR_HANDLE) };
         if !stream.is_null() && stream as isize != -1 {
-            eprintln!("opencode-desktop: {message}");
+            eprintln!("vcode-desktop: {message}");
             return 1;
         }
         // SAFETY: user32 by its system name, and `MessageBoxW` by its name and documented

@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// A collapsible section's title (`text-[12px] font-medium`) and a group's (`text-[13px]`, 440).
 const SECTION: TextStyle = TextStyle::new(12.0, 530.0).lh(16.0);
@@ -18,7 +18,7 @@ const BUTTON: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0).tracking(-0.04);
 
 /// What a session row shows (`ProjectSessionRow`'s props).
 pub(super) struct SessionRow<'a> {
-    pub server: &'a opencode_kit::servers::ServerKey,
+    pub server: &'a vcode_kit::servers::ServerKey,
     pub session: &'a SessionInfo,
     pub active: bool,
     pub open_tab: bool,
@@ -86,7 +86,7 @@ pub(super) enum Lead<'a> {
 /// The label toggles the group; at its end a collapsed group counts its open tabs, and a
 /// project's pencil (shown on hover, over the count) starts a session there.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lead, section: bool, first: bool, collapsed: bool, open: usize, new_session: Option<(String, opencode_kit::servers::ServerKey)>) -> El {
+pub(super) fn group_header(s: &App, p: &Pal, key: &str, label: String, lead: Lead, section: bool, first: bool, collapsed: bool, open: usize, new_session: Option<(String, vcode_kit::servers::ServerKey)>) -> El {
     let toggle_key = key.to_owned();
     let glyph = match lead {
         Lead::Project(proj) => crate::icons::badge(s, p, Some(proj), &proj.name),

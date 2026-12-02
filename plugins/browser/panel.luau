@@ -5,7 +5,7 @@
 -- activation delay, failure notice, Find in page bar, Device toolbar), and page / home /
 -- plain-language failure page.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local address = require("./address")
 local failure = require("./failure")
 local find = require("./find")

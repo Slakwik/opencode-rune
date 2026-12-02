@@ -45,9 +45,9 @@ impl Listing {
 impl SessionReview {
     pub fn folder_label(&self, path: &str) -> Option<String> {
         match self.folders.get(path)? {
-            Listing::Ready { entries, more: true } => Some(opencode_i18n::t!("plugin.review.folder.more", count = *entries)),
+            Listing::Ready { entries, more: true } => Some(vcode_i18n::t!("plugin.review.folder.more", count = *entries)),
             Listing::Ready { entries, .. } => Some(entries.to_string()),
-            Listing::Failed => Some(opencode_i18n::t!("plugin.review.folder.failed").to_owned()),
+            Listing::Failed => Some(vcode_i18n::t!("plugin.review.folder.failed").to_owned()),
             _ => None,
         }
     }
@@ -76,7 +76,7 @@ pub fn expand_folder(host: &mut dyn ReviewHost, sid: &str, path: &str, open: boo
     let mode_name = if mode == ChangeMode::Branch { "branch" } else { "working" };
     let url = format!(
         "/api/vcs/diff?location%5Bdirectory%5D={}&mode={mode_name}&untracked=folders",
-        opencode_search::query::percent_encode(&dir),
+        vcode_search::query::percent_encode(&dir),
     );
     host.spawn_job(ReviewJob::ReadFolder {
         session_id: sid.to_owned(),

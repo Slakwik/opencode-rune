@@ -78,8 +78,8 @@ struct HoldSeen<'a> {
 /// rather than flashing Working between them. Thinking has its own live row, so it never holds
 /// in the status lane.
 fn hold_step(hold: &Hold, seen: HoldSeen) -> (Hold, Option<&'static str>) {
-    let working = opencode_i18n::t!("session.timeline.status.working");
-    let held = [opencode_i18n::t!("session.timeline.status.waitingShell")];
+    let working = vcode_i18n::t!("session.timeline.status.working");
+    let held = [vcode_i18n::t!("session.timeline.status.waitingShell")];
     match (hold, seen.raw) {
         (_, None) => (Hold::Steady, None),
         (Hold::Holding { session, words, until }, Some((id, now))) if session == id && now == working && seen.now < *until => (hold.clone(), Some(*words)),
@@ -127,7 +127,7 @@ pub fn status<S: TimelineHost>(s: &S, session: &str, run: SessionRunState) -> &'
 fn words_of<S: TimelineHost>(s: &S, run: SessionRunState) -> &'static str {
     match run.activity() {
         Some(LiveActivity::Preparing(words)) => words,
-        activity => s.working_state().label.unwrap_or_else(|| activity.map_or(opencode_i18n::t!("session.timeline.status.working"), LiveActivity::words)),
+        activity => s.working_state().label.unwrap_or_else(|| activity.map_or(vcode_i18n::t!("session.timeline.status.working"), LiveActivity::words)),
     }
 }
 
@@ -148,7 +148,7 @@ pub fn thinking<S: TimelineHost>(s: &S, session: &str) -> bool {
 
 impl Working {
     pub fn label(&self) -> &'static str {
-        self.label.unwrap_or(opencode_i18n::t!("session.timeline.status.working"))
+        self.label.unwrap_or(vcode_i18n::t!("session.timeline.status.working"))
     }
     /// When `session`'s run started, while the host counts it live; the sweep keeps its rhythm
     /// from then.

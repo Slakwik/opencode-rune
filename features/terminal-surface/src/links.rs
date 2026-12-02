@@ -340,7 +340,7 @@ pub fn follow(host: &mut dyn TerminalSurfaceHost, wk: &str, tid: &str, col: u16,
         Target::File { .. } if shift_only => return,
         Target::File { path, line } => {
             let path = path.replace('\\', "/");
-            let abs = if opencode_kit::path::is_absolute(&path) || folder.is_empty() {
+            let abs = if vcode_kit::path::is_absolute(&path) || folder.is_empty() {
                 path
             } else {
                 format!("{}/{}", folder.replace('\\', "/").trim_end_matches('/'), path.trim_start_matches("./"))

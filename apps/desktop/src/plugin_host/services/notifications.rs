@@ -9,8 +9,8 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use mlua::{FromLua, Function, Lua, Table, Value};
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_spec as spec;
+use vcode_kit::servers::ServerKey;
+use vcode_plugin_spec as spec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Tx;
 use rune_luau::Data;
@@ -87,7 +87,7 @@ impl PluginNotifications {
 }
 
 /// Per-window kernel state slot for plugin notification `onClick` callbacks.
-pub static PLUGIN_NOTIFICATIONS: opencode_kernel::Slot<PluginNotifications> = opencode_kernel::Slot::new();
+pub static PLUGIN_NOTIFICATIONS: vcode_kernel::Slot<PluginNotifications> = vcode_kernel::Slot::new();
 
 thread_local! {
     /// Process-wide app-half notification `onClick` callbacks (pruned on `app_half::stop`).

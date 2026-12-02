@@ -1,11 +1,11 @@
 //! Pure restoration state, route/tab/notice DTOs, inbox disclosures, and organized-sidebar
-//! serialization for `opencode-feature-restore`.
+//! serialization for `vcode-feature-restore`.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use opencode_kit::servers::{ServerKey, TabKey};
+use vcode_kit::servers::{ServerKey, TabKey};
 use serde_json::{Value, json};
 
 use crate::{Parked, copies, draft_doc, preview, undo};

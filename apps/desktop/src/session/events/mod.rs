@@ -7,8 +7,8 @@
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::client::{Incoming, Request};
-use opencode_kit::model::Transcript;
+use vcode_kit::client::{Incoming, Request};
+use vcode_kit::model::Transcript;
 use rune::Tx;
 use serde_json::Value;
 
@@ -130,7 +130,7 @@ pub(crate) enum TailChange {
     Page,
 }
 
-pub(crate) static TAIL_CHANGE: opencode_kernel::Slot<TailChange> = opencode_kernel::Slot::new();
+pub(crate) static TAIL_CHANGE: vcode_kernel::Slot<TailChange> = vcode_kernel::Slot::new();
 
 /// Each session's assistant steps that were open when its event stream dropped: their text grows
 /// again only from whole text (`Transcript::apply_caught`, the catching-up barrier). Stored in
@@ -138,7 +138,7 @@ pub(crate) static TAIL_CHANGE: opencode_kernel::Slot<TailChange> = opencode_kern
 #[derive(Default)]
 pub(crate) struct StreamGaps(pub(crate) HashMap<String, HashSet<String>>);
 
-pub(crate) static STREAM_GAPS: opencode_kernel::Slot<StreamGaps> = opencode_kernel::Slot::new();
+pub(crate) static STREAM_GAPS: vcode_kernel::Slot<StreamGaps> = vcode_kernel::Slot::new();
 
 pub struct StreamEvent {
     pub ty: String,
@@ -218,7 +218,7 @@ fn tail_event(ty: &str) -> bool {
         || ty.starts_with("session.compaction.")
         || ty.starts_with("session.inbox.")
         || matches!(ty, "session.retry.scheduled" | "session.user.message" | "session.prompted")
-        || opencode_kit::model::is_notice_event(ty)
+        || vcode_kit::model::is_notice_event(ty)
 }
 
 impl App {
@@ -337,7 +337,7 @@ impl App {
         let TailChange::Live { route, from } = std::mem::take(self.kernel.slots.get_mut(&TAIL_CHANGE)) else { return };
         let Route::Session { id, .. } = &route else { return };
         // Only a step the drop left open is a gap: `UNSEEN` alone marks none yet.
-        let has_gap = self.kernel.slots.untracked(&STREAM_GAPS).0.get(id).is_some_and(|g| g.iter().any(|s| s != opencode_kit::model::UNSEEN));
+        let has_gap = self.kernel.slots.untracked(&STREAM_GAPS).0.get(id).is_some_and(|g| g.iter().any(|s| s != vcode_kit::model::UNSEEN));
         if *self.route != route || !self.timeline_fx.ends.at_end(id) || self.timeline_fx.ends.due(id) || has_gap { return; }
         let stack = format!("scroll-{id}/timeline");
         if !session_view::TimelineHost::smooth_timeline(self) {
@@ -357,7 +357,7 @@ impl App {
         let running_child = ty == "session.execution.succeeded" && self.has_running_child(&sid);
         let mut done = Done { status: self.apply_status(ty, data, &sid), running_child, ..Done::default() };
         if ty.starts_with("session.inbox.") && !sid.is_empty() {
-            let delivered = |of: fn(&opencode_kit::model::Inbox, &str) -> bool| ty == "session.inbox.delivered"
+            let delivered = |of: fn(&vcode_kit::model::Inbox, &str) -> bool| ty == "session.inbox.delivered"
                 && data["inboxID"].as_str().is_some_and(|id| self.inboxes.get(&sid).is_some_and(|i| of(i, id)));
             done.queued_delivery = delivered(|i, id| i.queued().any(|item| item.id == id));
             done.steer_delivery = delivered(|i, id| i.steering().any(|item| item.id == id));
@@ -404,7 +404,7 @@ impl App {
             && self.inboxes.get(&sid).is_some_and(|i| i.steering().any(|item| item.id == id))
             && let Some(item) = self.inboxes.get_mut(&sid).and_then(|i| i.remove(id))
         {
-            if !item.files.is_empty() { opencode_kit::model::set_user_files(id, item.files); }
+            if !item.files.is_empty() { vcode_kit::model::set_user_files(id, item.files); }
             done.inbox = true;
         }
         if ty == "session.renamed" && let Some(title) = data["title"].as_str()
@@ -428,13 +428,13 @@ impl App {
         // A desktop attached to the session's browser, or the last one let it go (`data.ts`).
         if ty == "session.permissions"
             && let Some(session) = self.sessions.iter_mut().find(|s| s.id == sid) {
-            session.browser = opencode_kit::model::BrowserGrant::of(&data["permissions"]);
+            session.browser = vcode_kit::model::BrowserGrant::of(&data["permissions"]);
         }
         if crate::recent_page::reloads_on(ty, data) {
             self.schedule_recent_reload();
         }
         if ty == "project.updated"
-            && let Some(updated) = opencode_kit::model::parse_project(data)
+            && let Some(updated) = vcode_kit::model::parse_project(data)
         {
             match self.projects.iter_mut().find(|p| p.id == updated.id && updated.id != "global") {
                 Some(p) => *p = updated,
@@ -501,7 +501,7 @@ impl App {
                 })
             }
             "permission.asked" | "form.created" => {
-                let parsed = if ty == "form.created" { opencode_kit::model::parse_form(data) } else { opencode_kit::model::parse_permission(data) };
+                let parsed = if ty == "form.created" { vcode_kit::model::parse_form(data) } else { vcode_kit::model::parse_permission(data) };
                 let Some(p) = parsed else { return false };
                 self.request_reads.note_sse(p.id());
                 self.add_pending(p)
@@ -573,7 +573,7 @@ impl App {
         if ty.starts_with("shell.") {
             changed |= crate::subagents::shells::event(self, ty, data);
         }
-        if opencode_kit::model::is_job_event(ty) {
+        if vcode_kit::model::is_job_event(ty) {
             changed |= crate::subagents::jobs::event(self, ty, data);
         }
         if ty.starts_with("session.revert.") && !sid.is_empty() {
@@ -621,7 +621,7 @@ impl App {
             }
         }
         #[cfg(not(target_arch = "wasm32"))]
-        if ty == opencode_kit::browser_rpc::CONTROL_EVENT {
+        if ty == vcode_kit::browser_rpc::CONTROL_EVENT {
             let active_server = crate::servers::runtime::active(self).clone();
             crate::surfaces::browser::rpc::on_control_event(self, &active_server, data);
             changed = true;
@@ -754,18 +754,18 @@ impl App {
             return false;
         }
         let created = data["eventCreated"].as_i64().unwrap_or(now);
-        self.sessions.push(opencode_kit::model::SessionInfo {
+        self.sessions.push(vcode_kit::model::SessionInfo {
             id: sid.to_owned(),
             parent: Some(parent.to_owned()),
             project: data["projectID"].as_str().unwrap_or("").to_owned(),
             title: data["title"].as_str().unwrap_or("").to_owned(),
             directory: data["location"]["directory"].as_str().unwrap_or("").to_owned(),
             updated: created,
-            model: opencode_kit::model::ModelRef::parse(&data["model"]),
+            model: vcode_kit::model::ModelRef::parse(&data["model"]),
             agent: data["agent"].as_str().unwrap_or("").to_owned(),
             created,
             metadata: data["metadata"].clone(),
-            browser: opencode_kit::model::BrowserGrant::of(&data["permissions"]),
+            browser: vcode_kit::model::BrowserGrant::of(&data["permissions"]),
             ..Default::default()
         });
         self.fetch_info(sid);

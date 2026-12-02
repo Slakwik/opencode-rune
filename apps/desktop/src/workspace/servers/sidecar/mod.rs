@@ -2,7 +2,7 @@
 //! (packages/desktop/src/main/service/background-service.ts,
 //! background-service-machine.ts, sidecar-probe.ts).
 //!
-//! Driven by the explicit opencode_servers::sidecar state machine:
+//! Driven by the explicit vcode_servers::sidecar state machine:
 //! - On launch, probes service.json for an already-running compatible service; if found, adopts
 //!   it immediately and verifies/upgrades it in the background.
 //! - If none is running (or the registered service is dead/incompatible), spawns
@@ -24,9 +24,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, Once, OnceLock, mpsc};
 
-use opencode_kit::client::Server;
-use opencode_kit::servers::HttpBase;
-use opencode_servers::sidecar::{self as machine, ConnectMode, Effect, Event, ReplyId};
+use vcode_kit::client::Server;
+use vcode_kit::servers::HttpBase;
+use vcode_servers::sidecar::{self as machine, ConnectMode, Effect, Event, ReplyId};
 use rune::machine::Attempt;
 
 struct Inner {
@@ -178,7 +178,7 @@ pub fn shutdown_on_quit(stop_service: bool) {
     let env = shell_env::cached_service_env(isolated);
     let Some(file) = registration_file(false, isolated, Some(&env)) else { return };
     if let Err(err) = service::stop(&file, service::PtyMode::Clear, service::DEFAULT_TIMING) {
-        eprintln!("opencode-rune: failed to stop local background service on quit: {err}");
+        eprintln!("vcode: failed to stop local background service on quit: {err}");
     }
 }
 
@@ -308,7 +308,7 @@ fn spawn_connect(attempt: Attempt, mode: ConnectMode) {
         match ensure_service(mode, &m.disposed) {
             Ok(data) => dispatch(m, Event::ConnectSucceeded { attempt, data }),
             Err(error) => {
-                eprintln!("opencode-rune: local background service failed: {error}");
+                eprintln!("vcode: local background service failed: {error}");
                 dispatch(m, Event::ConnectFailed { attempt, error });
             }
         }
@@ -321,7 +321,7 @@ fn spawn_verify(attempt: Attempt) {
         match ensure_service(ConnectMode::Initial, &m.disposed) {
             Ok(data) => dispatch(m, Event::VerifySucceeded { attempt, data }),
             Err(error) => {
-                eprintln!("opencode-rune: local background service verification failed: {error}");
+                eprintln!("vcode: local background service verification failed: {error}");
                 dispatch(m, Event::VerifyFailed { attempt, error });
             }
         }
@@ -343,8 +343,8 @@ fn probe_initial() -> Option<HttpBase> {
 fn server_flags() -> (bool, bool) {
     let packaged = !cfg!(debug_assertions);
     let flag = |k: &str| std::env::var_os(k).is_some_and(|v| v == "1");
-    let reuse = !packaged && flag("OPENCODE_DESKTOP_REUSE_SERVER");
-    let isolated = !packaged && !reuse && flag("OPENCODE_DESKTOP_ISOLATED_SERVER");
+    let reuse = !packaged && flag("VCODE_DESKTOP_REUSE_SERVER");
+    let isolated = !packaged && !reuse && flag("VCODE_DESKTOP_ISOLATED_SERVER");
     (reuse, isolated)
 }
 
@@ -366,13 +366,13 @@ fn lookup_env(env: Option<&BTreeMap<String, String>>, key: &str) -> Option<std::
 fn registration_file(reuse: bool, isolated: bool, env: Option<&BTreeMap<String, String>>) -> Option<PathBuf> {
     let var = |k: &str| lookup_env(env, k);
     if reuse {
-        if let Some(custom) = var("OPENCODE_DESKTOP_REUSE_SERVICE_FILE").filter(|v| !v.is_empty()) {
+        if let Some(custom) = var("VCODE_DESKTOP_REUSE_SERVICE_FILE").filter(|v| !v.is_empty()) {
             return Some(PathBuf::from(custom));
         }
         return service::state_dir_with(var).map(|d| d.join("opencode").join("service.json"));
     }
     let state = if isolated { crate::dirs::data()? } else { service::state_dir_with(var)? };
-    let local = var("OPENCODE_DESKTOP_SERVER_CHANNEL").is_some_and(|v| v == "local");
+    let local = var("VCODE_DESKTOP_SERVER_CHANNEL").is_some_and(|v| v == "local");
     let name = if local { "service-local.json" } else { "service.json" };
     Some(state.join("opencode").join(name))
 }

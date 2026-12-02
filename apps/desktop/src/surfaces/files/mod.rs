@@ -1,6 +1,6 @@
-//! Desktop host adapter for `opencode-feature-files` (`features/files`).
+//! Desktop host adapter for `vcode-feature-files` (`features/files`).
 
-pub use opencode_feature_files::*;
+pub use vcode_feature_files::*;
 
 pub(crate) mod reply;
 mod link_tip_stories;
@@ -10,10 +10,10 @@ mod stories;
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::popup::Menu;
+use vcode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kit::client::Server;
+use vcode_kit::wire_error::WireError;
+use vcode_ui::popup::Menu;
 use rune::{DragItem, El, KeyEvent, PopupAnchor, Tx};
 use rune_kit::diff::FileStatus;
 use serde_json::Value;
@@ -65,7 +65,7 @@ impl FilesHost for App {
 
     fn project_title(&self, project_id: &str) -> Option<String> {
         self.project(project_id)
-            .map(|pr| opencode_kit::path::basename(&pr.directory).to_owned())
+            .map(|pr| vcode_kit::path::basename(&pr.directory).to_owned())
     }
 
     fn draft_directory(&self) -> &str {
@@ -550,7 +550,7 @@ impl App {
                 if !is_http {
                     if !agent && browser_policy::classify_app_link(&url, browser_policy::AppSchemeSource::Conversation).is_some() {
                         tx.copy(url.clone());
-                        crate::status_toast::say(self, opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        crate::status_toast::say(self, vcode_i18n::t!("common.copied").to_owned(), String::new());
                     }
                     return;
                 }

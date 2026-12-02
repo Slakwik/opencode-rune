@@ -12,7 +12,7 @@ use std::collections::hash_map::Entry;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
-use opencode_kit::model::{Message, Part, TextPhase, Transcript};
+use vcode_kit::model::{Message, Part, TextPhase, Transcript};
 
 use crate::TimelineHost;
 
@@ -226,7 +226,7 @@ fn message_hash(m: &Message, edits: bool, script_diffs: bool, trailing_from: Opt
                 Part::Tool { id, name, title, status, input, files, metadata } => {
                     let call = crate::tools::Call { id, name, status, input, metadata };
                     let empty_input = input.as_object().is_none_or(|o| o.is_empty());
-                    let out = opencode_kit::model::tool_output(status, metadata).unwrap_or("");
+                    let out = vcode_kit::model::tool_output(status, metadata).unwrap_or("");
                     let ob = out.as_bytes();
                     (
                         0u8,
@@ -246,7 +246,7 @@ fn message_hash(m: &Message, edits: bool, script_diffs: bool, trailing_from: Opt
                         input["background"].as_bool(),
                         metadata["shellID"].as_str(),
                         metadata["error"].as_bool(),
-                        opencode_kit::model::tool_error(metadata).map(str::len),
+                        vcode_kit::model::tool_error(metadata).map(str::len),
                         ob.len(),
                         &ob[..ob.len().min(16)],
                         &ob[ob.len().saturating_sub(16)..],

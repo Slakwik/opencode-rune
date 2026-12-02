@@ -3,12 +3,12 @@
 //!
 //! | Variable | Builds | What it does |
 //! | --- | --- | --- |
-//! | `OPENCODE_RUNE_UPDATE_FEED` | debug | The feed's base URL, such as a local loopback feed served by `bun`; turns the updater on in a development build, and on Windows lets an unsigned update from a loopback feed (`http://127.0.0.1:`, `localhost`, `[::1]`) install. Non-loopback `http://` is always refused. |
-//! | `OPENCODE_RUNE_RELEASE_URL` | debug (macOS, Linux) | Legacy alias for `OPENCODE_RUNE_UPDATE_FEED`; ignored in release builds. |
-//! | `OPENCODE_RUNE_UPDATE_INITIAL_DELAY_MS` | all | How long after launch the first check waits (10 s). |
-//! | `OPENCODE_RUNE_AUTO_INSTALL_ON_READY` | all (macOS) | `1`: install as soon as an update is ready. |
-//! | `OPENCODE_RUNE_ALLOW_HARNESS_UPDATES` | all | `1`: opt in to running the updater in an isolated `RUNE_DIRS_ROOT` / `--harness-writes` window (needed on signed release/dev builds, where `OPENCODE_RUNE_UPDATE_FEED` is ignored). Has no effect on normal or headless runs, and never weakens feed URL or signature checks. |
-//! | `OPENCODE_RUNE_SKIP_GATEKEEPER` | debug (macOS) | `1`, with a loopback feed and an unsigned running bundle: skip the signing team and Gatekeeper checks. Ignored in release builds. |
+//! | `VCODE_UPDATE_FEED` | debug | The feed's base URL, such as a local loopback feed served by `bun`; turns the updater on in a development build, and on Windows lets an unsigned update from a loopback feed (`http://127.0.0.1:`, `localhost`, `[::1]`) install. Non-loopback `http://` is always refused. |
+//! | `VCODE_RELEASE_URL` | debug (macOS, Linux) | Legacy alias for `VCODE_UPDATE_FEED`; ignored in release builds. |
+//! | `VCODE_UPDATE_INITIAL_DELAY_MS` | all | How long after launch the first check waits (10 s). |
+//! | `VCODE_AUTO_INSTALL_ON_READY` | all (macOS) | `1`: install as soon as an update is ready. |
+//! | `VCODE_ALLOW_HARNESS_UPDATES` | all | `1`: opt in to running the updater in an isolated `RUNE_DIRS_ROOT` / `--harness-writes` window (needed on signed release/dev builds, where `VCODE_UPDATE_FEED` is ignored). Has no effect on normal or headless runs, and never weakens feed URL or signature checks. |
+//! | `VCODE_SKIP_GATEKEEPER` | debug (macOS) | `1`, with a loopback feed and an unsigned running bundle: skip the signing team and Gatekeeper checks. Ignored in release builds. |
 
 use std::time::Duration;
 
@@ -19,7 +19,7 @@ pub use super::protocol::DEFAULT_SERVICE_URL;
 /// folder there as target `windows-x64-zst` / `windows-arm64-zst` (plus legacy `.zip` targets
 /// `windows-x64` / `windows-arm64`). Only a build that the release's publisher signed reads it
 /// (`windows::EXPECTED_PUBLISHER`); a debug build reaches a local feed through
-/// `OPENCODE_RUNE_UPDATE_FEED` instead.
+/// `VCODE_UPDATE_FEED` instead.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub const WINDOWS_SERVICE_URL: &str = DEFAULT_SERVICE_URL;
 
@@ -75,21 +75,21 @@ pub fn feed_channel() -> String {
 }
 
 pub fn initial_delay() -> Duration {
-    env("OPENCODE_RUNE_UPDATE_INITIAL_DELAY_MS").and_then(|v| v.parse::<u64>().ok()).map_or(INITIAL_DELAY, Duration::from_millis)
+    env("VCODE_UPDATE_INITIAL_DELAY_MS").and_then(|v| v.parse::<u64>().ok()).map_or(INITIAL_DELAY, Duration::from_millis)
 }
 
-/// The local test feed (`OPENCODE_RUNE_UPDATE_FEED`), honoured only by debug builds.
+/// The local test feed (`VCODE_UPDATE_FEED`), honoured only by debug builds.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub fn debug_feed() -> Option<String> {
-    if cfg!(debug_assertions) { env("OPENCODE_RUNE_UPDATE_FEED") } else { None }
+    if cfg!(debug_assertions) { env("VCODE_UPDATE_FEED") } else { None }
 }
 
-/// The local test feed (`OPENCODE_RUNE_UPDATE_FEED` or legacy `OPENCODE_RUNE_RELEASE_URL`),
+/// The local test feed (`VCODE_UPDATE_FEED` or legacy `VCODE_RELEASE_URL`),
 /// honoured only by debug builds. Release builds always use [`DEFAULT_SERVICE_URL`].
 #[cfg_attr(not(any(target_os = "macos", target_os = "linux")), allow(dead_code))]
 pub fn debug_release_url() -> Option<String> {
     if cfg!(debug_assertions) {
-        env("OPENCODE_RUNE_UPDATE_FEED").or_else(|| env("OPENCODE_RUNE_RELEASE_URL"))
+        env("VCODE_UPDATE_FEED").or_else(|| env("VCODE_RELEASE_URL"))
     } else {
         None
     }
@@ -98,14 +98,14 @@ pub fn debug_release_url() -> Option<String> {
 /// Skips macOS signing-team and Gatekeeper checks for an unsigned loopback test build; debug only.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn debug_skip_gatekeeper() -> bool {
-    cfg!(debug_assertions) && env("OPENCODE_RUNE_SKIP_GATEKEEPER").as_deref() == Some("1")
+    cfg!(debug_assertions) && env("VCODE_SKIP_GATEKEEPER").as_deref() == Some("1")
 }
 
 /// Whether an isolated scratch-root / harness window explicitly opted in to running the updater.
 pub fn harness_opt_in() -> bool {
-    let update_feed = env("OPENCODE_RUNE_UPDATE_FEED");
-    let release_url = env("OPENCODE_RUNE_RELEASE_URL");
-    let allow = env("OPENCODE_RUNE_ALLOW_HARNESS_UPDATES");
+    let update_feed = env("VCODE_UPDATE_FEED");
+    let release_url = env("VCODE_RELEASE_URL");
+    let allow = env("VCODE_ALLOW_HARNESS_UPDATES");
     super::policy::opt_in_active(
         cfg!(debug_assertions),
         cfg!(any(target_os = "macos", target_os = "linux")),

@@ -1,16 +1,16 @@
-//! Desktop host adapter for `opencode-code-view` (`crates/opencode-code-view`).
+//! Desktop host adapter for `vcode-code-view` (`crates/vcode-code-view`).
 
-pub use opencode_code_view::*;
-pub use opencode_code_view::diff::{
+pub use vcode_code_view::*;
+pub use vcode_code_view::diff::{
     find as diff_find, nav as diff_nav, state as diff_state, view as diff_view,
 };
-pub use opencode_code_view::file::{state as file_state, view as file_view};
+pub use vcode_code_view::file::{state as file_state, view as file_view};
 
 use rune::{KeyEvent, Tx};
 
 use crate::keymap::Bind;
 
-/// Desktop keybinding adapter for `opencode_code_view::KeyMatch`.
+/// Desktop keybinding adapter for `vcode_code_view::KeyMatch`.
 #[derive(Clone, Copy, Default)]
 pub struct DesktopKeys;
 

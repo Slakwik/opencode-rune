@@ -7,7 +7,7 @@
 -- `/api/info` to answer. Every step is a process the host supervises; a stop kills them and
 -- closes the listener. Windows reach it through the `ssh` contract.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local machine = require("./machine")
 local command = require("./command")
 local decode = require("./decode")

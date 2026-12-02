@@ -3,7 +3,7 @@
 //! is a row of its own; background shells are counted by verb in one events row, which lists
 //! their commands once opened.
 
-use opencode_kit::model::{Notice, NoticeKind, Outcome, ToolStatus};
+use vcode_kit::model::{Notice, NoticeKind, Outcome, ToolStatus};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -55,7 +55,7 @@ pub fn tool_event(name: &str, title: &str, status: &ToolStatus, input: &Value, m
         failed,
         title: text(if subagent { &input["description"] } else { &input["command"] }).or_else(|| (subagent && !title.is_empty()).then(|| title.to_owned())),
         agent: if subagent { text(&input["agent"]).or_else(|| text(&input["subagent_type"])) } else { None },
-        session: if subagent { opencode_kit::model::subagent_session(input, metadata).map(str::to_owned) } else { None },
+        session: if subagent { vcode_kit::model::subagent_session(input, metadata).map(str::to_owned) } else { None },
         shell: if subagent { None } else { text(&metadata["shellID"]) },
         count: crate::turns::codemode::repeat_count_of(metadata),
     };
@@ -127,7 +127,7 @@ pub fn summarize_shells(events: &[Event]) -> (Vec<Bucket>, usize) {
 
 /// "Started", "Ran", "Finished", "Stopped" (`verbKeys`).
 pub fn verb_word(v: Verb) -> &'static str {
-    use opencode_i18n::t;
+    use vcode_i18n::t;
     match v {
         Verb::Started => t!("ui.timeline.event.started"),
         Verb::Ran => t!("ui.timeline.activity.ran"),
@@ -140,7 +140,7 @@ pub fn verb_word(v: Verb) -> &'static str {
 /// What a subagent row says happened, after its task (`TimelineEventItem`'s `status`): Failed,
 /// Updated, Completed, Started or Stopped.
 pub fn subagent_status(e: &Event) -> &'static str {
-    use opencode_i18n::t;
+    use vcode_i18n::t;
     match e.verb {
         _ if e.failed => t!("ui.toolErrorCard.failed"),
         Verb::Ran | Verb::Finished => t!("ui.timeline.subagent.completed"),
@@ -151,7 +151,7 @@ pub fn subagent_status(e: &Event) -> &'static str {
 /// How a group's label counts background shells beside its other calls: "started 1 shell"
 /// (`launchKeys`).
 pub fn launch_count(verb: Verb, n: usize) -> String {
-    use opencode_i18n::plural;
+    use vcode_i18n::plural;
     match verb {
         Verb::Started | Verb::Updated => plural!("ui.timeline.activity.startedShells", n),
         Verb::Ran => plural!("ui.timeline.activity.commands", n),

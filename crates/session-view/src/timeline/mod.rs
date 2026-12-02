@@ -1,7 +1,7 @@
 //! Shared virtualized session timeline: message rows, assistant turn folding, streamed line
 //! reveal, disclosure glides, scroll follower, and edge fades (`p255`).
 
-use opencode_kit::model::{self, InboxItem, Message, Part, Transcript};
+use vcode_kit::model::{self, InboxItem, Message, Part, Transcript};
 use rune::{El, GrowthSpec, ScrollSpec, col, edge, el, row, text};
 
 use crate::TimelineHost;
@@ -247,9 +247,9 @@ impl RowSpec {
                         // A path its code names being found (`TimelineHost::code_links`); a streaming
                         // reply asks nothing, so its rows don't look.
                         let code = (!*live && body.contains('`')).then(|| s.code_links_version());
-                        let videos = (!*live && opencode_kit::path::mentions_video(body)).then(|| (s.media_store().videos.version(), s.active_session_id().and_then(|id| s.session_directory(id))));
+                        let videos = (!*live && vcode_kit::path::mentions_video(body)).then(|| (s.media_store().videos.version(), s.active_session_id().and_then(|id| s.session_directory(id))));
                         let scale_bits = crate::scroller::device_scale().to_bits();
-                        let look = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none());
+                        let look = (p.theme, p.generation, p.dark, vcode_i18n::locale().id(), crate::style::hover_none());
                         let ver = (&t.session, body.as_str(), *live, [pt.to_bits(), self.room_under(s).to_bits()], fade.to_bits(), look, self.streaming, find_ver, dw, s.diagrams().hidden_in(body), line, (copied, wrap, math_gen, pictures, footer, crate::style::content_w().to_bits(), scale_bits, chips, own, (code, videos)));
                         return rune::memo(self.key.clone(), ver, || {
                             ROW_BUILDS.set(ROW_BUILDS.get() + 1);
@@ -271,7 +271,7 @@ impl RowSpec {
                     let flat_exec = script_diffs && !flatten_cm;
                     let thoughts = s.expanded().stamp("r-");
                     let tools_exp = open.then(|| s.expanded().stamp("tool:"));
-                    let look = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none());
+                    let look = (p.theme, p.generation, p.dark, vcode_i18n::locale().id(), crate::style::hover_none());
                     let ver = (
                         &t.session,
                         group_hash::of(s, t, *start..*end, &detail, script_diffs, flatten_cm),
@@ -294,14 +294,14 @@ impl RowSpec {
                         && s.user_glow_at(id).is_none()
                         && !s.user_menu_open_on(id)
                         && model::user_comments(id).is_empty()
-                        && opencode_kit::mention::user_mentions(id).is_empty()
+                        && vcode_kit::mention::user_mentions(id).is_empty()
                         && !text.contains("ses_")
                     {
                         let open = s.expanded().contains(&crate::fold::key(id));
                         let meta = prompt_meta(s, t, Some(*message));
                         // A turn's place is only for its heading, which only a reader gets.
                         let (turn, more) = if s.assistive() { (turn_of(t, *message), s.more_above(&t.session)) } else { ((0, 0), false) };
-                        let look = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none());
+                        let look = (p.theme, p.generation, p.dark, vcode_i18n::locale().id(), crate::style::hover_none());
                         let ver = (&t.session, id.as_str(), text.as_str(), [*above, *below, fold.past, s.fold_user_messages(), open, self.streaming, s.smooth_timeline()], (look, fold.viewport.to_bits(), [top.to_bits(), self.room_under(s).to_bits()], crate::scroller::device_scale().to_bits()), find_ver, s.user_status_version(id), &meta, crate::style::content_w().to_bits(), turn, more, s.assistive());
                         return rune::memo(self.key.clone(), ver, || {
                             ROW_BUILDS.set(ROW_BUILDS.get() + 1);
@@ -317,7 +317,7 @@ impl RowSpec {
                     let meta = reply.map(|i| parts::reply_meta(s, t, i));
                     // Its Sources chip shows its sites' favicons with site icons on.
                     let favicons = (*sources && k.get(&crate::knobs::SOURCES_ICONS) > 0.5).then(|| s.media_store().markdown.version());
-                    let look = (p.theme, p.generation, p.dark, opencode_i18n::locale().id(), crate::style::hover_none());
+                    let look = (p.theme, p.generation, p.dark, vcode_i18n::locale().id(), crate::style::hover_none());
                     let ids = (t.messages[*anchor].id(), reply.map(|i| t.messages[i].id()));
                     let ver = (&t.session, ids, [*interrupted, *sources, keep_copy], crate::copied::current(s), meta, look, (favicons, self.room_under(s).to_bits(), crate::scroller::device_scale().to_bits(), find_ver, s.message_footer_version()));
                     return rune::memo(self.key.clone(), ver, || {
@@ -381,7 +381,7 @@ impl RowSpec {
                 _ => unreachable!(),
             },
             RowContent::CompactionQueued(run) => crate::compaction::queued(s, p, *run),
-            RowContent::TurnDivider(run) => crate::compaction::divider_of(s, p, text(opencode_i18n::t!("ui.message.interrupted")).key("label").font(UI).color(p.faint), *run),
+            RowContent::TurnDivider(run) => crate::compaction::divider_of(s, p, text(vcode_i18n::t!("ui.message.interrupted")).key("label").font(UI).color(p.faint), *run),
             RowContent::TurnDiff { idle, from, files, pt } => crate::turn_diff::view(s, p, &t.session, t.messages[*idle].id(), from, files, *pt),
             // Held room keeps a line of room over Working, which streaming text draws into (#304).
             RowContent::TurnTail { run, reply, anchor, busy, tail } => col().w_full().pt(crate::line_reveal::room(s)).child(turn_tail(s, p, t, run, *reply, *anchor, *busy, *tail)),
@@ -448,9 +448,9 @@ const TURN_WORDS: usize = 80;
 pub fn turn_words((turn, turns): (usize, usize), more: bool, text: &str) -> String {
     let first: String = text.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or("").chars().take(TURN_WORDS).collect();
     if more {
-        return opencode_i18n::t!("rune.a11y.turnFromEnd", back = turns + 1 - turn, text = first);
+        return vcode_i18n::t!("rune.a11y.turnFromEnd", back = turns + 1 - turn, text = first);
     }
-    opencode_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
+    vcode_i18n::t!("rune.a11y.turn", turn = turn, turns = turns, text = first)
 }
 
 /// Prompt `message`'s place among the transcript's prompts, 1-based, and how many there are,
@@ -581,10 +581,10 @@ pub fn timeline<S: TimelineHost>(s: &S, p: &Pal, id: &str, t: Option<&Transcript
     }
     if t.is_none() {
         if let Some(head)=s.partial_output(id) {
-            let copy_label = format!("{} · {}", opencode_i18n::t!("ui.message.copy"), opencode_i18n::t!("plugin.file.view.preview"));
+            let copy_label = format!("{} · {}", vcode_i18n::t!("ui.message.copy"), vcode_i18n::t!("plugin.file.view.preview"));
             let session=id.to_owned();
             stack=stack.child(col().key("output-preview").w_full().max_w(crate::style::content_w()).padding(12.0).gap(4.0).fill(p.bg_base)
-                .child(text(opencode_i18n::t!("plugin.file.view.preview")).font(crate::style::UI_MED).color(p.text))
+                .child(text(vcode_i18n::t!("plugin.file.view.preview")).font(crate::style::UI_MED).color(p.text))
                 .child(crate::scroller::scroller("output-head").hidden(col().w_full().max_h(240.0),crate::tools::preview_words::<S>(p,head)))
                 .child(row().key("copy-preview").self_start().role("button").focusable(true).label(copy_label.clone()).px(8.0).min_h(28.0).center().radius(6.0).hover(p.hover).fill(p.layer2)
                     .on_press_tx(move |s:&mut S,tx|{if let Some(part)=s.partial_output(&session){tx.copy(part.to_owned());}})
@@ -604,9 +604,9 @@ pub fn timeline<S: TimelineHost>(s: &S, p: &Pal, id: &str, t: Option<&Transcript
                     .center()
                     .child(text(why).font(UI).color(p.faint))
                     .child(
-                        row().key("loading-retry").role("button").focusable(true).label_static(opencode_i18n::t!("common.retry")).px(8.0).min_h(28.0).center().radius(6.0).hover(p.hover).fill(p.layer2)
+                        row().key("loading-retry").role("button").focusable(true).label_static(vcode_i18n::t!("common.retry")).px(8.0).min_h(28.0).center().radius(6.0).hover(p.hover).fill(p.layer2)
                             .on_press_tx(move |s: &mut S, tx: &mut rune::Tx| s.retry_loading(&session, tx))
-                            .child(text(opencode_i18n::t!("common.retry")).font(UI).color(p.text)),
+                            .child(text(vcode_i18n::t!("common.retry")).font(UI).color(p.text)),
                     ),
             );
         }
@@ -636,7 +636,7 @@ pub fn timeline<S: TimelineHost>(s: &S, p: &Pal, id: &str, t: Option<&Transcript
         .focusable(true)
         .tab_index(-1)
         .role("region")
-        .label_static(opencode_i18n::t!("ui.scrollView.ariaLabel"))
+        .label_static(vcode_i18n::t!("ui.scrollView.ariaLabel"))
         .no_focus_ring()
         .on_key(S::on_timeline_key)
         // `sticky top-0 z-30` (`session-identity-header.tsx:54`). It needs no fill of its own:

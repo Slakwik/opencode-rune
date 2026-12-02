@@ -16,7 +16,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::model::{Field, FieldKind, Pending};
+use vcode_kit::model::{Field, FieldKind, Pending};
 use rune::{Key, KeyEvent, TextEdit, Tx};
 use serde_json::Value;
 
@@ -194,14 +194,14 @@ pub(super) fn submit_hint(submit: SubmitKey) -> String {
     match submit {
         SubmitKey::Enter => "⏎".to_owned(),
         SubmitKey::ModEnter if cfg!(target_os = "macos") => "⌘⏎".to_owned(),
-        SubmitKey::ModEnter => format!("{}+⏎", opencode_i18n::t!("common.key.ctrl")),
+        SubmitKey::ModEnter => format!("{}+⏎", vcode_i18n::t!("common.key.ctrl")),
     }
 }
 
 /// One answer's value, label and description. A yes/no question's answers are Yes and No.
 pub fn rows(f: &Field) -> Vec<(String, String, String)> {
     if f.kind == FieldKind::Boolean {
-        return vec![("true".into(), opencode_i18n::t!("provider.connect.form.yes").into(), String::new()), ("false".into(), opencode_i18n::t!("provider.connect.form.no").into(), String::new())];
+        return vec![("true".into(), vcode_i18n::t!("provider.connect.form.yes").into(), String::new()), ("false".into(), vcode_i18n::t!("provider.connect.form.no").into(), String::new())];
     }
     f.options.iter().map(|o| (o.value.clone(), if o.label.is_empty() { o.value.clone() } else { o.label.clone() }, o.description.clone())).collect()
 }

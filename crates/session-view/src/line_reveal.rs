@@ -263,9 +263,9 @@ pub fn poll<S: TimelineHost>(s: &mut S, now: f64, tx: &mut Tx) -> bool {
         && s_ref.is_session_live(sid)
     {
         s_ref.with_transcript(sid, |t| {
-            let Some(opencode_kit::model::Message::Assistant(a)) = t.messages.last() else { return };
+            let Some(vcode_kit::model::Message::Assistant(a)) = t.messages.last() else { return };
             for (i, part) in a.parts.iter().enumerate() {
-                let opencode_kit::model::Part::Text { text } = part else { continue };
+                let vcode_kit::model::Part::Text { text } = part else { continue };
                 // Desktop's row mounts once `text.trim()` is non-empty (`timeline-next/projection.ts:117-135`),
                 // so `createPacedTextState` mounts the first rendered chunk whole before pacing later bursts.
                 if text.trim().is_empty() {

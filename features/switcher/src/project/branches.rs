@@ -3,8 +3,8 @@
 //! its rows under a new search. Picking a branch changes the proposal on the worktrees step;
 //! only picking New worktree copies it to the draft.
 
-use opencode_kit::model::project_git;
-use opencode_kit::servers::ServerKey;
+use vcode_kit::model::project_git;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 use rune::machine::{Attempt, Seq};
 

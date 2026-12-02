@@ -4,7 +4,7 @@
 -- (`McpErrorDialog`), and the sign-in dialog that also takes the redirect URL pasted from the
 -- browser (`McpSignInDialog`, driven by `signin`).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local machine = require("./machine")
 local signin = require("./signin")
 

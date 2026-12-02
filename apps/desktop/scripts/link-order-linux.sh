@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Linux link of opencode-desktop with the functions a launch runs laid out first and together,
+# The Linux link of vcode-desktop with the functions a launch runs laid out first and together,
 # so a launch whose exe is not in memory reads few pages of it. Cargo calls this as the linker for
 # the Linux targets (`.cargo/config.toml`); every link but the app's exe goes to cc untouched.
 #
@@ -13,7 +13,7 @@
 # The order is an optimisation and never fails a build: with no list, no nm, a linker that is not
 # lld (it alone has the option), or a link that fails with the order, the exe is linked exactly as
 # it would be without this script, and the build log says so in one line.
-# OPENCODE_RUNE_LINK_ORDER=0 links without it. Beside the exe it writes <exe>.link-order.txt.
+# VCODE_LINK_ORDER=0 links without it. Beside the exe it writes <exe>.link-order.txt.
 set -uo pipefail
 
 # The output's name, from the arguments as given or from rustc's @file (one argument a line, in
@@ -34,10 +34,10 @@ if [ -z "$out" ]; then
   [ -n "$response" ] && [ -f "$response" ] && out=$(grep -A1 -x -e '"-o"' -e '-o' "$response" | sed -n 2p | sed -e 's/^"//' -e 's/"$//')
 fi
 case "$(basename "${out:-none}")" in
-  opencode-desktop | opencode_desktop-*) ;;
+  vcode-desktop | vcode_desktop-*) ;;
   *) exec cc "$@" ;;
 esac
-[ "${OPENCODE_RUNE_LINK_ORDER:-1}" = 1 ] || exec cc "$@"
+[ "${VCODE_LINK_ORDER:-1}" = 1 ] || exec cc "$@"
 
 note() {
   echo "link order: $1" >&2
@@ -45,8 +45,8 @@ note() {
 }
 rm -f "$out.link-order.txt"
 pgo_dir=$(CDPATH= cd -- "$(dirname "$0")" >/dev/null && pwd)/../pgo
-if [ -n "${OPENCODE_RUNE_ORDER_LIST:-}" ]; then
-  list=$OPENCODE_RUNE_ORDER_LIST
+if [ -n "${VCODE_ORDER_LIST:-}" ]; then
+  list=$VCODE_ORDER_LIST
 elif [ -s "$pgo_dir/startup-order-linux.txt" ]; then
   list=$pgo_dir/startup-order-linux.txt
 else

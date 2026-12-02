@@ -23,7 +23,7 @@
 //! warm launch's main thread spent 8.2 of its 35.7 ms to the first frame inside those faults
 //! (strobe stacks of six launches, `KiPageFault`; 3.5 ms of it image pages). Taken on this
 //! thread, the launch's own threads find the page mapped (when the process may run on four
-//! processors or more: with fewer, the reads would run in the launch's own time). `OPENCODE_RUNE_IMAGE_PAGES_TOUCH=off`
+//! processors or more: with fewer, the reads would run in the launch's own time). `VCODE_IMAGE_PAGES_TOUCH=off`
 //! leaves the pages untouched, `=2` reads them on two threads (a bench's arms).
 //!
 //! Once the launch has settled the same thread reads which of the exe's pages the process
@@ -31,9 +31,9 @@
 //! The list names the exe by its link time stamp and image size, so a new build never uses an
 //! old one's.
 //!
-//! `OPENCODE_RUNE_IMAGE_PAGES=off` skips all of it; `=all` asks for the whole code and
+//! `VCODE_IMAGE_PAGES=off` skips all of it; `=all` asks for the whole code and
 //! constants and `=listed` for a list's pages, both without looking first (a bench's arms).
-//! `OPENCODE_RUNE_IMAGE_PAGES_ASK=1` asks from one thread (a bench's arm).
+//! `VCODE_IMAGE_PAGES_ASK=1` asks from one thread (a bench's arm).
 // Reading this process's own image headers and working set is Win32; each block says what it relies on.
 #![allow(unsafe_code)]
 
@@ -136,18 +136,18 @@ enum Mode {
 
 /// First thing in `main`: starts the thread that asks for the launch's pages.
 pub fn ask() {
-    let mode = match std::env::var_os("OPENCODE_RUNE_IMAGE_PAGES").as_deref().and_then(|v| v.to_str()) {
+    let mode = match std::env::var_os("VCODE_IMAGE_PAGES").as_deref().and_then(|v| v.to_str()) {
         Some("off") => return,
         Some("all") => Mode::All,
         Some("listed") => Mode::Listed,
         _ => Mode::Auto,
     };
-    let threads = match std::env::var_os("OPENCODE_RUNE_IMAGE_PAGES_TOUCH").as_deref().and_then(|v| v.to_str()) {
+    let threads = match std::env::var_os("VCODE_IMAGE_PAGES_TOUCH").as_deref().and_then(|v| v.to_str()) {
         Some("off") => 0,
         Some("2") => 2,
         _ => 1,
     };
-    let ask = match std::env::var_os("OPENCODE_RUNE_IMAGE_PAGES_ASK").as_deref().and_then(|v| v.to_str()) {
+    let ask = match std::env::var_os("VCODE_IMAGE_PAGES_ASK").as_deref().and_then(|v| v.to_str()) {
         Some("1") => 1,
         _ => (processors() / 2).clamp(1, ASK_THREADS),
     };
@@ -159,7 +159,7 @@ pub fn ask() {
 /// no list of its pages yet, and after an update it would read them from the disk as it starts.
 pub fn warm() {
     // `helper-off`: only this is off (the launch's own asking stays), for timing one against the other.
-    if std::env::var_os("OPENCODE_RUNE_IMAGE_PAGES").is_some_and(|v| v == "off" || v == "helper-off") {
+    if std::env::var_os("VCODE_IMAGE_PAGES").is_some_and(|v| v == "off" || v == "helper-off") {
         return;
     }
     std::thread::Builder::new()

@@ -3,13 +3,13 @@
 //! with, Pinch to zoom and Spellcheck, this app's own rows (Terminal placement, macOS Option-as-Meta, Windows shell
 //! prompt marks), and the sections plugins put on the page (`PluginSettingsSections page="general"`).
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
-use opencode_ui::popup::PopupHost;
+use vcode_i18n::t;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::keymap::Bind;
+use vcode_ui::popup::PopupHost;
 use rune::{Color, El, Tx, col, row, text};
-use opencode_ui::palette::Pal;
-use opencode_ui::style::UI;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::UI;
 
 use super::{choice, header_with, page_with, select};
 use crate::host::SettingsHost;
@@ -75,7 +75,7 @@ fn pick_question_submit(s: &mut dyn SettingsHost, id: &str, _tx: &mut Tx) {
 
 /// A chord as Desktop's `formatKeybind` writes it in a sentence ("Enter", "Ctrl+Enter").
 fn key_words(chord: &str) -> String {
-    rune::Keybind::new(chord).chords().first().map_or_else(String::new, |c| opencode_ui::keymap::base::sentence(*c))
+    rune::Keybind::new(chord).chords().first().map_or_else(String::new, |c| vcode_ui::keymap::base::sentence(*c))
 }
 
 fn toggle_pinch_zoom(s: &mut dyn SettingsHost, tx: &mut Tx) {
@@ -141,7 +141,7 @@ fn interface_rows<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> Vec<
 
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let st = s.settings();
-    let alternate = Bind::SubmitAlternate.chord().map_or_else(String::new, opencode_ui::keymap::base::sentence);
+    let alternate = Bind::SubmitAlternate.chord().map_or_else(String::new, vcode_ui::keymap::base::sentence);
     let other_enter = key_words(st.question_submit.other());
     let mut rows = interface_rows(s, p);
     rows.extend([
@@ -167,8 +167,8 @@ pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
                     p,
                     "settings-language-select",
                     t!("settings.general.row.language.title"),
-                    opencode_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
-                    opencode_i18n::locale().id(),
+                    vcode_i18n::locales().iter().map(|l| (l.id().to_owned(), l.label().to_owned())).collect(),
+                    vcode_i18n::locale().id(),
                     pick_language,
                 ),
             ),

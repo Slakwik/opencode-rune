@@ -162,7 +162,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
         mlua::IntoLua::into_lua(data, lua)
     })?;
     let raw_create: Function = vmx.asyncs.raw_get("Embeds.CreateAsync")?;
-    let create_fn: Function = opencode_plugin_runtime::chunk::load(
+    let create_fn: Function = vcode_plugin_runtime::chunk::load(
         lua,
         "local raw = ... return function(_self, opts) local r = raw(opts) if type(r) == 'table' and r.error then error(r.error, 0) elseif type(r) ~= 'string' then error('Embeds:CreateAsync failed', 0) end return r end",
     )
@@ -170,7 +170,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     .call(raw_create)?;
     t.raw_set("CreateAsync", create_fn)?;
     let raw_eval: Function = vmx.asyncs.raw_get("Embeds.EvalAsync")?;
-    let eval_fn: Function = opencode_plugin_runtime::chunk::load(
+    let eval_fn: Function = vcode_plugin_runtime::chunk::load(
         lua,
         "local raw = ... return function(_self, id, js) local r = raw(id, js) if type(r) ~= 'table' then error('Embeds:EvalAsync failed', 0) elseif r.error then error(r.error, 0) end return r.result end",
     )
@@ -252,7 +252,7 @@ fn defer_to_owner(app: &App, f: impl FnOnce(&mut App, &mut Tx) + Send + 'static)
 
 fn create_async(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
     let (raw_opts,): (Value,) = mlua::FromLuaMulti::from_lua_multi(a, lua)?;
-    let opts: opencode_plugin_spec::EmbedCreateOptions = if raw_opts.is_nil() {
+    let opts: vcode_plugin_spec::EmbedCreateOptions = if raw_opts.is_nil() {
         Default::default()
     } else {
         Data::from_lua(raw_opts, lua)?
@@ -309,7 +309,7 @@ fn create_in_app(
     title: String,
     width: f32,
     height: f32,
-    background_color: Option<opencode_plugin_spec::ColorSpec>,
+    background_color: Option<vcode_plugin_spec::ColorSpec>,
     initial_css: Option<String>,
 ) -> Result<String, String> {
     // Reject if the plugin was stopped or reloaded while CreateAsync was queued.
@@ -484,7 +484,7 @@ fn new_entry(
     plugin_id: Rc<str>,
     vm_id: Option<u64>,
     phase: EmbedPhase,
-    background_color: Option<opencode_plugin_spec::ColorSpec>,
+    background_color: Option<vcode_plugin_spec::ColorSpec>,
     initial_css: Option<String>,
 ) -> EmbedEntry {
     let mut injected_css = std::collections::BTreeMap::new();

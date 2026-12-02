@@ -14,7 +14,7 @@
 
 use std::path::{Path, PathBuf};
 
-use opencode_kit::model::Transcript;
+use vcode_kit::model::Transcript;
 use rune::{PointerPress, Tx};
 use rune_knobs::Knobs;
 

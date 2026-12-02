@@ -2,16 +2,16 @@
 //! with how it connects (API key, account, environment, config) and its accounts or Disconnect,
 //! then the popular providers to connect and Show more providers, which opens the connect list.
 
-use opencode_i18n::t;
-use opencode_kit::integration::Integration;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu as PopupMenu, MenuButton as _, PopupHost};
-use opencode_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
+use vcode_i18n::t;
+use vcode_kit::integration::Integration;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::popup::{self, Item, Menu as PopupMenu, MenuButton as _, PopupHost};
+use vcode_ui::widgets::{self, DialogSize, Fit, badge, button, dialog_window, sized_modal};
 use rune::machine::Effects;
 use rune::{Align, Color, Cursor, Cx, El, Key, KeyEvent, Link, LinkPaint, TextEdit, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::ButtonVariant;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::palette::{Pal, kit};
 
 use super::{BODY, NAME, catalog, header_with, page, section};
 use crate::PROVIDER_REMOVAL_OVERLAY_ID;
@@ -143,7 +143,7 @@ fn ask_disconnect_provider(s: &mut dyn SettingsHost, id: &str, name: &str, tx: &
             .find(|i| i.id == id)
             .and_then(|i| i.connections.iter().find(|c| c.credential))
             .map_or(t!("usage.workspace.fallback"), |c| c.label.as_str());
-        opencode_i18n::plural!("settings.providers.disconnect.consoleDescription", count, workspace = workspace)
+        vcode_i18n::plural!("settings.providers.disconnect.consoleDescription", count, workspace = workspace)
     } else {
         t!("settings.providers.disconnect.description").to_owned()
     };
@@ -311,7 +311,7 @@ fn console_row<H: SettingsHost + PopupHost + 'static>(
     let expanded = s.settings_pages().console_expanded;
     let display = t!("provider.connect.opencode.name");
     let toggle = (cg.providers.len() > 1).then(|| {
-        let count_label = opencode_i18n::plural!("settings.providers.console.available", cg.providers.len());
+        let count_label = vcode_i18n::plural!("settings.providers.console.available", cg.providers.len());
         row()
             .key("settings-provider-console-toggle")
             .role("button")

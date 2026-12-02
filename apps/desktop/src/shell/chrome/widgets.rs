@@ -1,3 +1,3 @@
-//! Desktop re-export of `opencode_ui::widgets` (`crates/opencode-ui`).
+//! Desktop re-export of `vcode_ui::widgets` (`crates/vcode-ui`).
 
-pub use opencode_ui::widgets::*;
+pub use vcode_ui::widgets::*;

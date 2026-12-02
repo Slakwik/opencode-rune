@@ -1,5 +1,5 @@
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{Delivery, Message, Transcript};
+use vcode_kit::client::{Prompt, Write};
+use vcode_kit::model::{Delivery, Message, Transcript};
 use rune::{TextEdit, Tx};
 
 use crate::pickers::PickerHost as _;
@@ -107,7 +107,7 @@ impl App {
             return;
         }
         if !self.composer_ext.attach.uploads.is_empty() {
-            crate::status_toast::say(self, opencode_i18n::t!("rune.send.uploading.title"), opencode_i18n::t!("rune.send.uploading.description"));
+            crate::status_toast::say(self, vcode_i18n::t!("rune.send.uploading.title"), vcode_i18n::t!("rune.send.uploading.description"));
             return;
         }
         self.suggest(crate::suggestions::machine::Event::Close, tx);
@@ -127,7 +127,7 @@ impl App {
         let context: Vec<_> = if command.is_none() { commented.chain(crate::add_selection::take(self)).collect() } else { Vec::new() };
         let text = match &command {
             Some((_, args)) => args.clone(),
-            None => opencode_kit::quote::model_text(&attachments::path_lines(&wire.text, &refs), &quotes),
+            None => vcode_kit::quote::model_text(&attachments::path_lines(&wire.text, &refs), &quotes),
         };
         // A prompt of only quotes leaves from its first quote's chip; any other from its words.
         let from = match self.kernel.slots.get(&crate::quote::QUOTE).items.first() {
@@ -137,7 +137,7 @@ impl App {
         let (agent, model) = self.picked_choice();
         // The server's user message takes this id, so it replaces the local copy below.
         let prompt = Prompt {
-            id: Some(opencode_kit::client::message_id()),
+            id: Some(vcode_kit::client::message_id()),
             text: text.clone(),
             files: wire.files.into_iter().chain(context).chain(attachments::inputs(&self.composer_ext.attach.files)).collect(),
             agents: wire.agents,
@@ -173,7 +173,7 @@ impl App {
                 self.note_pick(&local, &prompt);
             }
             self.echo_mentions(&local);
-            opencode_kit::mention::set_user_path_attachments(&local, prompt.attachments.clone());
+            vcode_kit::mention::set_user_path_attachments(&local, prompt.attachments.clone());
             self.admit_with(&id, prompt, if queue { Delivery::Queue } else { Delivery::Steer }, queue_first);
             if queue {
                 // Sent in place, the reader stays where they are.
@@ -194,9 +194,9 @@ impl App {
         let starting = matches!(*self.route, Route::Draft(_));
         let id = match (*self.route).clone() {
             Route::Session { id, .. } => id,
-            Route::Draft(_) => opencode_kit::client::session_id(),
+            Route::Draft(_) => vcode_kit::client::session_id(),
             _ => {
-                crate::status_toast::say(self, opencode_i18n::t!("rune.composer.openSession"), "");
+                crate::status_toast::say(self, vcode_i18n::t!("rune.composer.openSession"), "");
                 return;
             }
         };
@@ -277,10 +277,10 @@ impl App {
         // A prompt sent while a stop settles runs next, so its Working shows.
         self.stops.forget(&id);
         crate::rewind::take_back::forget(self, &id);
-        opencode_kit::model::set_user_files(&local, std::mem::take(&mut self.composer_ext.attach.files));
-        opencode_kit::mention::set_user_path_attachments(&local, refs);
+        vcode_kit::model::set_user_files(&local, std::mem::take(&mut self.composer_ext.attach.files));
+        vcode_kit::mention::set_user_path_attachments(&local, refs);
         self.echo_wire_mentions(&local, wire.marks);
-        opencode_kit::model::set_user_comments(&local, quotes);
+        vcode_kit::model::set_user_comments(&local, quotes);
         self.kernel.slots.get_mut(&crate::quote::QUOTE).take();
         // Like the TUI, sent comments go with the prompt (`submit.ts:413-417`).
         self.clear_line_comments(&id);
@@ -357,11 +357,11 @@ impl App {
         match self.offer(w) {
             Ok(sent) => sent,
             Err(Unsent::ReadOnly) => {
-                crate::status_toast::fail(self, opencode_i18n::t!("rune.send.nothingSent"), opencode_i18n::t!("rune.jobs.readOnly"));
+                crate::status_toast::fail(self, vcode_i18n::t!("rune.send.nothingSent"), vcode_i18n::t!("rune.jobs.readOnly"));
                 false
             }
             Err(Unsent::NoWriter) => {
-                crate::status_toast::fail(self, opencode_i18n::t!("rune.send.disconnected"), opencode_i18n::t!("rune.send.nothingSentSentence"));
+                crate::status_toast::fail(self, vcode_i18n::t!("rune.send.disconnected"), vcode_i18n::t!("rune.send.nothingSentSentence"));
                 false
             }
         }

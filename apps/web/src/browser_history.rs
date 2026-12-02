@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use opencode_desktop::{App, web_api};
+use vcode_desktop::{App, web_api};
 use wasm_bindgen::{JsCast, prelude::*};
 
 thread_local! {

@@ -6,7 +6,7 @@ use std::sync::mpsc::{self, Receiver};
 
 use base64::Engine;
 use browser_pane::tools::diagnostics::TabDiagnostics;
-use opencode_kit::browser_rpc::{
+use vcode_kit::browser_rpc::{
     Command, MAX_FILE_BYTES, Outcome, TargetMeta, WireFile, failure_code, is_valid_file_id,
     new_file_id,
 };
@@ -479,7 +479,7 @@ fn exec_files_get(att: &mut SessionAttachment, app: &App, cmd: &Command) -> Step
                 "Download path failed confinement verification.",
             ));
         };
-        let max_bytes = opencode_kit::browser_rpc::MAX_FILE_BYTES as u64;
+        let max_bytes = vcode_kit::browser_rpc::MAX_FILE_BYTES as u64;
         let mut bytes = Vec::new();
         let read_res = std::fs::File::open(&verified).and_then(|f| {
             use std::io::Read as _;

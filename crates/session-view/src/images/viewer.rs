@@ -3,13 +3,13 @@ use std::sync::Arc;
 use rune::{Cx, El, Image, Key, KeyEvent, Spring, SpringPair, SurfaceFit, Transition, Tx, el};
 use rune_kit::{ImageZoom, Preview};
 
-use opencode_kit::model::Attachment;
+use vcode_kit::model::Attachment;
 
 use super::{Dragged, draggable};
 use crate::TimelineHost;
 use crate::palette::Pal;
 
-// The viewer: Desktop's image preview (`@opencode/ui` `image-preview.tsx`). A click on any
+// The viewer: Desktop's image preview (`@vcode/ui` `image-preview.tsx`). A click on any
 // timeline image (an attachment, a tool's picture, a reply's markdown image) grows it out of its
 // place into the image, fitted to the window over a scrim with the zoom bar under it
 // (rune-kit's `Preview`: zoom, pan, keys); Escape, the close button or a click on the backdrop
@@ -245,12 +245,12 @@ pub fn viewer<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
     let preview = Preview::new(zoom::<S>, natural, image)
         .icons(&rune_theme_opencode::icons::MINUS, &rune_theme_opencode::icons::PLUS)
         .labels(
-            opencode_i18n::t!("ui.imagePreview.zoomOut"),
-            opencode_i18n::t!("ui.imagePreview.zoomToFit"),
-            opencode_i18n::t!("ui.imagePreview.zoomIn"),
-            opencode_i18n::t!("ui.common.close"),
+            vcode_i18n::t!("ui.imagePreview.zoomOut"),
+            vcode_i18n::t!("ui.imagePreview.zoomToFit"),
+            vcode_i18n::t!("ui.imagePreview.zoomIn"),
+            vcode_i18n::t!("ui.common.close"),
         )
-        .format_level(|n| opencode_i18n::percent(f64::from(n) / 100.0))
+        .format_level(|n| vcode_i18n::percent(f64::from(n) / 100.0))
         .controls_transition(Transition::opacity().springs(fade))
         // A zoomed image keeps the arrow: official's grab and grabbing there
         // (`packages/ui/src/components/image-preview.css:134,139`) are reset to the default

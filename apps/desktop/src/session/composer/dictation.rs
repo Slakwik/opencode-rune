@@ -1,17 +1,17 @@
-//! Desktop host adapter for `opencode-feature-dictation` (`features/dictation`).
+//! Desktop host adapter for `vcode-feature-dictation` (`features/dictation`).
 //!
 //! Hex voice dictation drives a local desktop process via `hex-client` and a filesystem watcher,
 //! neither of which exists in a browser; on `wasm32` the feature crate is omitted and the host
 //! hooks are no-ops.
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_feature_dictation::*;
+pub use vcode_feature_dictation::*;
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kernel::{Feature, KernelBuilder, Slot};
 #[cfg(not(target_arch = "wasm32"))]
 use rune::{KeyEvent, TextEdit, Tx, Waker};
 

@@ -8,9 +8,9 @@
 
 use std::path::{Path, PathBuf};
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
-use opencode_kit::pty::PtyStatus;
+use vcode_kit::client::Server;
+use vcode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
+use vcode_kit::pty::PtyStatus;
 use rune::Tx;
 
 use crate::{PaneTarget, TerminalJob, TerminalReply, TerminalSurfaceHost, integration, ops, panel_key, persist};

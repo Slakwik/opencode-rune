@@ -3,7 +3,7 @@
 
     layers.py <target triple> [--meta <cargo metadata json>] [--check]
 
-build-app.sh runs it when OPENCODE_RUNE_LAYERS=1. It reads apps/desktop/layers/layers.txt (one
+build-app.sh runs it when VCODE_LAYERS=1. It reads apps/desktop/layers/layers.txt (one
 library per line, lowest first) and the build's crate graph (`cargo metadata`), and writes, under
 apps/desktop/layers/gen/ (never checked in):
 
@@ -84,7 +84,7 @@ def main():
             return "rune"
         return "third"
 
-    app = next(i for i, p in packages.items() if p["name"] == "opencode-desktop")
+    app = next(i for i, p in packages.items() if p["name"] == "vcode-desktop")
     graph = closure([app])
     tokens = {
         "@rune": [i for i in graph if family(i) == "rune"],
@@ -182,7 +182,7 @@ def main():
             source.append("extern crate %s;" % keys[i].replace("-", "_"))
         if previous:
             lines.insert(0, 'opencode-layer-%s = { path = "../%s" }' % (previous, previous))
-            source.insert(0, "extern crate opencode_layer_%s;" % previous)
+            source.insert(0, "extern crate vcode_layer_%s;" % previous)
         with open(os.path.join(folder, "Cargo.toml"), "w", encoding="utf-8", newline="\n") as f:
             f.write(MARK + '[package]\nname = "opencode-layer-%s"\nversion = "0.0.0"\nedition = "2021"\npublish = false\n\n[lib]\ncrate-type = ["dylib"]\ntest = false\ndoctest = false\n\n[dependencies]\n%s\n' % (layer["name"], "\n".join(lines)))
         with open(os.path.join(folder, "src", "lib.rs"), "w", encoding="utf-8", newline="\n") as f:
@@ -191,7 +191,7 @@ def main():
     with open(os.path.join(GEN, "names.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(layer["name"] + "\n" for layer in layers))
     with open(os.path.join(GEN, "all.rs"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("".join("extern crate opencode_layer_%s;\n" % layer["name"] for layer in layers))
+        f.write("".join("extern crate vcode_layer_%s;\n" % layer["name"] for layer in layers))
 
     manifest = os.path.join(ROOT, "apps", "desktop", "Cargo.toml")
     with open(manifest, encoding="utf-8") as f:

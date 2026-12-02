@@ -2,15 +2,15 @@
 //! matching official Desktop's `ctx.dialogs.{confirm,alert,prompt,select}`.
 //!
 //! State lives in an explicit state machine (`PromptDialogState`) stored inside an
-//! `opencode_kernel::Slot` registered by `PluginHostFeature` so `struct App` gains zero fields,
-//! and renders through `opencode_ui::widgets::sized_modal` with `DialogSize::Normal`.
+//! `vcode_kernel::Slot` registered by `PluginHostFeature` so `struct App` gains zero fields,
+//! and renders through `vcode_ui::widgets::sized_modal` with `DialogSize::Normal`.
 
 use std::collections::VecDeque;
 use std::rc::Rc;
 
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::widgets::{BODY, Fit, button, dialog_window, sized_modal};
+use vcode_ui::dialog::DialogSize;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::widgets::{BODY, Fit, button, dialog_window, sized_modal};
 use rune::{Cx, El, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, row, spacer, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_luau::{Completer, Data};
@@ -27,7 +27,7 @@ const OPTION_LABEL: TextStyle = TextStyle::new(13.0, 500.0).lh(18.0);
 const OPTION_DESC: TextStyle = TextStyle::new(12.0, 440.0).lh(16.0);
 const GROUP_LABEL: TextStyle = TextStyle::new(11.0, 530.0).lh(14.0).tracking(0.05);
 
-pub(crate) static PROMPT_DIALOG: opencode_kernel::Slot<PromptDialogSlot> = opencode_kernel::Slot::new();
+pub(crate) static PROMPT_DIALOG: vcode_kernel::Slot<PromptDialogSlot> = vcode_kernel::Slot::new();
 
 /// Whether a host prompt/confirm/alert/select dialog is currently open.
 pub fn is_open(app: &App) -> bool {
@@ -427,7 +427,7 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
             PromptDialogEffect::OverlayOpened { return_focus, focus_key } => {
                 app.composer.focused = false;
                 crate::plugin_host::blur_fields(app);
-                opencode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
+                vcode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
                 if let Some(key) = focus_key && let Some(t) = tx.as_deref_mut() {
                     t.focus(key, t.focus_visible());
                 }
@@ -437,7 +437,7 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
                 // `OverlayEvent::Escape` pops `OVERLAY_ID` before invoking `dismiss`, so re-push
                 // it when a queued dialog immediately takes over.
                 if !app.kernel.overlays.contains(OVERLAY_ID) {
-                    opencode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
+                    vcode_kernel::AppOverlays::on_overlay_opened(app, OVERLAY_ID, return_focus);
                 }
                 if let Some(key) = focus_key && let Some(t) = tx.as_deref_mut() {
                     t.focus(key, t.focus_visible());
@@ -445,9 +445,9 @@ fn run_effects(app: &mut App, effects: Vec<PromptDialogEffect>, mut tx: Option<&
                 changed = true;
             }
             PromptDialogEffect::OverlayClosed => {
-                let overlay_effects = app.kernel.step_overlay(opencode_kernel::OverlayEvent::Close(OVERLAY_ID));
+                let overlay_effects = app.kernel.step_overlay(vcode_kernel::OverlayEvent::Close(OVERLAY_ID));
                 for fx in overlay_effects {
-                    if let opencode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = fx
+                    if let vcode_kernel::OverlayEffect::Dismissed { restore_focus: Some(focus), .. } = fx
                         && let Some(t) = tx.as_deref_mut()
                     {
                         t.return_focus(focus, t.focus_visible());
@@ -631,11 +631,11 @@ pub fn view(s: &App, p: &Pal, cx: &Cx<App>) -> Vec<El> {
             }
             let scroll = session_view::scroller::scroller("plugin-prompt-select-scroll")
                 .build::<App>(p, col().w_full().max_h(220.0).px(12.0), list);
-            let cancel = button(opencode_i18n::t!("common.cancel").to_owned(), ButtonVariant::Ghost)
+            let cancel = button(vcode_i18n::t!("common.cancel").to_owned(), ButtonVariant::Ghost)
                 .on_press_tx(|s: &mut App, tx: &mut Tx| dismiss(s, tx))
                 .build(k)
                 .key(CANCEL_BTN_KEY);
-            let confirm = button(opencode_i18n::t!("common.ok").to_owned(), ButtonVariant::Contrast)
+            let confirm = button(vcode_i18n::t!("common.ok").to_owned(), ButtonVariant::Contrast)
                 .disabled(visible.is_empty())
                 .on_press_tx(|s: &mut App, tx: &mut Tx| step_tx(s, PromptDialogEvent::Accept, tx))
                 .build(k)

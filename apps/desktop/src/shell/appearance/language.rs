@@ -1,5 +1,5 @@
 //! The display language, as Desktop's language provider has it (`runtime/i18n/language.tsx`):
-//! Settings › Preferences › Language picks one of Desktop's locales (`opencode_i18n::locales`),
+//! Settings › Preferences › Language picks one of Desktop's locales (`vcode_i18n::locales`),
 //! and until one is picked the system's preferred languages choose (`detectLocale`). A pick
 //! switches every window at once: each rebuilds its memoized rows on its next poll.
 
@@ -20,21 +20,21 @@ pub fn apply(s: &mut App) {
     let id = match &s.settings.language {
         Some(id) => id.as_str(),
         None if crate::headless() => "en",
-        None => opencode_i18n::detect(),
+        None => vcode_i18n::detect(),
     };
-    opencode_i18n::set_locale(id);
-    s.appearance_state.language.0 = Some(opencode_i18n::I18N.locale());
+    vcode_i18n::set_locale(id);
+    s.appearance_state.language.0 = Some(vcode_i18n::I18N.locale());
     rune::set_labels(label);
     sync_runtime_locale();
 }
 
 /// Settings' Language row: saves `id` and switches to it, the macOS menu bar included.
 pub fn set(s: &mut App, id: &str) {
-    if opencode_i18n::locales().iter().all(|l| l.id() != id) {
+    if vcode_i18n::locales().iter().all(|l| l.id() != id) {
         return;
     }
     let id = id.to_owned();
-    if opencode_i18n::set_locale(&id) {
+    if vcode_i18n::set_locale(&id) {
         sync_runtime_locale();
         crate::menubar::refresh();
     }
@@ -43,13 +43,13 @@ pub fn set(s: &mut App, id: &str) {
 
 fn sync_runtime_locale() {
     text_language();
-    rune::labels::set_locale(opencode_i18n::t!("intl.names.locale"));
+    rune::labels::set_locale(vcode_i18n::t!("intl.names.locale"));
     // Rune's native menus (text fields', Windows' window menu, macOS's) read the language's way.
     rune::labels::set_direction(crate::view::ui_direction());
 }
 
 fn text_language() {
-    rune::text::set_language(Some(opencode_i18n::locale().tag()));
+    rune::text::set_language(Some(vcode_i18n::locale().tag()));
 }
 
 /// Rune's own words in the chosen language, as Desktop translates them: the text menu's Cut,
@@ -60,30 +60,30 @@ fn text_language() {
 /// Window menus' role items stay in English, as Electron's are.
 fn label(label: rune::Label<'_>) -> Option<String> {
     let key = match label {
-        rune::Label::Language(tag) => return Some(opencode_i18n::names::language_name(tag)),
-        rune::Label::Cut => opencode_i18n::key!("desktop.menu.cut"),
-        rune::Label::Copy => opencode_i18n::key!("desktop.menu.copy"),
-        rune::Label::Paste => opencode_i18n::key!("desktop.menu.paste"),
-        rune::Label::SelectAll => opencode_i18n::key!("desktop.menu.selectAll"),
-        rune::Label::Undo => opencode_i18n::key!("desktop.menu.undo"),
-        rune::Label::Redo => opencode_i18n::key!("desktop.menu.redo"),
-        rune::Label::Spellcheck => opencode_i18n::key!("desktop.contextMenu.spellcheck"),
-        rune::Label::SpellcheckLanguages => opencode_i18n::key!("desktop.contextMenu.spellcheckLanguages"),
-        rune::Label::Menu("File") => opencode_i18n::key!("desktop.menu.file"),
-        rune::Label::Menu("Edit") => opencode_i18n::key!("desktop.menu.edit"),
-        rune::Label::Menu("View") => opencode_i18n::key!("desktop.menu.view"),
-        rune::Label::Menu("Go") => opencode_i18n::key!("desktop.menu.go"),
-        rune::Label::Menu("Window") => opencode_i18n::key!("desktop.menu.window"),
-        rune::Label::Menu("Help") => opencode_i18n::key!("desktop.menu.help"),
+        rune::Label::Language(tag) => return Some(vcode_i18n::names::language_name(tag)),
+        rune::Label::Cut => vcode_i18n::key!("desktop.menu.cut"),
+        rune::Label::Copy => vcode_i18n::key!("desktop.menu.copy"),
+        rune::Label::Paste => vcode_i18n::key!("desktop.menu.paste"),
+        rune::Label::SelectAll => vcode_i18n::key!("desktop.menu.selectAll"),
+        rune::Label::Undo => vcode_i18n::key!("desktop.menu.undo"),
+        rune::Label::Redo => vcode_i18n::key!("desktop.menu.redo"),
+        rune::Label::Spellcheck => vcode_i18n::key!("desktop.contextMenu.spellcheck"),
+        rune::Label::SpellcheckLanguages => vcode_i18n::key!("desktop.contextMenu.spellcheckLanguages"),
+        rune::Label::Menu("File") => vcode_i18n::key!("desktop.menu.file"),
+        rune::Label::Menu("Edit") => vcode_i18n::key!("desktop.menu.edit"),
+        rune::Label::Menu("View") => vcode_i18n::key!("desktop.menu.view"),
+        rune::Label::Menu("Go") => vcode_i18n::key!("desktop.menu.go"),
+        rune::Label::Menu("Window") => vcode_i18n::key!("desktop.menu.window"),
+        rune::Label::Menu("Help") => vcode_i18n::key!("desktop.menu.help"),
         _ => return None,
     };
-    Some(opencode_i18n::I18N.text(key).to_owned())
+    Some(vcode_i18n::I18N.text(key).to_owned())
 }
 
 /// A switch made in any window: rebuilds this window's memoized subtrees, which keep the strings
 /// they were built with.
 pub fn poll(s: &mut App, tx: &mut Tx) -> bool {
-    let now = opencode_i18n::I18N.locale();
+    let now = vcode_i18n::I18N.locale();
     if s.appearance_state.language.0 == Some(now) {
         return false;
     }

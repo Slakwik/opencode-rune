@@ -43,7 +43,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
             None => Ok(Value::Nil),
         }
     })?;
-    let wrap: Function = opencode_plugin_runtime::chunk::load(
+    let wrap: Function = vcode_plugin_runtime::chunk::load(
         lua,
         "local f, take = ... ; return function(_, path) local tok = f(path); if tok == nil then return nil end; return take(tok) end",
     )
@@ -140,7 +140,7 @@ fn create_dir_confined(root: &str, raw_path: &str, recursive: bool) -> Result<()
         return Err("directory path must not be the workspace root".into());
     }
     if recursive {
-        let (canon_root, target) = opencode_plugin_runtime::watcher::confine_path(root, trimmed, true)?;
+        let (canon_root, target) = vcode_plugin_runtime::watcher::confine_path(root, trimmed, true)?;
         if target == canon_root {
             return Err("directory path must not be the workspace root".into());
         }
@@ -158,7 +158,7 @@ fn create_dir_confined(root: &str, raw_path: &str, recursive: bool) -> Result<()
         }
         std::fs::create_dir_all(&target).map_err(|e| format!("failed to create directory: {e}"))
     } else {
-        let (_, final_target) = opencode_plugin_runtime::watcher::confine_parent(root, trimmed, true)?;
+        let (_, final_target) = vcode_plugin_runtime::watcher::confine_parent(root, trimmed, true)?;
         std::fs::create_dir(&final_target).map_err(|e| format!("failed to create directory: {e}"))
     }
 }
@@ -188,7 +188,7 @@ fn delete_file(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
 #[cfg(not(target_arch = "wasm32"))]
 fn delete_confined(root: &str, raw_path: &str, recursive: bool) -> Result<(), String> {
     // Parent-only confinement: canonicalizes ONLY parent, never following a leaf symlink.
-    let (canon_root, final_target) = opencode_plugin_runtime::watcher::confine_parent(root, raw_path, false)?;
+    let (canon_root, final_target) = vcode_plugin_runtime::watcher::confine_parent(root, raw_path, false)?;
     if final_target == canon_root {
         return Err("refusing to delete the workspace root".into());
     }
@@ -282,8 +282,8 @@ fn is_case_only_same_dir_rename(src: &Path, dst: &Path) -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 fn rename_confined(root: &str, from: &str, to: &str, overwrite: bool) -> Result<(), String> {
     // Parent-only confinement on BOTH source and destination: never follows leaf symlinks.
-    let (_, src_final) = opencode_plugin_runtime::watcher::confine_parent(root, from, false)?;
-    let (_, dst_final) = opencode_plugin_runtime::watcher::confine_parent(root, to, true)?;
+    let (_, src_final) = vcode_plugin_runtime::watcher::confine_parent(root, from, false)?;
+    let (_, dst_final) = vcode_plugin_runtime::watcher::confine_parent(root, to, true)?;
     if std::fs::symlink_metadata(&src_final).is_err() {
         return Err("source path does not exist".into());
     }
@@ -300,7 +300,7 @@ fn read_bytes(
     lua: &Lua,
     a: MultiValue,
     done: Completer,
-    stash: &opencode_plugin_runtime::bytes::ByteStash,
+    stash: &vcode_plugin_runtime::bytes::ByteStash,
 ) -> mlua::Result<()> {
     let (path,): (String,) = args(lua, a)?;
     let vm = lua.app_data_ref::<Rc<Vmx>>().map_or(0, |v| v.vm.get());
@@ -331,7 +331,7 @@ fn read_bytes(
 #[cfg(not(target_arch = "wasm32"))]
 fn read_bytes_confined(root: &str, rel: &str) -> Option<Vec<u8>> {
     use std::io::Read as _;
-    let (canon_root, target) = opencode_plugin_runtime::watcher::confine_path(root, rel, false).ok()?;
+    let (canon_root, target) = vcode_plugin_runtime::watcher::confine_path(root, rel, false).ok()?;
     let canon = std::fs::canonicalize(&target).ok()?;
     if !canon.starts_with(&canon_root) {
         return None;
@@ -372,7 +372,7 @@ fn save_file_as(lua: &Lua, a: MultiValue, done: Completer, plugin: &Rc<str>) -> 
         .filter(|s| !s.is_empty() && s != "." && s != "..")
         .unwrap_or_else(|| "download".to_owned());
     let options = rune::FileDialogOptions {
-        title: opencode_i18n::t!("desktop.dialog.saveFile").to_owned(),
+        title: vcode_i18n::t!("desktop.dialog.saveFile").to_owned(),
         file_name: Some(clean_name),
         directory: crate::dirs::downloads(),
         ..Default::default()

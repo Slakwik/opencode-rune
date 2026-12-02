@@ -113,7 +113,7 @@ fn strip(s: &App, p: &Pal, key: &str, orientation: TabOrientation, viewport: Opt
         .close_tab_stop(true)
         .busy_indicator(|k| session_view::style::tab_busy_glyph(k, 14.0))
         .matched_prefix(Some(MATCHED))
-        .label(if vertical { opencode_i18n::t!("settings.general.row.interfaceMode.side") } else { opencode_i18n::t!("titlebar.tabs") })
+        .label(if vertical { vcode_i18n::t!("settings.general.row.interfaceMode.side") } else { vcode_i18n::t!("titlebar.tabs") })
         .breaks(sections.breaks)
         .drag_state(&s.gestures.tab_drag, |s: &mut App| &mut s.gestures.tab_drag)
         // A mouse selects a tab as its button goes down, top or side, as Desktop's do
@@ -280,7 +280,7 @@ pub(crate) fn face<'a>(s: &'a App, t: &'a crate::tabs::Tab) -> Face<'a> {
 /// What a reader hears of a tab beyond its title, in the app's language: its close button and
 /// the status its mark shows (the Inbox's words for the same states).
 pub(crate) fn tab_words() -> rune_kit::shell::TabWords {
-    use opencode_i18n::t;
+    use vcode_i18n::t;
     rune_kit::shell::TabWords {
         close: t!("common.closeTab"),
         busy: t!("sidebar.inbox.status.working"),

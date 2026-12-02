@@ -232,8 +232,8 @@ fn button<S: TimelineHost>(p: &Pal, id: u64) -> El {
             .press(p.pressed)
             .hover_motion(INSTANT, INSTANT)
             .role("button")
-            .label_static(opencode_i18n::t!("rune.diagram.openFullSize"))
-            .help(opencode_i18n::t!("rune.diagram.openFullSize"))
+            .label_static(vcode_i18n::t!("rune.diagram.openFullSize"))
+            .help(vcode_i18n::t!("rune.diagram.openFullSize"))
             .on_press_tx(move |s: &mut S, tx| {
                 open(s, id, tx);
             })

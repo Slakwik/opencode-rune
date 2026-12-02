@@ -4,7 +4,7 @@
 
 use browser_pane::prompts::DialogGate;
 use browser_pane::{DialogKind, PermissionDecision, PermissionKind};
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{El, KeyEvent, Tx, col, el, icon, row, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;

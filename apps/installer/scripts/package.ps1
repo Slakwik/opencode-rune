@@ -1,9 +1,9 @@
-# Builds OpenCode (Rune)'s Windows artifacts into -Out:
+# Builds vcode's Windows artifacts into -Out:
 #
-#   OpenCode-Rune-<version>-windows-<arch>.tar.zst    the install folder (opencode-desktop.exe, opencode-desktop.dll,
+#   vcode-<version>-windows-<arch>.tar.zst    the install folder (vcode-desktop.exe, vcode-desktop.dll,
 #                                                     the toasts' icon, the licences), the updater's windows-<arch>-zst target
-#   OpenCode-Rune-<version>-windows-<arch>.zip        legacy DEFLATE zip of the same folder (windows-<arch> target)
-#   OpenCode-Rune-<version>-windows-<arch>-setup.exe  the setup, with the .tar.zst payload embedded
+#   vcode-<version>-windows-<arch>.zip        legacy DEFLATE zip of the same folder (windows-<arch> target)
+#   vcode-<version>-windows-<arch>-setup.exe  the setup, with the .tar.zst payload embedded
 #
 #   pwsh apps/installer/scripts/package.ps1 -Out <folder> [-Profile release|dev] [-Arch x64|arm64] [-Cargo <command>] [-Payload <archive>]
 #
@@ -15,10 +15,10 @@
 # so the setup installs the same signed files the updater downloads. It writes the setup alone.
 #
 # Environment, as the macOS build reads it (every artifact of a build gets the same):
-#   OPENCODE_RUNE_VERSION, OPENCODE_RUNE_BUILD_CHANNEL   required; `opencode-desktop --version` must report them
-#   OPENCODE_RUNE_WINDOW_TITLE                           default "OpenCode (Rune)"
-#   OPENCODE_RUNE_BUNDLE_ID                              default "anomaly.opencode-rune"
-#   OPENCODE_RUNE_URL_SCHEME                             default "opencode-rune"
+#   VCODE_VERSION, VCODE_BUILD_CHANNEL   required; `vcode-desktop --version` must report them
+#   VCODE_WINDOW_TITLE                           default "vcode"
+#   VCODE_BUNDLE_ID                              default "ru.itbg.velis.vcode"
+#   VCODE_URL_SCHEME                             default "vcode"
 #
 # -Cargo runs cargo another way, such as a build throttle ("pwsh tools/cargo.ps1 +1.99.1").
 #
@@ -36,9 +36,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$version = $env:OPENCODE_RUNE_VERSION
-$channel = $env:OPENCODE_RUNE_BUILD_CHANNEL
-if (-not $version -or -not $channel) { throw 'Set OPENCODE_RUNE_VERSION and OPENCODE_RUNE_BUILD_CHANNEL.' }
+$version = $env:VCODE_VERSION
+$channel = $env:VCODE_BUILD_CHANNEL
+if (-not $version -or -not $channel) { throw 'Set VCODE_VERSION and VCODE_BUILD_CHANNEL.' }
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root 'target' }
 $hostArch = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
@@ -48,7 +48,7 @@ $triple = @{ x64 = 'x86_64-pc-windows-msvc'; arm64 = 'aarch64-pc-windows-msvc' }
 if ($cross) { $target = Join-Path $target $triple }
 $bin = Join-Path $target ($(if ($Profile -eq 'release') { 'release' } else { 'debug' }))
 $flags = @(if ($Profile -eq 'release') { '--release' }) + @(if ($cross) { '--target', $triple })
-$stem = "OpenCode-Rune-$version-windows-$Arch"
+$stem = "vcode-$version-windows-$Arch"
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 
@@ -63,28 +63,28 @@ if ($Payload) {
 } else {
     # A release app is the shipped build: its profile-guided optimisation profile comes with it.
     if ($Profile -eq 'release') {
-        # A pull request from a branch with "symbols" in its name (or OPENCODE_RUNE_SYMBOLS=1) builds
+        # A pull request from a branch with "symbols" in its name (or VCODE_SYMBOLS=1) builds
         # the shipped code with line tables and leaves its PDB in -Out, for profilers that name the
         # source (perf/README.md). Only the debug directory of the exe differs from a build without:
         # release.ps1 asks for the line tables, in a way that keeps every symbol's name.
-        $symbols = $env:OPENCODE_RUNE_SYMBOLS -eq '1' -or $env:GITHUB_HEAD_REF -match 'symbols'
-        # The shipped app is two files: a thin opencode-desktop.exe (apps/desktop-thin) that loads the
-        # app from opencode-desktop.dll beside it (apps/desktop-library: the same code, allocator and
+        $symbols = $env:VCODE_SYMBOLS -eq '1' -or $env:GITHUB_HEAD_REF -match 'symbols'
+        # The shipped app is two files: a thin vcode-desktop.exe (apps/desktop-thin) that loads the
+        # app from vcode-desktop.dll beside it (apps/desktop-library: the same code, allocator and
         # profile as the one-file exe). Windows Defender checks a new exe before its first process
         # exists at 30-36 ms per MiB of the exe, and does not check a library that way
         # (apps/desktop-thin/src/main.rs has the numbers). A build that records a profile
         # (release.ps1's `pgo-train/` branches) stays one file, as its training run drives it; so does a
-        # pull request from a branch with "one-file" in its name (or OPENCODE_RUNE_ONE_FILE=1): the same
+        # pull request from a branch with "one-file" in its name (or VCODE_ONE_FILE=1): the same
         # code in one exe, to time against.
-        $thin = -not ($env:OPENCODE_RUNE_PGO_GENERATE -eq '1' -or $env:GITHUB_HEAD_REF -match '^pgo-train/' -or $env:OPENCODE_RUNE_ONE_FILE -eq '1' -or $env:GITHUB_HEAD_REF -match 'one-file')
-        & (Join-Path $root 'apps/desktop/scripts/release.ps1') -Cargo $Cargo -Target $triple -Package $(if ($thin) { 'opencode-desktop-library' } else { 'opencode-desktop' })
+        $thin = -not ($env:VCODE_PGO_GENERATE -eq '1' -or $env:GITHUB_HEAD_REF -match '^pgo-train/' -or $env:VCODE_ONE_FILE -eq '1' -or $env:GITHUB_HEAD_REF -match 'one-file')
+        & (Join-Path $root 'apps/desktop/scripts/release.ps1') -Cargo $Cargo -Target $triple -Package $(if ($thin) { 'vcode-desktop-library' } else { 'vcode-desktop' })
         if ($LASTEXITCODE -ne 0) { throw 'the release build failed' }
-        if ($thin) { Invoke-Cargo @('build', '--release', '-p', 'opencode-desktop-thin', '--target', $triple) }
+        if ($thin) { Invoke-Cargo @('build', '--release', '-p', 'vcode-desktop-thin', '--target', $triple) }
         # release.ps1 always names the target, so the app is under target/<triple>/ even when native.
         $appBin = if ($cross) { $bin } else { Join-Path $target "$triple/release" }
     } else {
         $thin = $false
-        Invoke-Cargo (@('build', '-p', 'opencode-desktop') + $flags)
+        Invoke-Cargo (@('build', '-p', 'vcode-desktop') + $flags)
         $appBin = $bin
     }
 
@@ -93,18 +93,18 @@ if ($Payload) {
     $stage = Join-Path $Out 'stage'
     Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
     New-Item -ItemType Directory $stage | Out-Null
-    $exe = Join-Path $stage 'opencode-desktop.exe'
+    $exe = Join-Path $stage 'vcode-desktop.exe'
     if ($thin) {
-        Copy-Item (Join-Path $appBin 'opencode-desktop-thin.exe') $exe
-        Copy-Item (Join-Path $appBin 'opencode_desktop_app.dll') (Join-Path $stage 'opencode-desktop.dll')
+        Copy-Item (Join-Path $appBin 'vcode-desktop-thin.exe') $exe
+        Copy-Item (Join-Path $appBin 'vcode_desktop_app.dll') (Join-Path $stage 'vcode-desktop.dll')
     } else {
-        Copy-Item (Join-Path $appBin 'opencode-desktop.exe') $exe
+        Copy-Item (Join-Path $appBin 'vcode-desktop.exe') $exe
     }
     if (-not $cross) {
         $reported = (& $exe --version | Out-String).Trim()
-        if ($reported -ne "opencode-rune $version ($channel)") { throw "opencode-desktop --version reported '$reported', expected 'opencode-rune $version ($channel)'" }
+        if ($reported -ne "vcode $version ($channel)") { throw "vcode-desktop --version reported '$reported', expected 'vcode $version ($channel)'" }
     }
-    if ($env:OPENCODE_RUNE_BUNDLE_CLI -ne '0') {
+    if ($env:VCODE_BUNDLE_CLI -ne '0') {
         $js = if (Get-Command bun -ErrorAction SilentlyContinue) { 'bun' } elseif (Get-Command node -ErrorAction SilentlyContinue) { 'node' } else { throw 'Need bun or node on PATH to fetch bundled opencode-cli.' }
         & $js (Join-Path $root 'scripts/fetch-cli.mjs') --target "windows-$Arch" --dest $stage --channel $channel
         if ($LASTEXITCODE -ne 0) { throw 'fetching bundled opencode-cli failed' }
@@ -123,17 +123,17 @@ if ($Payload) {
     $embed = $tarZst
     Remove-Item -Recurse -Force $stage
     # The PDB keeps the name its image looks for beside itself: the library's, which holds the app.
-    if ($Profile -eq 'release' -and $symbols) { Copy-Item (Join-Path $appBin $(if ($thin) { 'opencode_desktop_app.pdb' } else { 'opencode_desktop.pdb' })) $Out }
+    if ($Profile -eq 'release' -and $symbols) { Copy-Item (Join-Path $appBin $(if ($thin) { 'vcode_desktop_app.pdb' } else { 'vcode_desktop.pdb' })) $Out }
 }
 
-$env:OPENCODE_RUNE_SETUP_PAYLOAD = $embed
+$env:VCODE_SETUP_PAYLOAD = $embed
 try {
-    Invoke-Cargo (@('build', '-p', 'opencode-rune-setup') + $flags)
+    Invoke-Cargo (@('build', '-p', 'vcode-setup') + $flags)
 } finally {
-    Remove-Item Env:OPENCODE_RUNE_SETUP_PAYLOAD
+    Remove-Item Env:VCODE_SETUP_PAYLOAD
 }
 $setup = Join-Path $Out "$stem-setup.exe"
-Copy-Item (Join-Path $bin 'opencode-rune-setup.exe') $setup -Force
+Copy-Item (Join-Path $bin 'vcode-setup.exe') $setup -Force
 
 foreach ($file in @(if (-not $Payload) { $zip, $tarZst }) + $setup) {
     $hash = (Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant()

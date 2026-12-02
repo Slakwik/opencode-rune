@@ -143,9 +143,9 @@ pub fn one_line(command: &str) -> String {
 
 fn build_stop_button_shell(p: &Pal, kind: Kind, stopping: bool) -> El {
     let label = match kind {
-        Kind::Subagent => opencode_i18n::t!("session.running.stop.subagent"),
-        Kind::Script => opencode_i18n::t!("session.running.stop.script"),
-        Kind::Shell => opencode_i18n::t!("session.running.stop.shell"),
+        Kind::Subagent => vcode_i18n::t!("session.running.stop.subagent"),
+        Kind::Script => vcode_i18n::t!("session.running.stop.script"),
+        Kind::Shell => vcode_i18n::t!("session.running.stop.shell"),
     };
     let mark = if stopping { rune_kit::Loader::new().size(14.0).build(kit(p)) } else { icon(&ic::OUTLINE_XMARK, 14.0).color(p.icon_muted) };
     let b = row()
@@ -185,7 +185,7 @@ fn build_back_button_shell(p: &Pal, back_lit: bool) -> El {
     row()
         .key("back")
         .role("button")
-        .label_static(opencode_i18n::t!("session.activity.shell.back"))
+        .label_static(vcode_i18n::t!("session.activity.shell.back"))
         .size(28.0, 28.0)
         .center()
         .radius(4.0)
@@ -200,16 +200,16 @@ fn build_back_button_shell(p: &Pal, back_lit: bool) -> El {
 
 fn build_ended_status(p: &Pal, e: End) -> El {
     let (words, failed) = match (e.status, e.exit) {
-        (EndStatus::Timeout, _) => (opencode_i18n::t!("session.activity.shell.timeout").to_owned(), true),
-        (EndStatus::Killed, _) => (opencode_i18n::t!("session.activity.shell.killed").to_owned(), false),
-        (EndStatus::Exited, None) => (opencode_i18n::t!("session.activity.shell.exited").to_owned(), false),
-        (EndStatus::Exited, Some(code)) => (opencode_i18n::t!("session.activity.shell.exitCode", code = code.to_string()).to_string(), code != 0),
+        (EndStatus::Timeout, _) => (vcode_i18n::t!("session.activity.shell.timeout").to_owned(), true),
+        (EndStatus::Killed, _) => (vcode_i18n::t!("session.activity.shell.killed").to_owned(), false),
+        (EndStatus::Exited, None) => (vcode_i18n::t!("session.activity.shell.exited").to_owned(), false),
+        (EndStatus::Exited, Some(code)) => (vcode_i18n::t!("session.activity.shell.exitCode", code = code.to_string()).to_string(), code != 0),
     };
     text(words).key("status").role("status").font(UI).color(if failed { p.danger } else { p.muted }).px(6.0)
 }
 
 fn build_panel_stop_shell(p: &Pal, stopping: bool, disabled: bool) -> El {
-    let words = if stopping { opencode_i18n::t!("session.activity.shell.stopping") } else { opencode_i18n::t!("session.activity.shell.stop") };
+    let words = if stopping { vcode_i18n::t!("session.activity.shell.stopping") } else { vcode_i18n::t!("session.activity.shell.stop") };
     let stop = row()
         .key("shell-stop")
         .role("button")
@@ -253,7 +253,7 @@ fn build_panel_sections(host: &dyn SubagentsHost, p: &Pal, sh: &Shell, phase: Ph
     let tail = lines[lines.len().saturating_sub(TAIL_LINES)..].join("\n");
     let inner = WIDE - 2.0 * PANEL_PAD - 20.0;
     let (body, body_h) = if tail.trim().is_empty() {
-        (text(opencode_i18n::t!("session.activity.shell.empty")).key("empty").font(UI).color(p.muted), 16.0)
+        (text(vcode_i18n::t!("session.activity.shell.empty")).key("empty").font(UI).color(p.muted), 16.0)
     } else {
         let h = rune::text::measure(&tail, &[], COMMAND, Some(inner)).1;
         (text(tail).key("tail").font(COMMAND).color(p.text).wrap_anywhere().w_full(), h)
@@ -269,7 +269,7 @@ fn build_panel_frame(knobs: &Knobs, p: &Pal, header: El, output: El) -> El {
     col()
         .key("activity-panel")
         .role("menu")
-        .label_static(opencode_i18n::t!("session.activity.section.shells"))
+        .label_static(vcode_i18n::t!("session.activity.section.shells"))
         .above("activity-chip", 8.0)
         .w(WIDE)
         .padding(PANEL_PAD)

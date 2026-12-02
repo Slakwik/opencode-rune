@@ -1,4 +1,6 @@
-# Releasing OpenCode (Rune)
+> **Примечание форка.** Этот документ описывает дистрибуцию и релизный конвейер апстрима (OpenCode (Rune), `anoma.ly`), сохранён как справка. Собственная дистрибуция vcode (GitFlic releases / feed ВЕЛИС, `VCODE_UPDATE_SERVICE_URL`) определяется на этапе 9 плана интеграции; ссылки на загрузку ниже — на сборки апстрима, а не на vcode.
+
+# Releasing vcode
 
 `.github/workflows/release.yml` builds, signs and publishes the desktop app to `https://anoma.ly/release` (app `opencode`, artifact `desktop-rune`: `opencode/desktop-rune/<channel>`).
 
@@ -15,12 +17,12 @@ gh workflow run release.yml -R anomalyco/opencode-rune --ref dev -f channel=dev
 
 Tags start nothing, and the workflow has no ref input: a run always releases `github.sha` on `dev`.
 
-PR builds (`opencode-rune-pr-build.yml`) are separate: each PR run keeps an ad-hoc signed macOS app and unsigned Windows and Linux x64 builds as workflow artifacts for 7 days, and publishes nothing.
+PR builds (`vcode-pr-build.yml`) are separate: each PR run keeps an ad-hoc signed macOS app and unsigned Windows and Linux x64 builds as workflow artifacts for 7 days, and publishes nothing.
 
-To build Linux packages of any branch or commit without a PR or a publish (x64, and arm64 when asked), run `opencode-rune-linux-build.yml`; its artifact is kept for 7 days:
+To build Linux packages of any branch or commit without a PR or a publish (x64, and arm64 when asked), run `vcode-linux-build.yml`; its artifact is kept for 7 days:
 
 ```sh
-gh workflow run opencode-rune-linux-build.yml -R anomalyco/opencode-rune -f ref=<branch> [-f arm64=true]
+gh workflow run vcode-linux-build.yml -R anomalyco/opencode-rune -f ref=<branch> [-f arm64=true]
 ```
 
 ## Latest downloads
@@ -42,7 +44,7 @@ The Mac and Windows updaters prefer the `<os>-<arch>-zst` (`.tar.zst`) targets (
 
 `build-update-delta` builds `crates/update-delta` (`--locked --profile release-thin --features cli`) once in parallel with the app builds. Immediately after each platform's signing job (`sign-macos` / `sign-windows`), the non-blocking unprivileged `generate-deltas-macos` and `generate-deltas-windows` matrix jobs (one `blacksmith-8vcpu-ubuntu-2404` leg per `macos-arm64`, `macos-x64`, `windows-x64`, `windows-arm64`) prefetch up to 32 history manifests at `https://anoma.ly/release/opencode/history/desktop-rune/dev/<seq>.json`, select up to `K = 4` unambiguous prior `(version, sha256)` releases, run `update-delta diff` concurrently across prior releases (skipping `>= 1 MiB` aligned or shifted unchanged spans before `bidiff` + Zstd level 19, `window_log = 23`), self-verify via `update-delta apply` and full tree comparison (paths, SHA-256s, symlink targets, and executable bits), and emit `.ocpatch` entries for both `<target>-zst` and legacy `<target>` (`.zip`) via fast `update-delta reheader`, discarding any patch `>= 75%` of its target archive size.
 
-Inside `publish-desktop`, each available platform delta artifact is downloaded non-blockingly and `.github/release/opencode-rune-verify-deltas.py` (non-blocking) merges only verified platform-scoped artifacts (`--merge-dir <platform>=<dir>`), parses each `.ocpatch` header, and verifies that `to_sha256` equals the signed archive SHA-256 and that every file/symlink `{path, size, sha256}`, directory set, and macOS executable bit matches the signed `.tar.zst` or `.zip` tree 1-to-1. Attaching verified `patches[]` to `release.json` is gated behind the repository variable `RELEASE_PUBLISH_PATCHES=true`.
+Inside `publish-desktop`, each available platform delta artifact is downloaded non-blockingly and `.github/release/vcode-verify-deltas.py` (non-blocking) merges only verified platform-scoped artifacts (`--merge-dir <platform>=<dir>`), parses each `.ocpatch` header, and verifies that `to_sha256` equals the signed archive SHA-256 and that every file/symlink `{path, size, sha256}`, directory set, and macOS executable bit matches the signed `.tar.zst` or `.zip` tree 1-to-1. Attaching verified `patches[]` to `release.json` is gated behind the repository variable `RELEASE_PUBLISH_PATCHES=true`.
 
 Clients stream the matching `.ocpatch`, verify its exact size and SHA-256 against the HTTPS manifest, fail-closed validate `from_sha256` and `to_sha256` in the patch header, reconstruct the new release directly from the running install directory in O(1) RAM while verifying every output file's exact size and SHA-256 (archive container bytes are never reconstructed), confirm the reconstructed app version, and run full OS code-signature verification (`codesign --verify --deep --strict` + Gatekeeper on macOS; Authenticode `WinVerifyTrust` on every `.exe`/`.dll` on Windows). Any failure falls back cleanly into a fresh staging directory to download the full `.tar.zst` archive, then the legacy `.zip`.
 
@@ -65,7 +67,7 @@ On a fully active day the schedule can build 24 OS/architecture combinations, up
 
 ## Browser engine
 
-The desktop starts without CEF and downloads the embedded browser engine on first use from `https://anoma.ly/release/opencode-rune/browser-engine/stable.json` (app `opencode-rune`, artifact `browser-engine`, channel `stable`). Each release atomically publishes 18 targets across all six desktop architectures:
+The desktop starts without CEF and downloads the embedded browser engine on first use from `https://anoma.ly/release/opencode-rune/browser-engine/stable.json` (app `vcode`, artifact `browser-engine`, channel `stable`). Each release atomically publishes 18 targets across all six desktop architectures:
 
 - **CEF runtime (`<os>-<arch>-cef`, ~127–142 MB):** `windows-x64-cef`, `windows-arm64-cef`, `macos-arm64-cef`, `macos-x64-cef`, `linux-x64-cef`, `linux-arm64-cef`. Built, signed, and uploaded only when the pinned `cef-dll-sys` CEF version in `apps/browser-engine/Cargo.lock` changes; subsequent `ENGINE_REVISION` bumps carry forward the already-stored R2 files atomically via `release-client.sh --existing-target` with zero re-upload and zero publish gap. Cached once on disk under `browser-engine/cef/<cef>/`.
 - **Engine wrapper (`<os>-<arch>-wrapper`, ~1.8–3.4 MB):** `windows-x64-wrapper`, `windows-arm64-wrapper`, `macos-arm64-wrapper`, `macos-x64-wrapper`, `linux-x64-wrapper`, `linux-arm64-wrapper`. When `ENGINE_REVISION` bumps without a CEF update, rev-31+ clients download only the lightweight wrapper and pair it with their cached `browser-engine/cef/<cef>/` runtime:
@@ -84,7 +86,7 @@ The desktop starts without CEF and downloads the embedded browser engine on firs
 
 An engine release version is `<cef>-<ENGINE_REVISION>` (`crates/browser-pane/src/installer.rs`), and the paired CEF runtime version is `<cef>` (`apps/browser-engine/Cargo.lock`).
 
-- An engine change under `apps/browser-engine/` that must reach users bumps `ENGINE_REVISION` in `crates/browser-pane/src/installer.rs`. `opencode-rune-plan.sh` distinguishes `build-cef` (true only when `browser-engine/stable.json` lacks `*-cef` targets for `<cef>`, or on `check`) from `build-wrapper` (true when `browser-engine/stable.json` lacks `<cef>-<revision>`), refusing to republish a complete version.
+- An engine change under `apps/browser-engine/` that must reach users bumps `ENGINE_REVISION` in `crates/browser-pane/src/installer.rs`. `vcode-plan.sh` distinguishes `build-cef` (true only when `browser-engine/stable.json` lacks `*-cef` targets for `<cef>`, or on `check`) from `build-wrapper` (true when `browser-engine/stable.json` lacks `<cef>-<revision>`), refusing to republish a complete version.
 - **Higher CEF build at the same revision (`installer.rs`, `prefetch.rs`, `sidecar.rs`):** installed Windows and macOS apps check the index once per run after the first tab opens, download and install the newer engine beside the running one for the next start, and retain the newest version per revision. Installed Linux apps pin a single archive SHA-256 (`source.rs`), so they ignore a different archive hash and keep running their installed engine until the desktop app updates (fresh installs of an older pinned Linux build also need the updated desktop build).
 - **Bumped `ENGINE_REVISION` (for example, 2 to 3):** apps require exact revision equality (`version.revision == ENGINE_REVISION`), so an installed revision-2 app ignores revision 3 and continues running its installed revision-2 engine; a fresh install of an older app reports `Fault::Incompatible` until the desktop app updates.
 
@@ -94,7 +96,7 @@ Dispatch `release.yml` from `dev` with `channel=engine-linux` to build the x86_6
 
 ## Office engine
 
-The desktop starts without BetterOffice or Vello and downloads the standalone `opencode-office-engine` sidecar on first `.docx`, `.xlsx`, or `.pptx` open from `https://anoma.ly/release/opencode-rune/office-engine/stable.json` (app `opencode-rune`, artifact `office-engine`, channel `stable`). All six desktop targets ship an office engine: `windows-x64`, `windows-arm64`, `macos-arm64`, `macos-x64`, `linux-x64`, and `linux-arm64`.
+The desktop starts without BetterOffice or Vello and downloads the standalone `opencode-office-engine` sidecar on first `.docx`, `.xlsx`, or `.pptx` open from `https://anoma.ly/release/opencode-rune/office-engine/stable.json` (app `vcode`, artifact `office-engine`, channel `stable`). All six desktop targets ship an office engine: `windows-x64`, `windows-arm64`, `macos-arm64`, `macos-x64`, `linux-x64`, and `linux-arm64`.
 
 ### Trust defaults (`features/office/src/engine/source.rs`)
 
@@ -104,11 +106,11 @@ The desktop starts without BetterOffice or Vello and downloads the standalone `o
 
 ### Versioning and installed-app updates
 
-An office engine release version is `<betteroffice>-<OFFICE_ENGINE_REVISION>` (`apps/office-engine/Cargo.lock` `betteroffice-opc` version + `OFFICE_ENGINE_REVISION` in `features/office/src/engine/installer.rs`), installed into `co.anomaly.opencode/office-engine/<version>/`.
+An office engine release version is `<betteroffice>-<OFFICE_ENGINE_REVISION>` (`apps/office-engine/Cargo.lock` `betteroffice-opc` version + `OFFICE_ENGINE_REVISION` in `features/office/src/engine/installer.rs`), installed into `ru.itbg.velis.vcode/office-engine/<version>/`.
 
 - Desktop updates never redownload the office engine as long as `OFFICE_ENGINE_REVISION` and the pinned BetterOffice version stay unchanged.
 - The release workflow builds and publishes `office-engine` only when `stable.json` lacks the current `<betteroffice>-<revision>` (or on `check` / `office-engine` workflow dispatch).
-- Publishing requires the `office-engine` artifact on `stable` to be registered in `anomalyco/release` (`registry/opencode-rune.json`).
+- Publishing requires the `office-engine` artifact on `stable` to be registered in `anomalyco/release` (`registry/vcode.json`).
 
 ## Security boundary
 

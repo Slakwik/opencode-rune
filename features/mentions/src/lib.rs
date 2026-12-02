@@ -10,16 +10,16 @@
 
 use std::cell::RefCell;
 
-use opencode_kit::client::{Request, Server};
-use opencode_kit::model::{self, SessionInfo};
-use opencode_search::path_index::LivePaths;
-use opencode_search::query::percent_encode;
+use vcode_kit::client::{Request, Server};
+use vcode_kit::model::{self, SessionInfo};
+use vcode_search::path_index::LivePaths;
+use vcode_search::query::percent_encode;
 use rune::machine::{Attempt, Seq};
 use rune::{Cx, El, KeyEvent, Latest, PointerPress, TextEdit, Tx, Waker, icon};
 use rune_theme_opencode::icons as ic;
 use serde_json::Value;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::SESSION as SPEECH_BUBBLE;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::SESSION as SPEECH_BUBBLE;
 
 pub mod badge;
 pub mod fuzzysort;
@@ -89,7 +89,7 @@ type Catalog = (Attempt, Option<Vec<(String, String)>>, Option<Vec<Skill>>, Opti
 
 /// Object-safe host boundary for the `@` mentions popover, search polling, mention badges, and
 /// session chips.
-pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait MentionsHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     fn mentions(&self) -> &Mentions;
     fn mentions_mut(&mut self) -> &mut Mentions;
 
@@ -121,7 +121,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     }
     /// Display label for `session`'s project (defaults to directory basename).
     fn project_label(&self, session: &SessionInfo) -> String {
-        opencode_kit::path::basename(&session.directory).to_owned()
+        vcode_kit::path::basename(&session.directory).to_owned()
     }
     /// Whether `id` is currently open in a session tab.
     fn is_session_tab_open(&self, id: &str) -> bool {
@@ -133,7 +133,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
         SessionsStamp::default()
     }
     /// Side-region tab keys `(strip_keys, active_key)` for the routed session, used to surface
-    /// open `"file:"` tabs as recent mentions via `opencode_search::file_rank::file_tab_path`.
+    /// open `"file:"` tabs as recent mentions via `vcode_search::file_rank::file_tab_path`.
     fn side_tab_keys(&self) -> Option<(Vec<String>, Option<String>)> {
         None
     }
@@ -174,7 +174,7 @@ pub trait MentionsHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
     }
     /// Whether picking a popover row should focus the composer.
     fn auto_focus_composer(&self, tx: &Tx) -> bool {
-        !opencode_ui::style::touch_controls() || tx.by_keys()
+        !vcode_ui::style::touch_controls() || tx.by_keys()
     }
 
     /// The open `@` context popover's query (`None` when closed).
@@ -297,7 +297,7 @@ impl Mentions {
 /// Display title for a session, falling back to the localized "Untitled session" label.
 pub fn title_of(s: &SessionInfo) -> String {
     if s.title.is_empty() {
-        opencode_i18n::t!("rune.session.untitled").into()
+        vcode_i18n::t!("rune.session.untitled").into()
     } else {
         s.title.clone()
     }
@@ -633,8 +633,8 @@ fn prepare_view(host: &dyn MentionsHost, p: &Pal, width: f32, boundary: Option<f
         .collect();
     let spec = Spec {
         key: "mentions",
-        label: opencode_i18n::t!("rune.composer.mentions"),
-        empty: opencode_i18n::t!("ui.promptInput.noMatchingItems"),
+        label: vcode_i18n::t!("rune.composer.mentions"),
+        empty: vcode_i18n::t!("ui.promptInput.noMatchingItems"),
         width,
         boundary,
         search: None,

@@ -22,7 +22,7 @@ pub fn card<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call) -> El {
 pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, default_open: bool, line_h: f32) -> El {
     let k = super::key(c.id);
     let open = crate::disclosure::is_open(s, &k, default_open);
-    let raw = opencode_kit::model::tool_error(c.metadata).unwrap_or("");
+    let raw = vcode_kit::model::tool_error(c.metadata).unwrap_or("");
     let cleaned = raw.trim_start().strip_prefix("Error:").unwrap_or(raw).trim().to_owned();
     let id = format!("tool-{}", c.id);
     let title = name(c);
@@ -30,7 +30,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
     let sub_font = if shell { TOOL_CODE.lh(16.0) } else { UI };
     let sub = subtitle(s, session, c);
     // The Failed tag at the line's end.
-    let tag = rune::text::measure(opencode_i18n::t!("ui.toolErrorCard.failed"), &[], UI_MED, None).0 + 12.0;
+    let tag = rune::text::measure(vcode_i18n::t!("ui.toolErrorCard.failed"), &[], UI_MED, None).0 + 12.0;
     // Measured as the shut row lays it out: a subtitle it can't show whole moves into the body.
     let clipped = sub.as_deref().is_some_and(|t| {
         let room = super::lists::column(session) - 14.0 - 16.0 - rune::text::measure(&title, &[], UI, None).0 - 16.0 - 20.0;
@@ -47,7 +47,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
     if let Some(badge) = super::codemode::repeat_badge(p, crate::turns::codemode::repeat_count_of(c.metadata)) {
         words = words.child(badge);
     }
-    words = words.child(crate::activity::tag(p, opencode_i18n::t!("ui.toolErrorCard.failed"), true).key("failed"));
+    words = words.child(crate::activity::tag(p, vcode_i18n::t!("ui.toolErrorCard.failed"), true).key("failed"));
     let button = row()
         .key(id.clone())
         .h(24.0)
@@ -56,7 +56,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
         .shrink()
         .min_w(0.0)
         .role("button")
-        .label(opencode_i18n::t!("rune.tool.failed", tool = title))
+        .label(vcode_i18n::t!("rune.tool.failed", tool = title))
         .expanded(open)
         .radius(4.0)
         .focus_default(p)
@@ -79,7 +79,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
     }
     let copy_key = format!("copy-tool-{}-error", c.id);
     let done = crate::copied::is_copied(s, &copy_key);
-    let label = if done { opencode_i18n::t!("ui.message.copied") } else { opencode_i18n::t!("ui.toolErrorCard.copyError") };
+    let label = if done { vcode_i18n::t!("ui.message.copied") } else { vcode_i18n::t!("ui.toolErrorCard.copyError") };
     let copied = cleaned.clone();
     let copy = row()
         .key("copy")
@@ -124,7 +124,7 @@ pub fn card_with<S: TimelineHost>(s: &S, p: &Pal, session: &str, c: &Call, defau
 /// line and the error's gist, the arrow, and the gaps between them. A card that lays out inside a
 /// row as wide as its content needs it, as its texts would otherwise give way to nothing.
 pub fn shut_width<S: TimelineHost>(s: &S, session: &str, c: &Call) -> f32 {
-    let raw = opencode_kit::model::tool_error(c.metadata).unwrap_or("");
+    let raw = vcode_kit::model::tool_error(c.metadata).unwrap_or("");
     let cleaned = raw.trim_start().strip_prefix("Error:").unwrap_or(raw).trim();
     let shell = matches!(c.name, "shell" | "bash");
     let measure = |t: &str, style| rune::text::measure(t, &[], style, None).0;
@@ -135,12 +135,12 @@ pub fn shut_width<S: TimelineHost>(s: &S, session: &str, c: &Call) -> f32 {
 /// The tool's name, as its trigger says it.
 fn name(c: &Call) -> String {
     if c.name == "execute" && c.metadata["scriptError"].as_bool() == Some(true) {
-        return opencode_i18n::t!("ui.timeline.script.title").to_owned();
+        return vcode_i18n::t!("ui.timeline.script.title").to_owned();
     }
     match c.name {
         // Named by what they did rather than the provider (`error-card.tsx`'s `titles`).
-        "websearch" => opencode_i18n::t!("ui.tool.searchWeb").to_owned(),
-        "webfetch" => opencode_i18n::t!("ui.tool.fetch").to_owned(),
+        "websearch" => vcode_i18n::t!("ui.tool.searchWeb").to_owned(),
+        "webfetch" => vcode_i18n::t!("ui.tool.fetch").to_owned(),
         "multiedit" => crate::turns::tool_title("edit").to_owned(),
         other => crate::turns::tool_title(other).to_owned(),
     }
@@ -165,7 +165,7 @@ fn subtitle<S: TimelineHost>(s: &S, session: &str, c: &Call) -> Option<String> {
         }
         "question" => match c.input["questions"].as_array().map_or(0, Vec::len) {
             0 => return None,
-            n => format!("{n} {}", opencode_i18n::plural_text(opencode_i18n::plural_key!("ui.common.question"), n as u64)),
+            n => format!("{n} {}", vcode_i18n::plural_text(vcode_i18n::plural_key!("ui.common.question"), n as u64)),
         },
         "subagent" | "task" => field(c.input, "description")?.to_owned(),
         _ => return None,
@@ -183,6 +183,6 @@ pub fn summary(tool: &str, cleaned: &str) -> String {
     let mut chars = head.chars();
     match chars.next() {
         Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(),
+        None => vcode_i18n::t!("ui.toolErrorCard.failed").to_owned(),
     }
 }

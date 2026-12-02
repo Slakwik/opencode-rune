@@ -6,7 +6,7 @@ use crate::inbox_order::{Folds, Group, Order};
 use crate::popup::{self, Item, Menu};
 use crate::restore::{InboxUi, WorkingPlacement};
 use crate::tabs::pins::{self, PinRef};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 // ---------------------------------------------------------------------------------------------
 // Inbox: Desktop's Inbox layout in the sidebar (`shell/titlebar/inbox.tsx`): Drafts, Needs
@@ -740,7 +740,7 @@ static SERVER: Icon = Icon {
 mod archived_peek_scene {
     use crate::App;
     use crate::layout_state::TabLayout;
-    use opencode_kit::model::SessionInfo;
+    use vcode_kit::model::SessionInfo;
 
     fn open_archived_peek(s: &mut App) {
         crate::scenes::open_scene(s);

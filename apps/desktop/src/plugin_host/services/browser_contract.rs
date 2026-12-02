@@ -408,7 +408,7 @@ mod native {
                     return Err(mlua::Error::runtime("Too many open experimental browser tab handles for this plugin."));
                 }
                 let pending = admit_open(app, vm_id, &driver)?;
-                let handle = opencode_kit::browser_rpc::new_tab_id().replacen("tab_", "btab_", 1);
+                let handle = vcode_kit::browser_rpc::new_tab_id().replacen("tab_", "btab_", 1);
                 OWNED_TABS.with_borrow_mut(|tabs| {
                     tabs.insert(
                         handle.clone(),

@@ -1,19 +1,19 @@
-//! Desktop host adapter for `opencode-feature-restore` (`features/restore`).
+//! Desktop host adapter for `vcode-feature-restore` (`features/restore`).
 
-pub use opencode_feature_restore::*;
+pub use vcode_feature_restore::*;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment, Transcript};
-use opencode_servers::tabs::{ClosedTab, WindowDoc};
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_storage::{FlushReason, Lookup, Storage};
-use opencode_runtime::composer_mode::Mode;
-use opencode_ui::scroller::Place;
+use vcode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kit::client::PathAttachment;
+use vcode_kit::model::{Attachment, PromptComment, Transcript};
+use vcode_servers::tabs::{ClosedTab, WindowDoc};
+use vcode_kit::servers::{ServerKey, TabKey};
+use vcode_storage::{FlushReason, Lookup, Storage};
+use vcode_runtime::composer_mode::Mode;
+use vcode_ui::scroller::Place;
 use rune::{TextEdit, Tx};
 use serde_json::{Map, Value};
 

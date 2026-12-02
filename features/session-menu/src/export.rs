@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use vcode_i18n::t;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::host::{SessionMenuHost, on_server};
@@ -124,7 +124,7 @@ fn save(host: &mut dyn SessionMenuHost, tx: &mut Tx, target: ExportTarget, name:
 
 #[cfg(target_arch = "wasm32")]
 fn save(host: &mut dyn SessionMenuHost, _: &mut Tx, target: ExportTarget, name: String, json: String) {
-    match opencode_kit::client::save_download(&name, &json) {
+    match vcode_kit::client::save_download(&name, &json) {
         Ok(_) => saved(host, &target, &name),
         Err(e) => failed(host, &target, e),
     }

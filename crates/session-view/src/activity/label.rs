@@ -233,7 +233,7 @@ pub fn activity_with<'s>(steps: &[Step<'s>], script_steps: bool) -> Option<Activ
 
 /// Like [`activity_with`], reusing precomputed `work_events(steps)`.
 pub fn activity_with_work<'s>(steps: &[Step<'s>], work: &[Event], script_steps: bool) -> Option<Activity> {
-    use opencode_i18n::{plural, t};
+    use vcode_i18n::{plural, t};
     let mut counts = Counts::default();
     let mut fallback_scripts: Vec<&str> = Vec::new();
     let mut non_fallback_calls = false;
@@ -289,7 +289,7 @@ pub fn activity_with_work<'s>(steps: &[Step<'s>], work: &[Event], script_steps: 
         return Some(Activity {
             verb: events::verb_word(first.verb).to_owned(),
             chips: Vec::new(),
-            main: opencode_i18n::plural!("ui.timeline.event.shells", first.count),
+            main: vcode_i18n::plural!("ui.timeline.event.shells", first.count),
             others: launched[1..].to_vec(),
             other_chips: Vec::new(),
             other_chips_verb: None,

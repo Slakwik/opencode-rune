@@ -6,13 +6,13 @@
 
 use std::rc::Rc;
 
-use opencode_kit::model::{self, InboxItem};
-use opencode_ui::keymap::{Bind, LABEL as KEYMAP_LABEL, chips as keymap_chips};
+use vcode_kit::model::{self, InboxItem};
+use vcode_ui::keymap::{Bind, LABEL as KEYMAP_LABEL, chips as keymap_chips};
 use rune::{El, Icon, Key, KeyEvent, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::odometer::odometer;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_MED};
+use vcode_ui::odometer::odometer;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{UI, UI_MED};
 
 use super::QueueHost;
 use super::drag;
@@ -63,7 +63,7 @@ pub(crate) fn row_text(item: &InboxItem) -> String {
 pub(crate) fn row_files(item: &InboxItem) -> usize {
     let files = model::inbox_payload(&item.id).and_then(|p| p["files"].as_array().map(Vec::len)).unwrap_or(0);
     let files = files.max(model::user_files(&item.id).len()).max(item.files.len());
-    files + opencode_kit::mention::user_path_attachments(&item.id).len() + model::user_comments(&item.id).len()
+    files + vcode_kit::mention::user_path_attachments(&item.id).len() + model::user_comments(&item.id).len()
 }
 
 fn attachments_label(n: usize) -> String {
@@ -82,7 +82,7 @@ fn attachments_label(n: usize) -> String {
 /// a dock blocks the composer (`SessionQueuePanel hidden={blocked}`); it opens again after.
 pub fn panel<H: QueueHost + 'static>(host: &H, p: &Pal, session: &str, busy: bool) -> El {
     let rows = shown_rows(host, session);
-    let shell = col().key("queue").w_full().max_w(opencode_ui::style::dock_w()).clip_soft(0.0);
+    let shell = col().key("queue").w_full().max_w(vcode_ui::style::dock_w()).clip_soft(0.0);
     if rows.is_empty() {
         return shell.h(0.0);
     }
@@ -127,7 +127,7 @@ pub fn panel<H: QueueHost + 'static>(host: &H, p: &Pal, session: &str, busy: boo
     if n > 3 {
         tray = tray.child(row().key("queue-count").px(6.0).pt(4.0).pb(1.0).child(odometer(
             format!("queue-count-{session}"),
-            opencode_i18n::plural!("session.queue.count", n).to_uppercase(),
+            vcode_i18n::plural!("session.queue.count", n).to_uppercase(),
             n as f64,
             LABEL,
             p.muted,
@@ -144,7 +144,7 @@ pub fn panel<H: QueueHost + 'static>(host: &H, p: &Pal, session: &str, busy: boo
     } else {
         list
     };
-    shell.role("list").label_static(opencode_i18n::t!("rune.queue.label")).mb(-TUCK).child(tray.child(list))
+    shell.role("list").label_static(vcode_i18n::t!("rune.queue.label")).mb(-TUCK).child(tray.child(list))
 }
 
 /// "Queue ⌘⏎" (or "Steer ⌘⏎") beside the submit button while a turn runs and the composer holds
@@ -181,11 +181,11 @@ pub fn alternate_hint<H: QueueHost + 'static>(p: &Pal, room: f32, sm: bool, stee
     let hint = if has_queue {
         hint.help(word)
             .help_keys(Bind::SubmitAlternate.keycaps())
-            .help_row(opencode_i18n::t!("session.queue.first"))
+            .help_row(vcode_i18n::t!("session.queue.first"))
             .help_keys(Bind::SubmitFirst.keycaps())
             .help_above()
     } else if steer {
-        hint.help(opencode_i18n::t!("ui.promptInput.steerHint")).help_above()
+        hint.help(vcode_i18n::t!("ui.promptInput.steerHint")).help_above()
     } else {
         hint
     };
@@ -193,7 +193,7 @@ pub fn alternate_hint<H: QueueHost + 'static>(p: &Pal, room: f32, sm: bool, stee
 }
 
 fn alternate_hint_spec(room: f32, sm: bool, steer: bool) -> Option<(&'static str, Vec<String>)> {
-    let word = if steer { opencode_i18n::t!("ui.promptInput.steer") } else { opencode_i18n::t!("ui.promptInput.queue") };
+    let word = if steer { vcode_i18n::t!("ui.promptInput.steer") } else { vcode_i18n::t!("ui.promptInput.queue") };
     // Its padding and right margin, the word, and the keycaps 6 after it (`gap-1.5`), each
     // Desktop's neutral `Keybind` chip 2 apart (`keymap::chips`).
     let labels: Vec<String> = Bind::SubmitAlternate.keycaps().iter().map(|k| k.to_uppercase()).collect();
@@ -346,7 +346,7 @@ fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &QueueRow, ids: 
     let shown = match (r.pending || st.parked || st.editing, st.lifted) {
         (true, _) => Shown::Always,
         (false, true) => Shown::Never,
-        (false, false) if opencode_ui::style::hover_none() => Shown::Always,
+        (false, false) if vcode_ui::style::hover_none() => Shown::Always,
         (false, false) => Shown::OnHover,
     };
     let reveal = |e: El| match shown {
@@ -355,7 +355,7 @@ fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &QueueRow, ids: 
         Shown::OnHover => e.group_opacity(0.0, 1.0),
     };
     let color = if st.editing || r.pending { p.faint } else { p.text };
-    let steer_label = if busy { opencode_i18n::t!("session.queue.steer") } else { opencode_i18n::t!("session.queue.send") };
+    let steer_label = if busy { vcode_i18n::t!("session.queue.steer") } else { vcode_i18n::t!("session.queue.send") };
     let steer = row()
         .key("steer")
         .role("button")
@@ -384,7 +384,7 @@ fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &QueueRow, ids: 
     // Its tooltip shows only while the turn runs (`inactive={!working}`); row 0 also shows the
     // empty-composer `Mod+Enter` shortcut (`queue-panel.tsx:256-267`, `#63111`).
     let steer = if busy {
-        let s = steer.help(opencode_i18n::t!("session.queue.steerTooltip")).help_above();
+        let s = steer.help(vcode_i18n::t!("session.queue.steerTooltip")).help_above();
         if st.index == 0 { s.help_keys(Bind::SubmitAlternate.keycaps()) } else { s }
     } else {
         steer
@@ -422,15 +422,15 @@ fn queue_row<H: QueueHost + 'static>(p: &Pal, session: &str, r: &QueueRow, ids: 
     let words = reveal(line(p, r, words));
     let left = row().grow(1.0).shrink().min_w(0.0).gap(8.0).center_y().child(handle::<H>(p, session, &r.id, ids, st.index, st.changing || r.pending)).child(words);
     let actions = if r.pending {
-        row().key("actions").gap(4.0).center_y().child(opencode_ui::style::activity_ring_sized(p, 14.0))
+        row().key("actions").gap(4.0).center_y().child(vcode_ui::style::activity_ring_sized(p, 14.0))
     } else {
         let mut actions = reveal(row().key("actions").gap(4.0).center_y());
         if !st.editing {
             actions = actions
                 .child(steer.child(marker(format!("steer-{}", st.index))))
-                .child(icon_button::<H>(p, "undo", opencode_i18n::t!("session.queue.undo"), &UNDO, 24.0, 16.0, move |s| super::undo_queued(s, &su, &iu)).child(marker(format!("undo-{}", st.index))));
+                .child(icon_button::<H>(p, "undo", vcode_i18n::t!("session.queue.undo"), &UNDO, 24.0, 16.0, move |s| super::undo_queued(s, &su, &iu)).child(marker(format!("undo-{}", st.index))));
         }
-        let actions = actions.child(icon_button::<H>(p, "remove", opencode_i18n::t!("session.queue.remove"), &XMARK, 24.0, 16.0, move |s| super::withdraw(s, &sr, &ir)).child(marker(format!("remove-{}", st.index))));
+        let actions = actions.child(icon_button::<H>(p, "remove", vcode_i18n::t!("session.queue.remove"), &XMARK, 24.0, 16.0, move |s| super::withdraw(s, &sr, &ir)).child(marker(format!("remove-{}", st.index))));
         // While another change runs or a row is dragged, the actions wait
         // (`pointer-events-none`, `disabled`).
         if st.changing || st.dragging { actions.inert() } else { actions }
@@ -479,7 +479,7 @@ fn marker(key: String) -> El {
 fn handle<H: QueueHost + 'static>(p: &Pal, session: &str, id: &str, ids: &[String], index: usize, disabled: bool) -> El {
     let dot = || el().size(2.0, 2.0).fill(p.q.layer4);
     let column = || col().gap(2.25).child(dot()).child(dot()).child(dot());
-    let h = row().key("reorder").role("button").label_static(opencode_i18n::t!("session.queue.reorder")).padding(4.0).gap(2.0).child(column()).child(column()).child(marker(format!("reorder-{index}")));
+    let h = row().key("reorder").role("button").label_static(vcode_i18n::t!("session.queue.reorder")).padding(4.0).gap(2.0).child(column()).child(column()).child(marker(format!("reorder-{index}")));
     if disabled {
         return h;
     }

@@ -8,7 +8,7 @@ use rune_kit::shell::{TabItemStatus, TabOrientation};
 use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::tabs::groups::{self as tg, Color as Hue, Group, Kind, Mode, RenameEvent, drag};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 const CHIP: TextStyle = TextStyle::new(12.0, 500.0).lh(16.0).tracking(-0.04);
 const COUNT: TextStyle = TextStyle::new(11.0, 400.0).lh(16.0);

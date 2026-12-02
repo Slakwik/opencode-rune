@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- opencode-desktop.exe's manifest: runs as the user who started it, declares Windows 10 and
+<!-- vcode-desktop.exe's manifest: runs as the user who started it, declares Windows 10 and
      11, is per-monitor DPI aware from its first instruction (as winit makes it anyway), and loads
      common controls 6, which the uninstaller's task dialog needs. -->
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">

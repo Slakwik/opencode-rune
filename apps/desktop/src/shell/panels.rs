@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-panels` (`features/panels`).
+//! Desktop host adapter for `vcode-feature-panels` (`features/panels`).
 
-pub use opencode_feature_panels::*;
+pub use vcode_feature_panels::*;
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
-use opencode_ui::keymap::{Bind, Chord};
+use vcode_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
+use vcode_ui::keymap::{Bind, Chord};
 use rune::{Drag, El, Ime, KeyEvent, Tx};
 use rune_knobs::Knobs;
 use session_view::palette::Pal;
@@ -122,7 +122,7 @@ impl PanelsHost for App {
     }
 
     fn resolve_closed_icon(&self, key: &str, name: Option<&str>) -> &'static rune::Icon {
-        let Some(name) = name else { return opencode_feature_panels::icon_by_name(None) };
+        let Some(name) = name else { return vcode_feature_panels::icon_by_name(None) };
         let plugin = key.split_once(':').map_or("", |(p, _)| p);
         crate::plugin_host::icons::resolve(plugin, name)
     }
@@ -165,7 +165,7 @@ impl PanelsHost for App {
         let pickers = Tracked::untracked(&self.composer_ext.pickers);
         (
             crate::plugin_host::surfaces_version(self),
-            opencode_i18n::I18N.locale(),
+            vcode_i18n::I18N.locale(),
             crate::plugin_host::services::servers_version(self),
             crate::updater::revision_untracked(self),
             pickers.models.len(),
@@ -371,7 +371,7 @@ impl App {
 
     /// Whether session `sid`'s side panel is the one on the page (`AppEnv::panel_shows`).
     pub fn panel_shows(&self, sid: &str) -> bool {
-        opencode_kernel::AppEnv::panel_shows(self, sid)
+        vcode_kernel::AppEnv::panel_shows(self, sid)
     }
 
     pub fn side_open(&self) -> bool {
@@ -658,7 +658,7 @@ fn plugin_watched_stamp(app: &App) -> u64 {
         p.theme,
         p.generation,
         p.dark,
-        opencode_i18n::I18N.locale(),
+        vcode_i18n::I18N.locale(),
         crate::plugin_host::services::servers_version(app),
         app.plugins.window_blurred.get(),
         crate::updater::revision_untracked(app),
@@ -721,7 +721,7 @@ impl Feature<App> for PanelsFeature {
             .register_slot(&SIDE)
             .register_slot(&PLUGIN_WATCHED_STAMP);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.panel_menus")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.panel_menus")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     view::context_menus(s, p).into_iter().collect()
@@ -729,7 +729,7 @@ impl Feature<App> for PanelsFeature {
                 .above("overlay.line_comment_toolbar"),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.panel_drag")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.panel_drag")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     drag::layer(s, p).into_iter().collect()
@@ -740,7 +740,7 @@ impl Feature<App> for PanelsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "side",
-                opencode_i18n::key!("command.review.toggle"),
+                vcode_i18n::key!("command.review.toggle"),
                 crate::commands::order::SIDE,
                 |s, tx| s.toggle_side_region(tx),
             )

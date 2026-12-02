@@ -7,10 +7,10 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{self, Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::query::{Highlight, cycle};
+use vcode_kit::client::Server;
+use vcode_kit::model::{self, Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
+use vcode_search::query::{Highlight, cycle};
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{Key, KeyEvent, Latest, TextEdit, Tx, Waker};
 
@@ -48,7 +48,7 @@ impl HomeHold {
 }
 
 /// Object-safe host boundary for Home's session search state machine, lookup worker, and key navigation.
-pub trait HomeSearchHost: opencode_kernel::AppEnv {
+pub trait HomeSearchHost: vcode_kernel::AppEnv {
     fn home_search(&self) -> &HomeSearch;
     fn home_search_mut(&mut self) -> &mut HomeSearch;
 
@@ -429,7 +429,7 @@ pub fn home_search_results<'a>(host: &'a dyn HomeSearchHost, selected: Option<&P
     let mut records: Vec<&'a SessionInfo> = host
         .find_home_sessions(project_id, q, limit)
         .into_iter()
-        .filter(|(score, _, _)| *score >= opencode_search::SUBSTRING)
+        .filter(|(score, _, _)| *score >= vcode_search::SUBSTRING)
         .filter_map(|(_, _, id)| host.search_session(&id))
         .filter(|s| s.archived.is_none() && selected.is_none_or(|proj| host.session_in_project(s, proj)))
         .take(50)
@@ -437,7 +437,7 @@ pub fn home_search_results<'a>(host: &'a dyn HomeSearchHost, selected: Option<&P
     // Also match quiet-project sessions loaded by `project_sessions` outside the global index.
     if let Some(proj) = selected {
         let (scope, _) = host.home_search_scope();
-        let fold = opencode_search::SearchFold::for_query(q);
+        let fold = vcode_search::SearchFold::for_query(q);
         let needle = fold.fold(q);
         for s in host.home_search().project_sessions.sessions_for(&scope) {
             if records.len() >= 50 {

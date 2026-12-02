@@ -10,8 +10,8 @@
 //!   replayed an existing draft journal and restored open tabs.
 //! - Once dismissed (`×`, `Escape`, or `Open anyway`), stays `State::Dismissed`.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
+use vcode_i18n::t;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;
@@ -116,7 +116,7 @@ pub fn step(state: &mut State, event: Event) -> Option<Effect> {
     }
 }
 
-pub(crate) static CRASH_NOTICE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static CRASH_NOTICE: vcode_kernel::Slot<State> = vcode_kernel::Slot::new();
 
 pub fn note_skipped(state: &mut State, server: ServerKey, id: String, title: String) {
     let _ = step(state, Event::SkippedOnRestore(SkippedSession { server, id, title }));

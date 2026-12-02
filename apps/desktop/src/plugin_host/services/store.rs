@@ -1,5 +1,5 @@
 //! Store (values kept with the app, shared by every window), Contracts (delegated to
-//! `opencode_plugin_runtime::contracts`) and Console (the Studio output and command bar).
+//! `vcode_plugin_runtime::contracts`) and Console (the Studio output and command bar).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -165,7 +165,7 @@ fn value(lua: &Lua, vmx: &Rc<Vmx>, name: String, default: Value, per_session: bo
     let default = Data::from_lua(default, lua)?;
     let o = lua.create_table()?;
     let name: Rc<str> = name.into();
-    let ns: Rc<str> = opencode_storage::plugin_namespace(&plugin).into();
+    let ns: Rc<str> = vcode_storage::plugin_namespace(&plugin).into();
     let read = {
         let (plugin, ns, name, default) = (plugin.clone(), ns.clone(), name.clone(), default.clone());
         type ParsedCache = HashMap<Rc<str>, (u64, Data)>;
@@ -244,7 +244,7 @@ pub(crate) fn scope_session(app: &crate::App, session: &str) -> String {
 /// [`scope_session`], and whether the session's folder is known: it isn't while the server
 /// hasn't listed the session and no tab holds it, and the scope then names no folder.
 fn session_scope(app: &crate::App, session: &str) -> (String, bool) {
-    use opencode_kit::servers::key::{base64_url_encode, session_route_key, session_state_key};
+    use vcode_kit::servers::key::{base64_url_encode, session_route_key, session_state_key};
     if session.is_empty() {
         return (String::new(), true);
     }
@@ -265,12 +265,12 @@ pub(crate) fn session_text(plugin: &str, ns: &str, name: &str, session: &str, ke
 
 /// The generation of contract `id` (0 when nothing provides it).
 pub fn contract_generation(id: &str) -> u64 {
-    opencode_plugin_runtime::contracts::generation(id)
+    vcode_plugin_runtime::contracts::generation(id)
 }
 
 /// Forgets what plugin `owner`'s `kind` half provided from any VM but `keep`.
 pub fn withdraw_owner(owner: &str, kind: Kind, keep: Option<u64>) {
-    if opencode_plugin_runtime::contracts::withdraw_owner(owner, kind, keep) {
+    if vcode_plugin_runtime::contracts::withdraw_owner(owner, kind, keep) {
         crate::plugin_host::bump();
     }
 }
@@ -278,14 +278,14 @@ pub fn withdraw_owner(owner: &str, kind: Kind, keep: Option<u64>) {
 fn contracts(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     let v_vm = vmx.clone();
     let v_sig = vmx.clone();
-    opencode_plugin_runtime::contracts::build(
+    vcode_plugin_runtime::contracts::build(
         lua,
         t,
         vmx.half.id.clone(),
         vmx.half.kind,
         move || v_vm.vm.get(),
         move |lua, name| signal(lua, &v_sig, name),
-        opencode_plugin_runtime::contracts::Hooks {
+        vcode_plugin_runtime::contracts::Hooks {
             on_read: |id| cx::read(Dep::Contract(id.to_owned())),
             on_change: crate::plugin_host::bump,
             trace_on: crate::files::trace::on,

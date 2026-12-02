@@ -132,7 +132,7 @@ fn place_toolbar(
 }
 
 fn button_shell(p: &Pal) -> El {
-    let label = opencode_i18n::t!("ui.lineComment.add");
+    let label = vcode_i18n::t!("ui.lineComment.add");
     row()
         .key("line-comment-add")
         .role("button")
@@ -150,7 +150,7 @@ fn toolbar_shell(p: &Pal, button: El) -> El {
     row()
         .key("line-comment-toolbar")
         .role("toolbar")
-        .label_static(opencode_i18n::t!("ui.lineComment.actions"))
+        .label_static(vcode_i18n::t!("ui.lineComment.actions"))
         .keeps_text_selection()
         .padding(2.0)
         .radius(8.0)

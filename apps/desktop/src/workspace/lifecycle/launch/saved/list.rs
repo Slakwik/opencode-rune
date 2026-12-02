@@ -22,13 +22,13 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{BrowserGrant, Project, SessionInfo};
+use vcode_kit::model::{BrowserGrant, Project, SessionInfo};
 use serde_json::{Value, json};
 
 use crate::App;
 
 /// Desktop's global storage name: what every window shares, all of it in the boot record.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "rune.launch.list";
 const VERSION: u64 = 1;
 /// More root sessions than a first screen lists (the sidebar's Recent shows 30).
@@ -59,8 +59,8 @@ pub(crate) fn restore(s: &mut App) -> bool {
         return false;
     }
     let Some(saved) = crate::storage::json(GLOBAL, KEY).filter(|v| v["v"].as_u64() == Some(VERSION)) else { return false };
-    let projects = opencode_kit::model::parse_projects(&saved["projects"]);
-    let mut sessions = opencode_kit::model::parse_sessions(&saved["sessions"]);
+    let projects = vcode_kit::model::parse_projects(&saved["projects"]);
+    let mut sessions = vcode_kit::model::parse_sessions(&saved["sessions"]);
     if sessions.is_empty() {
         return false;
     }
@@ -102,7 +102,7 @@ pub(crate) fn save(s: &App) {
     crate::storage::set_json(GLOBAL, KEY, &value);
 }
 
-/// A session as the server lists it (`opencode_kit::model::parse_session` reads it back).
+/// A session as the server lists it (`vcode_kit::model::parse_session` reads it back).
 fn session_json(x: &SessionInfo) -> Value {
     let mut time = json!({ "created": x.created, "updated": x.updated });
     for (key, at) in [("idle", x.idle), ("viewed", x.viewed), ("busy", x.busy), ("archived", x.archived)] {
@@ -135,26 +135,26 @@ fn session_json(x: &SessionInfo) -> Value {
     v
 }
 
-/// A project as the server lists it (`opencode_kit::project::parse_project` reads it back, with
+/// A project as the server lists it (`vcode_kit::project::parse_project` reads it back, with
 /// what it keeps beside the list: its version control, sandboxes, name and start command).
 fn project_json(p: &Project) -> Value {
-    let meta = opencode_kit::model::project_meta(&p.id);
+    let meta = vcode_kit::model::project_meta(&p.id);
     let small = |url: &str| if url.len() <= ICON_MAX { url } else { "" }.to_owned();
     let mut v = json!({
         "id": p.id,
         "worktree": p.directory,
         "time": { "active": p.active },
         "icon": { "url": small(&p.icon.url), "override": small(&p.icon.override_url), "color": p.icon.color },
-        "sandboxes": opencode_kit::model::project_sandboxes(&p.id),
+        "sandboxes": vcode_kit::model::project_sandboxes(&p.id),
         "commands": { "start": meta.start },
     });
     if !meta.name.is_empty() {
         v["name"] = meta.name.into();
     }
     // `git`, or any other the server named: the list says only whether there is one.
-    if opencode_kit::model::project_git(&p.id) {
+    if vcode_kit::model::project_git(&p.id) {
         v["vcs"] = "git".into();
-    } else if opencode_kit::project::directory_vcs(&p.directory) == Some(true) {
+    } else if vcode_kit::project::directory_vcs(&p.directory) == Some(true) {
         v["vcs"] = "other".into();
     }
     v

@@ -101,8 +101,8 @@ async function main() {
 
   const versionSpec =
     args.version ||
-    process.env.OPENCODE_CLI_VERSION ||
-    tagForChannel(args.channel || process.env.OPENCODE_RUNE_BUILD_CHANNEL);
+    process.env.VCODE_CLI_VERSION ||
+    tagForChannel(args.channel || process.env.VCODE_BUILD_CHANNEL);
 
   const metaUrl = `https://registry.npmjs.org/${spec.pkg}/${encodeURIComponent(versionSpec)}`;
   console.error(`fetch-cli: resolving ${spec.pkg}@${versionSpec}`);

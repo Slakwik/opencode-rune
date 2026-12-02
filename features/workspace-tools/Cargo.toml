@@ -1,18 +1,18 @@
 [package]
-name = "opencode-feature-workspace-tools"
+name = "vcode-feature-workspace-tools"
 version = "0.0.1"
-description = "New worktree branch picker, per-folder rune client MCP hub, Home session search, and full-text storage search for OpenCode (Rune)"
+description = "New worktree branch picker, per-folder rune client MCP hub, Home session search, and full-text storage search for vcode"
 edition = "2024"
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-search = { path = "../../crates/opencode-search" }
-opencode-storage = { path = "../../crates/opencode-storage" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+vcode-i18n = { path = "../../crates/vcode-i18n" }
+vcode-kernel = { path = "../../crates/vcode-kernel" }
+vcode-kit = { path = "../../crates/vcode-kit" }
+vcode-search = { path = "../../crates/vcode-search" }
+vcode-storage = { path = "../../crates/vcode-storage" }
+vcode-ui = { path = "../../crates/vcode-ui" }
 rune.workspace = true
 rune-theme-opencode.workspace = true
 

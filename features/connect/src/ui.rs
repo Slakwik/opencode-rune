@@ -4,8 +4,8 @@
 use rune::{Color, Cx, El, Icon, TextStyle, Transition, col, el, icon, row, text};
 use rune_kit::{Badge, Button, ButtonVariant, Loader};
 use rune_theme_opencode::provider_icons;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::dialog::DialogSize;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
 
 use crate::ConnectHost;
 
@@ -17,7 +17,7 @@ pub(crate) const BODY_MED: TextStyle = TextStyle::new(13.0, 530.0).lh(20.0).trac
 pub(crate) const LABEL: TextStyle = TextStyle::new(13.0, 530.0).lh(16.0).tracking(-0.04);
 
 /// `opencode-logo.tsx`: OpenCode's mark, which Desktop draws for the `opencode` provider.
-pub(crate) static OPENCODE_LOGO: Icon = Icon {
+pub(crate) static VCODE_LOGO: Icon = Icon {
     name: "opencode-logo",
     view: 16.0,
     body: r#"<g transform="translate(1.2 1.2) scale(0.85)"><path opacity="0.2" d="M11.1999 12.8H4.79993V6.40002H11.1999V12.8Z" fill="currentColor"/><path d="M11.2 3.2H4.79998V12.8H11.2V3.2ZM14.4 16H1.59998V0H14.4V16Z" fill="currentColor"/></g>"#,
@@ -60,16 +60,16 @@ pub(crate) fn status_row(p: &Pal, key: &str, label: &str) -> El {
 /// id (less a `console-` prefix), else Desktop's custom provider mark.
 pub(crate) fn provider_mark(id: &str, color: Color) -> El {
     if id == "opencode" {
-        return icon(&OPENCODE_LOGO, 16.0).color(color);
+        return icon(&VCODE_LOGO, 16.0).color(color);
     }
     if id == "google-ai-plan" {
-        return icon(&opencode_ui::provider_mark::GOOGLE_AI_PLAN, 16.0).color(color);
+        return icon(&vcode_ui::provider_mark::GOOGLE_AI_PLAN, 16.0).color(color);
     }
     let bare = id.strip_prefix("console-").unwrap_or(id);
     let mark = [id, bare].into_iter().filter(|i| *i != "synthetic").find_map(provider_icons::named);
     match mark {
         Some(m) => icon(m, 16.0).color(color),
-        None => icon(&opencode_ui::provider_mark::CUSTOM, 16.0),
+        None => icon(&vcode_ui::provider_mark::CUSTOM, 16.0),
     }
 }
 
@@ -138,5 +138,5 @@ pub(crate) fn modal(key: &str, p: &Pal, dialog: El, top: Option<f32>) -> Vec<El>
 
 /// How searches fold in the interface's language: Turkish and Azerbaijani fold `I` to `ı`.
 pub(crate) fn search_fold() -> rune_kit::search::Fold {
-    rune_kit::search::Fold::for_language(opencode_i18n::locale().tag())
+    rune_kit::search::Fold::for_language(vcode_i18n::locale().tag())
 }

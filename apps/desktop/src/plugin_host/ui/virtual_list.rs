@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use mlua::{Function, Lua, Table, Value};
-use opencode_kernel::Slot;
+use vcode_kernel::Slot;
 use rune::Tx;
 
 use crate::App;

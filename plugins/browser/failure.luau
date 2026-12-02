@@ -2,7 +2,7 @@
 -- Plain-language load and command failures matching upstream
 -- `packages/gui-plugins/src/browser/failure.ts` and `failure-view.tsx`.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local failure = {}
 

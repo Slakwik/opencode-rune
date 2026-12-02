@@ -4,7 +4,7 @@
 
 use std::collections::HashSet;
 
-use opencode_ui::focus::FocusExt as _;
+use vcode_ui::focus::FocusExt as _;
 use rune::{Align, El, Key, KeyEvent, Side, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 
@@ -180,12 +180,12 @@ pub(super) fn lead_header<S: PickerHost>(
     item: &Item,
     first_row_key: Option<String>,
 ) -> El {
-    let provider_name = opencode_i18n::t!("provider.connect.opencode.name");
+    let provider_name = vcode_i18n::t!("provider.connect.opencode.name");
     let accounts_open = matches!(s.pickers().header_menu, HeaderMenu::Accounts { .. });
     let go_open = matches!(s.pickers().header_menu, HeaderMenu::GoUsage { .. });
     let account_el = match info.accounts.first() {
         Some(active) => {
-            let aria = opencode_i18n::t!("dialog.model.account.title", provider = provider_name, account = active.label.as_str());
+            let aria = vcode_i18n::t!("dialog.model.account.title", provider = provider_name, account = active.label.as_str());
             let mut btn = row()
                 .key("model-dialog-account")
                 .role("button")
@@ -267,7 +267,7 @@ pub(super) fn lead_header<S: PickerHost>(
 }
 
 fn plan_badge(p: &Pal) -> El {
-    row().key("plan-go-wrap").px(2.0).child(pop::badge(p, opencode_i18n::t!("dialog.model.plan.go")))
+    row().key("plan-go-wrap").px(2.0).child(pop::badge(p, vcode_i18n::t!("dialog.model.plan.go")))
 }
 
 /// Popover layer for the active header menu (Account switcher or Go usage meter), rendered above
@@ -280,7 +280,7 @@ pub(super) fn header_menu_layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
             if info.accounts.is_empty() {
                 return Vec::new();
             }
-            let scrim = opencode_ui::popover::scrim::<S>(s.knobs(), "model-account-scrim", |s: &mut S, tx: &mut Tx| {
+            let scrim = vcode_ui::popover::scrim::<S>(s.knobs(), "model-account-scrim", |s: &mut S, tx: &mut Tx| {
                 dispatch_header_menu(s, HeaderMenuEvent::Close, tx);
             });
             let surface = account_menu_surface::<S>(p, &info, active);
@@ -289,7 +289,7 @@ pub(super) fn header_menu_layer<S: PickerHost>(s: &S, p: &Pal) -> Vec<El> {
         }
         HeaderMenu::GoUsage { active } => {
             let Some(go) = info.go_usage.as_ref() else { return Vec::new() };
-            let scrim = opencode_ui::popover::scrim::<S>(s.knobs(), "go-meter-scrim", |s: &mut S, tx: &mut Tx| {
+            let scrim = vcode_ui::popover::scrim::<S>(s.knobs(), "go-meter-scrim", |s: &mut S, tx: &mut Tx| {
                 dispatch_header_menu(s, HeaderMenuEvent::Close, tx);
             });
             let surface = go_meter::popover::<S>(p, go, s.picker_now_ms(), active == Some(0));
@@ -306,7 +306,7 @@ fn account_menu_surface<S: PickerHost>(p: &Pal, info: &WorkspaceHeaderInfo, acti
     let mut body = col().key("account-menu-body").w_full().py(MENU.inset);
     body = body.child(
         row().key("account-group-label").h(20.0).w_full().px(12.0).center_y()
-            .child(text(opencode_i18n::t!("settings.providers.account.group").to_owned()).font(pop::HEADER).color(p.faint)),
+            .child(text(vcode_i18n::t!("settings.providers.account.group").to_owned()).font(pop::HEADER).color(p.faint)),
     );
     for (idx, account) in sorted.into_iter().enumerate() {
         let is_active = account.id == current_id;
@@ -317,7 +317,7 @@ fn account_menu_surface<S: PickerHost>(p: &Pal, info: &WorkspaceHeaderInfo, acti
             .checked(is_active)
             .active(active == Some(idx));
         if info.has_go && is_active {
-            opt = opt.after(pop::badge(p, opencode_i18n::t!("dialog.model.plan.go")));
+            opt = opt.after(pop::badge(p, vcode_i18n::t!("dialog.model.plan.go")));
         }
         body = body.child(pop::option::<S>(
             p,
@@ -338,7 +338,7 @@ fn account_menu_surface<S: PickerHost>(p: &Pal, info: &WorkspaceHeaderInfo, acti
         .child(pop::option::<S>(
             p,
             MENU,
-            pop::Opt::new("account-add", opencode_i18n::t!("settings.providers.account.add")).active(active == Some(count)),
+            pop::Opt::new("account-add", vcode_i18n::t!("settings.providers.account.add")).active(active == Some(count)),
             move |s: &mut S| s.pickers_mut().header_menu.hover(count),
             |s: &mut S, tx: &mut Tx| {
                 tx.instant();
@@ -349,7 +349,7 @@ fn account_menu_surface<S: PickerHost>(p: &Pal, info: &WorkspaceHeaderInfo, acti
         .child(pop::option::<S>(
             p,
             MENU,
-            pop::Opt::new("account-manage", opencode_i18n::t!("dialog.model.account.manage")).active(active == Some(count + 1)),
+            pop::Opt::new("account-manage", vcode_i18n::t!("dialog.model.account.manage")).active(active == Some(count + 1)),
             move |s: &mut S| s.pickers_mut().header_menu.hover(count + 1),
             |s: &mut S, tx: &mut Tx| {
                 tx.instant();
@@ -357,7 +357,7 @@ fn account_menu_surface<S: PickerHost>(p: &Pal, info: &WorkspaceHeaderInfo, acti
                 s.picker_connect_opencode(true, tx);
             },
         ));
-    pop::surface::<S>(p, MENU, "model-account-menu", opencode_i18n::t!("settings.providers.account.group"))
+    pop::surface::<S>(p, MENU, "model-account-menu", vcode_i18n::t!("settings.providers.account.group"))
         .min_w(180.0)
         .px(MENU.inset)
         .child(body)
@@ -485,7 +485,7 @@ pub(super) fn apply_workspace_grouping(pk: &Pickers, items: Vec<Item>) -> Vec<It
                         row.workspace = Some(role);
                         row.workspace_badge = badge.clone();
                         if mg == "opencode-go" && role == WorkspaceRole::Sub {
-                            row.heading = opencode_i18n::t!("dialog.model.group.go").to_owned();
+                            row.heading = vcode_i18n::t!("dialog.model.group.go").to_owned();
                         } else {
                             row.heading = group.short_name(&row.heading).to_owned();
                         }

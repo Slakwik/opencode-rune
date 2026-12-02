@@ -46,8 +46,8 @@ use std::rc::Rc;
 use mlua::{Function, Lua, MultiValue, Table, Value};
 use rune_luau::Host;
 
-pub use opencode_plugin_runtime::luau::{json_to_data, json_to_lua, map};
-pub(super) use opencode_plugin_runtime::luau::{method, record, snapshot};
+pub use vcode_plugin_runtime::luau::{json_to_data, json_to_lua, map};
+pub(super) use vcode_plugin_runtime::luau::{method, record, snapshot};
 
 use super::cx::{self, Dep};
 use super::plugin::{Half, Kind};
@@ -70,7 +70,7 @@ const WINDOW_ONLY: &[&str] = &["Popover", "Dialog", "Menu", "Layout", "Links", "
 /// App-half-only services.
 const APP_ONLY: &[&str] = &["Askpass"];
 
-pub use opencode_plugin_runtime::contribs::Held;
+pub use vcode_plugin_runtime::contribs::Held;
 
 /// Lets go of what a half's VMs other than `keep_vm` started or hold: processes, display locks
 /// and prompt endpoints (the half turned off, failed or reloaded).
@@ -96,11 +96,11 @@ pub fn reap(half: &Half, keep_vm: Option<u64>) {
 
 /// `ctx:GetService(name)`, built once per VM.
 pub fn get(lua: &Lua, vmx: &Rc<Vmx>, name: &str) -> mlua::Result<Value> {
-    let cache: Table = match lua.named_registry_value::<Option<Table>>("opencode.services")? {
+    let cache: Table = match lua.named_registry_value::<Option<Table>>("vcode.services")? {
         Some(t) => t,
         None => {
             let t = lua.create_table()?;
-            lua.set_named_registry_value("opencode.services", &t)?;
+            lua.set_named_registry_value("vcode.services", &t)?;
             t
         }
     };
@@ -176,7 +176,7 @@ pub fn asyncs(host: &Host<'_>, t: &Table, half: &Rc<Half>) -> mlua::Result<()> {
 /// Adds the async function `name` (made in [`asyncs`]) as method `method` of `t`.
 pub(super) fn async_method(lua: &Lua, vmx: &Rc<Vmx>, t: &Table, method: &str, name: &str) -> mlua::Result<()> {
     let f: Function = vmx.asyncs.raw_get(name)?;
-    let wrap: Function = opencode_plugin_runtime::chunk::load(lua, "local f = ... ; return function(_, ...) return f(...) end").call(f)?;
+    let wrap: Function = vcode_plugin_runtime::chunk::load(lua, "local f = ... ; return function(_, ...) return f(...) end").call(f)?;
     t.raw_set(method, wrap)
 }
 
@@ -361,7 +361,7 @@ pub fn dep_version(app: &App, dep: &Dep) -> u64 {
         Dep::LayoutScroll(plugin, key) => ui::scroll_version(app, plugin, key).hash(&mut h),
         Dep::SplitPane(key) => super::ui::split_pane::dep_version(app, key).hash(&mut h),
         Dep::Narrow => ui::narrow(app).hash(&mut h),
-        Dep::Locale => opencode_i18n::locale().id().hash(&mut h),
+        Dep::Locale => vcode_i18n::locale().id().hash(&mut h),
         Dep::ReducedMotion => (*app.appearance_state.reduced_motion).hash(&mut h),
         Dep::HostWindowCount => crate::windows::host_window_count().hash(&mut h),
         Dep::Tooltip(key) => super::ui::tooltip::dep_version(app, key).hash(&mut h),

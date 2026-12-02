@@ -25,7 +25,7 @@ const RADIUS: f32 = 8.0;
 
 /// Whether `c` joins a run of file tools: an edit, write or patch that didn't fail.
 pub fn is_file_tool(c: &Call) -> bool {
-    *c.status != opencode_kit::model::ToolStatus::Error && matches!(c.name, "edit" | "multiedit" | "write" | "patch" | "apply_patch")
+    *c.status != vcode_kit::model::ToolStatus::Error && matches!(c.name, "edit" | "multiedit" | "write" | "patch" | "apply_patch")
 }
 
 /// Whether file tool `c` draws a bordered file card (0 pt vertical overhang) rather than its
@@ -194,9 +194,9 @@ fn group_with<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, calls: &[Call], open: bo
     if items.is_empty() {
         // Nothing changed yet: the first tool's title alone, its file count to come.
         let title = match first.name {
-            "edit" | "multiedit" => opencode_i18n::t!("ui.messagePart.title.edit"),
-            "write" => opencode_i18n::t!("ui.messagePart.title.write"),
-            _ => opencode_i18n::t!("ui.tool.patch"),
+            "edit" | "multiedit" => vcode_i18n::t!("ui.messagePart.title.edit"),
+            "write" => vcode_i18n::t!("ui.messagePart.title.write"),
+            _ => vcode_i18n::t!("ui.tool.patch"),
         };
         let pending = calls.iter().find(|c| super::busy(c.status, cx.live)).unwrap_or(first);
         let d = Display::of(s, cx, pending, false);
@@ -345,8 +345,8 @@ fn file_item<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, group: &str, item: &Item,
 fn change(p: &Pal, item: &Item) -> Option<El> {
     let word = |w: &'static str, c| Some(text(w).key("change").font(UI_MED.lh(19.5)).color(c));
     match item.kind() {
-        Kind::Add => word(opencode_i18n::t!("ui.patch.action.created"), p.diff.add_icon),
-        Kind::Delete => word(opencode_i18n::t!("ui.patch.action.deleted"), p.diff.del_icon),
+        Kind::Add => word(vcode_i18n::t!("ui.patch.action.created"), p.diff.add_icon),
+        Kind::Delete => word(vcode_i18n::t!("ui.patch.action.deleted"), p.diff.del_icon),
         Kind::Update => {
             let (a, d) = item.counts();
             (a > 0 || d > 0).then(|| {
@@ -380,8 +380,8 @@ pub fn counts_row<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, key: String, file: &
     let word = |w: &'static str, c| text(w).key("change").font(COUNTS).color(c);
     let (a, d) = (crate::activity::rules::count(&file["additions"]), crate::activity::rules::count(&file["deletions"]));
     let change = match file["status"].as_str() {
-        Some("added") => Some(word(opencode_i18n::t!("ui.patch.action.created"), p.diff.add_text)),
-        Some("deleted") => Some(word(opencode_i18n::t!("ui.patch.action.deleted"), p.diff.del_text)),
+        Some("added") => Some(word(vcode_i18n::t!("ui.patch.action.created"), p.diff.add_text)),
+        Some("deleted") => Some(word(vcode_i18n::t!("ui.patch.action.deleted"), p.diff.del_text)),
         _ if a > 0 || d > 0 => Some(
             row().key("change").dir(rune::Direction::Ltr).gap(8.0).center_y()
                 .children((a > 0).then(|| text(format!("+{a}")).dir(rune::Direction::Ltr).font(COUNTS).color(p.diff.add_text)))

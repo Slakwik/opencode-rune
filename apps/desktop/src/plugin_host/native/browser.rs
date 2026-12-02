@@ -227,7 +227,7 @@ pub fn build(lua: &Lua, vmx: &std::rc::Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     cookies::service_methods(lua, vmx, t)?;
     extensions::service_methods(lua, vmx, t)?;
     let raw: Function = vmx.asyncs.raw_get("Browser.OpenAsync")?;
-    let open: Function = opencode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self, spec) local id = raw(spec) return if id then self:Get(id) else nil end").set_name("=Browser:OpenAsync").call(raw)?;
+    let open: Function = vcode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self, spec) local id = raw(spec) return if id then self:Get(id) else nil end").set_name("=Browser:OpenAsync").call(raw)?;
     t.raw_set("OpenAsync", open)?;
     lazy_signals(lua, vmx, t, "Browser", &["Changed", "Picked", "SiteBack", "AddressSelectionChanged", "ImportSite"])
 }
@@ -250,7 +250,7 @@ pub fn asyncs(host: &Host<'_>, t: &Table) -> mlua::Result<()> {
 #[cfg(not(target_arch = "wasm32"))]
 fn open(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
     let (spec,): (Value,) = mlua::FromLuaMulti::from_lua_multi(a, lua)?;
-    let spec: opencode_plugin_spec::BrowserOpenSpec = mlua::FromLua::from_lua(spec, lua).and_then(|d: Data| d.decode().map_err(mlua::Error::runtime))?;
+    let spec: vcode_plugin_spec::BrowserOpenSpec = mlua::FromLua::from_lua(spec, lua).and_then(|d: Data| d.decode().map_err(mlua::Error::runtime))?;
     let scope = scope::TabScope::capture(lua);
     with_app("Browser:OpenAsync", |app| {
         app.later(Box::new(move |s: &mut App, tx: &mut Tx| {
@@ -314,8 +314,8 @@ fn open(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> {
 #[cfg(not(target_arch = "wasm32"))]
 fn not_running(status: &EngineStatus) -> String {
     match status {
-        EngineStatus::Unsupported => "The browser isn't available on this platform yet in OpenCode (Rune)".to_owned(),
-        EngineStatus::NotInstalled | EngineStatus::Downloading { .. } | EngineStatus::Verifying | EngineStatus::Paused(_) => "Browser engine isn't installed yet in OpenCode (Rune)".to_owned(),
+        EngineStatus::Unsupported => "The browser isn't available on this platform yet in vcode".to_owned(),
+        EngineStatus::NotInstalled | EngineStatus::Downloading { .. } | EngineStatus::Verifying | EngineStatus::Paused(_) => "Browser engine isn't installed yet in vcode".to_owned(),
         EngineStatus::Failed(err) => format!("Browser engine failed to start: {err}"),
         _ => "Browser engine is still starting; try again in a moment".to_owned(),
     }
@@ -343,11 +343,11 @@ fn engine(app: &App) -> (&'static str, Option<String>) {
 /// A `BrowserTab` for page `id`.
 #[cfg(not(target_arch = "wasm32"))]
 fn tab(lua: &Lua, id: u64) -> mlua::Result<Table> {
-    let methods = match lua.named_registry_value::<Option<Table>>("opencode.browser.tab")? {
+    let methods = match lua.named_registry_value::<Option<Table>>("vcode.browser.tab")? {
         Some(m) => m,
         None => {
             let m = tab_methods(lua)?;
-            lua.set_named_registry_value("opencode.browser.tab", &m)?;
+            lua.set_named_registry_value("vcode.browser.tab", &m)?;
             m
         }
     };
@@ -552,7 +552,7 @@ fn tab_methods(lua: &Lua) -> mlua::Result<Table> {
     m.raw_set(
         "Show",
         lua.create_function(|lua, (this, options): (Table, Value)| {
-            let o: opencode_plugin_spec::BrowserShowOptions = if options.is_nil() { Default::default() } else { mlua::FromLua::from_lua(options, lua).and_then(|d: Data| d.decode().map_err(mlua::Error::runtime))? };
+            let o: vcode_plugin_spec::BrowserShowOptions = if options.is_nil() { Default::default() } else { mlua::FromLua::from_lua(options, lua).and_then(|d: Data| d.decode().map_err(mlua::Error::runtime))? };
             let scope = scope::TabScope::capture(lua);
             later(lua, &this, "BrowserTab:Show", move |s, id, _| {
                 let Some(sid) = scope.target_session(s, o.session_id.as_deref()) else { return };
@@ -574,7 +574,7 @@ fn tab_methods(lua: &Lua) -> mlua::Result<Table> {
         Some(vmx) => vmx.asyncs.raw_get("BrowserTab.DevtoolsAsync")?,
         None => return Err(mlua::Error::runtime("the plugin host isn't set up")),
     };
-    let call: Function = opencode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self, method, params, target) local r = raw(self.Id, method, params, target) if r and r.error then error(r.error, 0) end return if r then r.result else nil end")
+    let call: Function = vcode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self, method, params, target) local r = raw(self.Id, method, params, target) if r and r.error then error(r.error, 0) end return if r then r.result else nil end")
         .set_name("=BrowserTab:DevtoolsAsync")
         .call(raw)?;
     m.raw_set("DevtoolsAsync", call)?;
@@ -582,7 +582,7 @@ fn tab_methods(lua: &Lua) -> mlua::Result<Table> {
         Some(vmx) => vmx.asyncs.raw_get("BrowserTab.SiteCookiesAsync")?,
         None => return Err(mlua::Error::runtime("the plugin host isn't set up")),
     };
-    let call: Function = opencode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self) local r = raw(self.Id) if r and r.error then error(r.error, 0) end local res = if r then r.result else nil return if type(res) == 'table' and type(res.cookies) == 'number' then res.cookies else 0 end")
+    let call: Function = vcode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self) local r = raw(self.Id) if r and r.error then error(r.error, 0) end local res = if r then r.result else nil return if type(res) == 'table' and type(res.cookies) == 'number' then res.cookies else 0 end")
         .set_name("=BrowserTab:SiteCookiesAsync")
         .call(raw)?;
     m.raw_set("SiteCookiesAsync", call)?;
@@ -590,7 +590,7 @@ fn tab_methods(lua: &Lua) -> mlua::Result<Table> {
         Some(vmx) => vmx.asyncs.raw_get("BrowserTab.ClearSiteAsync")?,
         None => return Err(mlua::Error::runtime("the plugin host isn't set up")),
     };
-    let call: Function = opencode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self) local r = raw(self.Id) if r and r.error then error(r.error, 0) end end")
+    let call: Function = vcode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self) local r = raw(self.Id) if r and r.error then error(r.error, 0) end end")
         .set_name("=BrowserTab:ClearSiteAsync")
         .call(raw)?;
     m.raw_set("ClearSiteAsync", call)?;
@@ -598,7 +598,7 @@ fn tab_methods(lua: &Lua) -> mlua::Result<Table> {
         Some(vmx) => vmx.asyncs.raw_get("BrowserTab.ReadFileAsync")?,
         None => return Err(mlua::Error::runtime("the plugin host isn't set up")),
     };
-    let call: Function = opencode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self, fileId) local r = raw(self.Id, fileId) if r and r.error then error(r.error, 0) end return r end")
+    let call: Function = vcode_plugin_runtime::chunk::load(lua, "local raw = ... return function(self, fileId) local r = raw(self.Id, fileId) if r and r.error then error(r.error, 0) end return r end")
         .set_name("=BrowserTab:ReadFileAsync")
         .call(raw)?;
     m.raw_set("ReadFileAsync", call)?;

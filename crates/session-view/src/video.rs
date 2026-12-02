@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::{Rc, Weak};
 
-use opencode_ui::video_overlay::{self, Effect, Event as OverlayEvent, Overlay};
+use vcode_ui::video_overlay::{self, Effect, Event as OverlayEvent, Overlay};
 use pulldown_cmark::{Event, Options, Parser, Tag};
 use rune::{Direction, El, Player, PlayerState, Tx, col, el, icon, row, text};
 
@@ -156,7 +156,7 @@ impl Clips {
     fn render_clip<S: TimelineHost>(&self, p: &Pal, at: usize, href: &str, name: &str, clip: Rc<Clip>) -> El {
         if clip.face() == Face::Failed {
             let target = href.to_owned();
-            let label = opencode_i18n::t!("common.open");
+            let label = vcode_i18n::t!("common.open");
             return el().key(format!("clip-{at}")).role("button").focusable(true)
                 .label(format!("{label}: {name}")).child(text(label).font(crate::style::UI).color(p.muted))
                 .on_press_tx(move |s: &mut S, tx| {
@@ -188,7 +188,7 @@ impl Clips {
         if let Some(clip) = resolved {
             return self.render_clip::<S>(p, *at, href, name, clip);
         }
-        let play = opencode_i18n::t!("rune.video.playInline");
+        let play = vcode_i18n::t!("rune.video.playInline");
         let shown_path = middle_truncate(display_path, 56);
         let click_href = href.clone();
         row()
@@ -286,7 +286,7 @@ fn has_visible_markdown(slice: &str, ref_defs: &str) -> bool {
 
 pub(crate) fn reply<S: TimelineHost>(s: &S, p: &Pal, row_key: &str, src: &str, streaming: bool, render: impl Fn(Range<usize>, &str) -> El) -> Option<El> {
     // During streaming the final paragraph may still acquire more prose.
-    if streaming || !src.contains('[') || !opencode_kit::path::mentions_video(src) { return None; }
+    if streaming || !src.contains('[') || !vcode_kit::path::mentions_video(src) { return None; }
     let parser = Parser::new_ext(src, Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS);
     let ref_defs = format_reference_defs(parser.reference_definitions());
     let mut depth = 0;

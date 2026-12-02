@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The macOS link of opencode-desktop with the functions a launch runs laid out first and together,
+# The macOS link of vcode-desktop with the functions a launch runs laid out first and together,
 # so a launch whose exe is not in memory reads few pages of it. Cargo calls this as the linker
 # (build-app.sh sets CARGO_TARGET_<TRIPLE>_LINKER); so are the app's code libraries when a build
 # has them (see below); every other link goes to cc untouched.
@@ -13,7 +13,7 @@
 #
 # Beside the exe it writes <exe>.link-order.txt: how many of the listed functions this build has.
 set -uo pipefail
-list=${OPENCODE_RUNE_ORDER_LIST:-}
+list=${VCODE_ORDER_LIST:-}
 
 # rustc passes a long command line as @file: one argument a line, in double quotes.
 args=()
@@ -44,9 +44,9 @@ done
 link=("$@")
 keep=
 case "$(basename "${out:-none}")" in
-  opencode-desktop | opencode_desktop-*) ;;
+  vcode-desktop | vcode_desktop-*) ;;
   libopencode_layer_*.dylib)
-    # One of the app's code libraries (build-app.sh, OPENCODE_RUNE_LAYERS). rustc exports a
+    # One of the app's code libraries (build-app.sh, VCODE_LAYERS). rustc exports a
     # library's Rust names only, but a higher library also calls the C code linked into this one
     # (Luau, SQLite, zstd: generic Rust wrappers are compiled where they are used). So every global
     # name is exported (rustc's list is dropped), and c-names.py has the archives with C code loaded

@@ -11,10 +11,10 @@ Most UI features belong in `plugins/*` (Luau).
 
 ```sh
 # Debug build (or use scripts/dev-fast.{sh,ps1}, which pass --live --plugin-hot)
-opencode-desktop --live --plugin-hot
+vcode-desktop --live --plugin-hot
 
 # Prebuilt release binary watching a local plugins/ folder
-opencode-desktop --live --plugin-dir ./plugins --plugin-hot
+vcode-desktop --live --plugin-dir ./plugins --plugin-hot
 ```
 
 **Across multiple machines:** build once (or pull a dev build), sync only `plugins/` across machines, and launch with `--live --plugin-dir <path> --plugin-hot`. Zero Rust compiles on remote machines.
@@ -27,7 +27,7 @@ Skip Vello, BetterOffice, ~6 MB of Office font packs (`office`), and the standal
 # macOS / Linux
 scripts/dev-fast.sh
 scripts/dev-fast.sh --server http://127.0.0.1:4096
-OPENCODE_DEV_OFFICE=1 scripts/dev-fast.sh          # opt back into Word/Excel/PPT previews
+VCODE_DEV_OFFICE=1 scripts/dev-fast.sh          # opt back into Word/Excel/PPT previews
 ```
 
 ```powershell
@@ -37,7 +37,7 @@ pwsh scripts/dev-fast.ps1 --server http://127.0.0.1:4096
 pwsh scripts/dev-fast.ps1 -Office                  # opt back into Word/Excel/PPT previews
 ```
 
-Dev dependencies compile at `opt-level = 1` with `debug = false`, keeping full `opt-level = 3` only on the frame-hot crates (`project-icon`, `rune`, `parley_engine`, `image`, `flate2`, `crc32fast`, `opencode-search`, `memchr`).
+Dev dependencies compile at `opt-level = 1` with `debug = false`, keeping full `opt-level = 3` only on the frame-hot crates (`project-icon`, `rune`, `parley_engine`, `image`, `flate2`, `crc32fast`, `vcode-search`, `memchr`).
 
 ## 3. Profile matrix
 

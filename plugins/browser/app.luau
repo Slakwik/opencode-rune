@@ -5,7 +5,7 @@
 -- each other. Windows read the list from the store and change it through the `browser.history`
 -- contract.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local history = require("./history")
 
 return plugin.defineApp(function(ctx)

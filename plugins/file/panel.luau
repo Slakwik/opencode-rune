@@ -4,7 +4,7 @@
 -- review; beside it the open file. With the sidebar shut, a toolbar with the name and Open in;
 -- the Open file launcher keeps the sidebar open and shows what to do in place of a file.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local panel = {}
 

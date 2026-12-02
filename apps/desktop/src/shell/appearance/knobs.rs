@@ -12,7 +12,7 @@ pub use session_view::dock::knobs::{ARRIVE, ARRIVE_SLIDE, FACE_IN, FACE_RISE, FA
 pub use session_view::knobs::*;
 
 #[allow(unused_imports)]
-pub use opencode_feature_subagents::{CAPSULE_FILL, CAPSULE_RING};
+pub use vcode_feature_subagents::{CAPSULE_FILL, CAPSULE_RING};
 
 /// The window's animation clock (Desktop's `motionGlobals.speed`): below 1 every animation runs
 /// slower. The debug bar's SPEED cell steps it through 0.5x and 0.25x.

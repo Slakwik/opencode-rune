@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-updater` (`features/updater`).
+//! Desktop host adapter for `vcode-feature-updater` (`features/updater`).
 //!
 //! Keeps `build_channel`, `build_version`, and `build_commit` (including the `.rdata`
-//! `OPENCODE_RUNE_BUILD_STAMP` provenance record) inside `apps/desktop` so release
+//! `VCODE_BUILD_STAMP` provenance record) inside `apps/desktop` so release
 //! verification reads the desktop crate's own build environment. On `wasm32`, the native
 //! self-updater crate is omitted and the Luau `Updater` service reports no updater.
 
 #[cfg(not(target_arch = "wasm32"))]
-pub use opencode_feature_updater::{
+pub use vcode_feature_updater::{
     BuildInfo, StateView, Updater, UpdaterConfig, UpdaterHost, finish_quit, handoff_quit,
     installs_on_quit, poll, poll_owed, shared_enabled,
 };
@@ -17,7 +17,7 @@ pub fn shared_enabled() -> bool {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{Feature, KernelBuilder};
+use vcode_kernel::{Feature, KernelBuilder};
 use rune_luau::{Completer, Data};
 
 use crate::App;
@@ -40,7 +40,7 @@ fn state_to_data(view: StateView) -> Data {
 pub fn state_data(s: &App) -> Data {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        opencode_feature_updater::state_view(s).map_or(Data::Nil, state_to_data)
+        vcode_feature_updater::state_view(s).map_or(Data::Nil, state_to_data)
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -52,7 +52,7 @@ pub fn state_data(s: &App) -> Data {
 /// `Updater:CheckAsync()`: checks now and completes `done` with the `UpdaterState` record.
 pub fn check_async(s: &App, done: Completer) {
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_feature_updater::check_with(s, move |view| {
+    vcode_feature_updater::check_with(s, move |view| {
         done.complete(view.map_or(Data::Nil, state_to_data));
     });
     #[cfg(target_arch = "wasm32")]
@@ -73,7 +73,7 @@ pub fn check_async(s: &App, done: Completer) {
 /// completes `done` with `Data::Nil` on hand-off or an error string.
 pub fn install_async(s: &App, done: Completer) {
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_feature_updater::install_with(s, move |err| {
+    vcode_feature_updater::install_with(s, move |err| {
         done.complete(err.map_or(Data::Nil, Data::String));
     });
     #[cfg(target_arch = "wasm32")]
@@ -104,16 +104,16 @@ pub fn check_with_dialog(s: &mut App) {
     #[cfg(not(target_arch = "wasm32"))]
     {
         use std::sync::atomic::Ordering;
-        use opencode_feature_updater::dialog;
+        use vcode_feature_updater::dialog;
 
-        if opencode_feature_updater::is_suppressed() {
+        if vcode_feature_updater::is_suppressed() {
             return;
         }
         if CHECK_DIALOG_ACTIVE.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_err() {
             return;
         }
         let guard = DialogGuard;
-        let lang = opencode_i18n::locale().id();
+        let lang = vcode_i18n::locale().id();
         let msg = |key: &str, fallback: &str| {
             crate::plugin_host::sources::builtin_message("updater", lang, key).unwrap_or(fallback).to_owned()
         };
@@ -129,7 +129,7 @@ pub fn check_with_dialog(s: &mut App) {
         let restart_label = msg("dialog.restart", "Restart");
         let later_label = msg("dialog.later", "Later");
         let waker = (*s.waker).clone();
-        opencode_feature_updater::check_with(s, move |view| {
+        vcode_feature_updater::check_with(s, move |view| {
             let guard = guard;
             let Some(view) = view else { return };
             match view.phase {
@@ -191,7 +191,7 @@ thread_local! {
 }
 
 /// Syncs `plugin.updater` / `installOnQuit` (`{"enabled": bool}`, default `false`) into
-/// `opencode_feature_updater::set_install_on_quit` whenever the store version changes
+/// `vcode_feature_updater::set_install_on_quit` whenever the store version changes
 /// (`packages/gui-plugins/src/updater/main.ts:33-68`, `opencode#66501`).
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn sync_install_on_quit_pref() {
@@ -211,13 +211,13 @@ pub(crate) fn sync_install_on_quit_pref() {
         .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
         .and_then(|v| v.get("enabled")?.as_bool())
         .unwrap_or(false);
-    opencode_feature_updater::set_install_on_quit(enabled);
+    vcode_feature_updater::set_install_on_quit(enabled);
 }
 
 /// Starts the update service after the first frame when this build updates itself.
 pub fn start_if_packaged(s: &mut App) {
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_feature_updater::start_if_packaged(s);
+    vcode_feature_updater::start_if_packaged(s);
     #[cfg(target_arch = "wasm32")]
     let _ = s;
 }
@@ -274,20 +274,20 @@ pub mod apply {
         if std::env::args().nth(1).as_deref() == Some("--apply-update") {
             crate::launch::image_pages::warm();
         }
-        opencode_feature_updater::apply::run_if_asked(crate::launch::product);
+        vcode_feature_updater::apply::run_if_asked(crate::launch::product);
     }
 }
 
 pub fn build_channel() -> &'static str {
-    match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
+    match option_env!("VCODE_BUILD_CHANNEL") {
         Some(ch) if !ch.is_empty() => ch,
         _ => "local",
     }
 }
 
-/// This build's version: `OPENCODE_RUNE_VERSION` when the build set it, else the crate's.
+/// This build's version: `VCODE_VERSION` when the build set it, else the crate's.
 pub fn build_version() -> &'static str {
-    match option_env!("OPENCODE_RUNE_VERSION") {
+    match option_env!("VCODE_VERSION") {
         Some(v) if !v.is_empty() => v,
         _ => env!("CARGO_PKG_VERSION"),
     }
@@ -296,14 +296,14 @@ pub fn build_version() -> &'static str {
 /// The commit this build was made from (`build.rs`), when known. Kept in `.rdata` as
 /// `{"sha":"<commit>"}` for binary provenance checks.
 pub fn build_commit() -> Option<&'static str> {
-    std::hint::black_box(option_env!("OPENCODE_RUNE_BUILD_STAMP"));
-    option_env!("OPENCODE_RUNE_COMMIT").filter(|c| !c.is_empty())
+    std::hint::black_box(option_env!("VCODE_BUILD_STAMP"));
+    option_env!("VCODE_COMMIT").filter(|c| !c.is_empty())
 }
 
 /// Configures the extracted updater crate with desktop's provenance and updates path.
 pub fn init() {
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_feature_updater::configure(UpdaterConfig {
+    vcode_feature_updater::configure(UpdaterConfig {
         build: BuildInfo {
             channel: build_channel(),
             version: build_version(),
@@ -318,7 +318,7 @@ pub fn init() {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) static UPDATER: opencode_kernel::Slot<Updater> = opencode_kernel::Slot::new();
+pub(crate) static UPDATER: vcode_kernel::Slot<Updater> = vcode_kernel::Slot::new();
 
 #[cfg(not(target_arch = "wasm32"))]
 impl UpdaterHost for App {
@@ -345,19 +345,19 @@ impl Feature<App> for UpdaterFeature {
         builder.register_slot(&UPDATER);
         builder.schedule(crate::tick::stage::INGEST_LOCAL, "updater.poll", |s, _, tx| {
             sync_install_on_quit_pref();
-            if PENDING_DIALOG_INSTALL.swap(false, std::sync::atomic::Ordering::AcqRel) && !opencode_feature_updater::is_suppressed() {
-                let lang = opencode_i18n::locale().id();
+            if PENDING_DIALOG_INSTALL.swap(false, std::sync::atomic::Ordering::AcqRel) && !vcode_feature_updater::is_suppressed() {
+                let lang = vcode_i18n::locale().id();
                 let err_title = crate::plugin_host::sources::builtin_message("updater", lang, "dialog.checkFailed.title")
                     .unwrap_or("Update Error")
                     .to_owned();
-                opencode_feature_updater::install_with(s, move |err| {
+                vcode_feature_updater::install_with(s, move |err| {
                     if let Some(err) = err {
                         eprintln!("updater: menu dialog install failed: {err}");
                         if CHECK_DIALOG_ACTIVE.compare_exchange(false, true, std::sync::atomic::Ordering::AcqRel, std::sync::atomic::Ordering::Acquire).is_ok() {
                             let guard = DialogGuard;
                             std::thread::Builder::new().name("opencode-update-dialog".into()).spawn(move || {
                                 let _guard = guard;
-                                opencode_feature_updater::dialog::alert(opencode_feature_updater::dialog::Kind::Error, &err_title, &err);
+                                vcode_feature_updater::dialog::alert(vcode_feature_updater::dialog::Kind::Error, &err_title, &err);
                             }).ok();
                         }
                     }

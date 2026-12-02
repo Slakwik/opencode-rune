@@ -4,7 +4,7 @@
 //! models to start with once connected. `session` changes whenever the provider does, so a
 //! result for a provider the dialog left is stale.
 
-use opencode_kit::integration::MethodKind;
+use vcode_kit::integration::MethodKind;
 
 use crate::machine::{self as conn, Effect as ConnEffect, Event as ConnEvent, Screen, State as Conn};
 

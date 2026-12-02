@@ -42,7 +42,7 @@ pub use boot::{
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::Tx;
 use rune::machine::Effects;
 use rune::time::Instant;
@@ -352,7 +352,7 @@ pub(crate) fn network_available(s: &mut App, tx: &mut Tx) {
     #[cfg(not(target_arch = "wasm32"))]
     s.workspace_panes.browser.host.network_changed();
     for key in s.checkout.keys() {
-        crate::reconnect::step_link(s, key.as_str(), opencode_kit::servers::link::Event::NetworkChanged, tx);
+        crate::reconnect::step_link(s, key.as_str(), vcode_kit::servers::link::Event::NetworkChanged, tx);
         let _ = crate::servers::runtime::with_server(s, &key, |s| {
             step(s, LaunchEvent::NetworkUp, tx);
             s.pump_outbox();
@@ -398,7 +398,7 @@ pub fn setup(s: &mut App) {
 }
 
 fn probe_grace(s: &App, server: &str) -> Duration {
-    if server == opencode_kit::servers::ServerKey::SIDECAR || server == opencode_kit::client::DEFAULT_SERVER || s.launch.grace.is_some() {
+    if server == vcode_kit::servers::ServerKey::SIDECAR || server == vcode_kit::client::DEFAULT_SERVER || s.launch.grace.is_some() {
         s.launch.grace.unwrap_or(GRACE)
     } else {
         Duration::ZERO
@@ -590,7 +590,7 @@ fn step(s: &mut App, event: LaunchEvent, tx: &mut Tx) -> bool {
             LaunchEffect::Connect => boot::connect(s, tx),
             LaunchEffect::Unreachable => {
                 let now = *s.clock;
-                changed |= crate::reconnect::step_link(s, &server, opencode_kit::servers::link::Event::Unreachable { now }, tx);
+                changed |= crate::reconnect::step_link(s, &server, vcode_kit::servers::link::Event::Unreachable { now }, tx);
             }
             LaunchEffect::Fixture => {}
             LaunchEffect::StartPlugins => {
@@ -639,7 +639,7 @@ fn first_reads_slow(s: &mut App, tx: &mut Tx) -> bool {
         return false;
     }
     let Some(server) = window_server(s) else { return false };
-    use opencode_kit::servers::link::{Event, Link};
+    use vcode_kit::servers::link::{Event, Link};
     if !matches!(crate::reconnect::link_of(s, &server), Link::Online | Link::Connecting) {
         return false;
     }
@@ -722,7 +722,7 @@ fn first_reads(s: &mut App, tx: &mut Tx) -> bool {
         if window_phase(s).is_some_and(|p| matches!(p, Phase::Offline { health_version, .. } if *health_version != health_v))
             && matches!(
                 crate::servers::health::get(crate::servers::runtime::active(s)),
-                Some(opencode_servers::health::Health::Probe(opencode_servers::health::ProbeResult::Healthy { .. }))
+                Some(vcode_servers::health::Health::Probe(vcode_servers::health::ProbeResult::Healthy { .. }))
             )
         {
             step(s, LaunchEvent::Answering, tx);

@@ -5,7 +5,7 @@
 #
 #   apps/desktop/scripts/pgo-train-macos.sh <the training .app> [<server URL>]
 #
-# The app is the build-opencode-rune-pr-macos-arm64 artifact of a draft pull request from a branch
+# The app is the build-vcode-pr-macos-arm64 artifact of a draft pull request from a branch
 # with "order-train" in its name (build-app.sh builds that one instrumented), unzipped. Run this
 # from a checkout of that pull request's commit: the fixture and the input scripts are read from
 # this tree, and the stamp names its commit. Never install that build.
@@ -28,15 +28,15 @@
 #
 # Needs the llvm-profdata of the toolchain that built the exe (`rustup component add llvm-tools`,
 # or LLVM_PROFDATA=<path>); Xcode's cannot read the raw profiles.
-# OPENCODE_RUNE_TRAIN_LAUNCH=<command> starts the windowed parts instead of `open`: it is called as
+# VCODE_TRAIN_LAUNCH=<command> starts the windowed parts instead of `open`: it is called as
 #   <command> <app> <K=V> ... -- <app arguments>   and must return when the app has quit.
-# OPENCODE_RUNE_TRAIN_RAW=<folder> keeps the raw profiles there (default: a temporary folder).
+# VCODE_TRAIN_RAW=<folder> keeps the raw profiles there (default: a temporary folder).
 set -euo pipefail
 [ $# -ge 1 ] || { sed -n '2,8p' "$0" >&2; exit 2; }
 APP=$(cd "$1" && pwd)
 SERVER=${2:-}
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-EXE="$APP/Contents/MacOS/opencode-desktop"
+EXE="$APP/Contents/MacOS/vcode-desktop"
 # rustc is the repository's (rust-toolchain.toml), whatever folder this is called from.
 cd "$ROOT"
 [ -x "$EXE" ] || { echo "no exe at $EXE" >&2; exit 1; }
@@ -46,7 +46,7 @@ codesign --verify --deep --strict "$APP" || { echo "$APP does not pass codesign 
 
 work=$(mktemp -d -t pgo-train)
 trap 'rm -rf "$work"' EXIT
-raw=${OPENCODE_RUNE_TRAIN_RAW:-$work/raw}
+raw=${VCODE_TRAIN_RAW:-$work/raw}
 rm -rf "$raw"
 mkdir -p "$raw"
 scripts=$ROOT/apps/desktop/scripts
@@ -55,10 +55,10 @@ scripts=$ROOT/apps/desktop/scripts
 sealed() {
   local r=$1
   mkdir -p "$r/home" "$r/tmp" "$r/xdg/config/opencode" "$r/xdg/state" "$r/xdg/data" "$r/xdg/cache"
-  SEAL=(RUNE_DIRS_ROOT="$r" OPENCODE_RUNE_HOME="$r" HOME="$r/home" TMPDIR="$r/tmp" XDG_CONFIG_HOME="$r/xdg/config"
+  SEAL=(RUNE_DIRS_ROOT="$r" VCODE_HOME="$r" HOME="$r/home" TMPDIR="$r/tmp" XDG_CONFIG_HOME="$r/xdg/config"
     XDG_STATE_HOME="$r/xdg/state" XDG_DATA_HOME="$r/xdg/data" XDG_CACHE_HOME="$r/xdg/cache"
-    OPENCODE_CONFIG_DIR="$r/xdg/config/opencode" OPENCODE_RUNE_OTEL=0 OPENCODE_BROWSER_MOCK_KEYCHAIN=1
-    OPENCODE_RUNE_HOLD_UPDATER_DORMANT=1 PATH=/usr/bin:/bin:/usr/sbin:/sbin)
+    OPENCODE_CONFIG_DIR="$r/xdg/config/opencode" VCODE_OTEL=0 OPENCODE_BROWSER_MOCK_KEYCHAIN=1
+    VCODE_HOLD_UPDATER_DORMANT=1 PATH=/usr/bin:/bin:/usr/sbin:/sbin)
   [ -z "${OPENCODE_SERVER_PASSWORD:-}" ] || SEAL+=(OPENCODE_SERVER_PASSWORD="$OPENCODE_SERVER_PASSWORD")
 }
 
@@ -74,8 +74,8 @@ window() {
   else
     args=(--fixture "$ROOT/apps/desktop/assets/fixture.json" --scene session "${args[@]}")
   fi
-  if [ -n "${OPENCODE_RUNE_TRAIN_LAUNCH:-}" ]; then
-    $OPENCODE_RUNE_TRAIN_LAUNCH "$APP" "${env[@]}" -- "${args[@]}"
+  if [ -n "${VCODE_TRAIN_LAUNCH:-}" ]; then
+    $VCODE_TRAIN_LAUNCH "$APP" "${env[@]}" -- "${args[@]}"
   else
     local flags=()
     for e in "${env[@]}"; do flags+=(--env "$e"); done
@@ -128,4 +128,4 @@ out=$ROOT/apps/desktop/pgo/aarch64-apple-darwin
 } > "$out.txt"
 cat "$out.txt" >&2
 # The link order, from the launches alone.
-OPENCODE_RUNE_TRAINED_AT=$(git -C "$ROOT" rev-parse HEAD) LLVM_PROFDATA=$profdata "$scripts/startup-order.sh" "$raw"/first-*.profraw "$raw"/again-*.profraw
+VCODE_TRAINED_AT=$(git -C "$ROOT" rev-parse HEAD) LLVM_PROFDATA=$profdata "$scripts/startup-order.sh" "$raw"/first-*.profraw "$raw"/again-*.profraw

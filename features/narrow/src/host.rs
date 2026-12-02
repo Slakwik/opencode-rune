@@ -1,7 +1,7 @@
 //! Object-safe host boundary for the narrow-window (<768 px) shell feature.
 
 use rune::{El, PointerPress, Tx};
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 
 use crate::Narrow;
 use crate::session::NarrowView;
@@ -21,10 +21,10 @@ impl Default for NarrowChrome {
     }
 }
 
-pub use opencode_runtime::TabStatus;
+pub use vcode_runtime::TabStatus;
 
 /// Status badge for a tab shown in the narrow titlebar trigger and tabs drawer.
-pub type NarrowTabStatus = opencode_runtime::TabStatus;
+pub type NarrowTabStatus = vcode_runtime::TabStatus;
 
 /// Pure-data summary of one tab for the narrow titlebar trigger and tabs drawer.
 #[derive(Clone, Debug)]
@@ -37,10 +37,10 @@ pub struct NarrowTab {
 
 /// Object-safe host boundary for the narrow-window layout, view switcher, tabs drawer, and More drawer.
 ///
-/// Every state machine, event handler, and poll/key/settle entrypoint in `opencode-feature-narrow`
+/// Every state machine, event handler, and poll/key/settle entrypoint in `vcode-feature-narrow`
 /// operates on `&dyn NarrowHost` / `&mut dyn NarrowHost`. Generic `H: NarrowHost + 'static` bounds
 /// appear only at `rune::El` view/callback boundaries, delegating 1-line to non-generic handlers.
-pub trait NarrowHost: opencode_kernel::AppEnv {
+pub trait NarrowHost: vcode_kernel::AppEnv {
     /// Narrow layout state (tracked read).
     fn narrow_state(&self) -> &Narrow;
     /// Narrow layout state (tracked write — callers only invoke when mutating).

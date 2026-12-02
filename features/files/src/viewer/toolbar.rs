@@ -1,10 +1,10 @@
 //! File viewer toolbars, picture metadata badges, Open-in split button, and the artifact `...` menu.
 
-use opencode_ui::popup::{Item, Menu, MenuButton as _, PopupHost};
+use vcode_ui::popup::{Item, Menu, MenuButton as _, PopupHost};
 use rune::{Align, Anim, Color, El, Icon, Shadow, TextStyle, Tx, el, icon, row, text};
 use rune_kit::Loader;
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::palette::{Pal, kit};
 
 use crate::{FilesHost, markdown, view};
 
@@ -112,15 +112,15 @@ pub(super) fn open_in_button<H: FilesHost + PopupHost + 'static>(
         .press(p.pressed)
         .hover_motion(INSTANT, INSTANT)
         .role("button")
-        .label(opencode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
-        .help(opencode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
+        .label(vcode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
+        .help(vcode_i18n::t!("plugin.file.open.ariaLabel", app = cur.label))
         .layer_opacity(if cur.busy { 0.5 } else { 1.0 })
         .on_press_tx(move |s: &mut H, tx: &mut Tx| {
             tx.instant();
             s.open_in_launch_current(&rel_main, false, false);
         })
         .child(mark);
-    let main = opencode_ui::focus::split_half(main, p, 6.0, false);
+    let main = vcode_ui::focus::split_half(main, p, 6.0, false);
     let open = s.popup().open_at(&chevron_key);
     let menu_anchor = chevron_key.clone();
     let chev = el()
@@ -132,14 +132,14 @@ pub(super) fn open_in_button<H: FilesHost + PopupHost + 'static>(
         .press(p.pressed)
         .hover_motion(INSTANT, INSTANT)
         .role("button")
-        .label_static(opencode_i18n::t!("plugin.file.open.menu"))
-        .help(opencode_i18n::t!("plugin.file.open.menu"))
+        .label_static(vcode_i18n::t!("plugin.file.open.menu"))
+        .help(vcode_i18n::t!("plugin.file.open.menu"))
         .layer_opacity(if cur.busy { 0.5 } else { 1.0 })
         .menu_button(menu_anchor, move |s: &mut H, tx: &mut Tx| {
             open_in_toolbar_menu(s, &rel_menu, &anchor, tx);
         })
         .child(icon(&ic::CHEVRON_DOWN, 14.0).color(p.icon));
-    let chev = opencode_ui::focus::split_half(chev, p, 6.0, true);
+    let chev = vcode_ui::focus::split_half(chev, p, 6.0, true);
     Some(
         row()
             .key(key)
@@ -164,7 +164,7 @@ fn on_copy_content(host: &mut dyn FilesHost, sid: &str, path: &str, tx: &mut Tx)
         return;
     };
     tx.copy(text);
-    host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), String::new());
+    host.toast_succeed(vcode_i18n::t!("common.copied").to_owned(), String::new());
 }
 
 fn plain_error(raw: &str) -> String {
@@ -173,7 +173,7 @@ fn plain_error(raw: &str) -> String {
         Some(i) if e.ends_with(')') => &e[..i],
         _ => e,
     };
-    opencode_kit::plain_error::plain_error(e)
+    vcode_kit::plain_error::plain_error(e)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -207,21 +207,21 @@ fn open_artifact_menu(
                     else {
                         return;
                     };
-                    if let Err(e) = opencode_kit::client::save_download(&name, &text) {
-                        h.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), plain_error(&e));
+                    if let Err(e) = vcode_kit::client::save_download(&name, &text) {
+                        h.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), plain_error(&e));
                     }
                 }
                 Some("mode") => markdown::toggle_rendered(h, &sid, &at, tx),
                 Some("open-browser") => crate::ops::open_html_in_browser(h, &sid, &at, tx),
                 // A file outside the session's folder: shown in the file manager, never opened
                 // in an app (`links::reveal_outside_file`).
-                Some("reveal") if opencode_kit::path::is_absolute(&at) => crate::links::reveal_outside_file(h, &at),
+                Some("reveal") if vcode_kit::path::is_absolute(&at) => crate::links::reveal_outside_file(h, &at),
                 Some("reveal") => h.open_in_reveal(&at),
                 Some("copy") => {
                     let full = if crate::data::is_outside(&at) { Some(at.clone()) } else { h.open_in_path(&at) };
                     if let Some(full) = full {
                         tx.copy(full);
-                        h.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), String::new());
+                        h.toast_succeed(vcode_i18n::t!("common.copied").to_owned(), String::new());
                     }
                 }
                 Some(id) if id.starts_with("app:") && !crate::data::is_outside(&at) => h.open_in_pick(&at, id, false, tx),
@@ -248,11 +248,11 @@ pub(super) fn artifact_toolbar<H: FilesHost + PopupHost + 'static>(
     meta: Option<Vec<String>>,
 ) -> El {
     const NAME: TextStyle = TextStyle::new(13.0, 530.0).lh(16.0);
-    let name = opencode_kit::path::basename(path).to_owned();
+    let name = vcode_kit::path::basename(path).to_owned();
     let mode_label = if rendered {
-        opencode_i18n::t!("plugin.file.view.viewSource")
+        vcode_i18n::t!("plugin.file.view.viewSource")
     } else {
-        opencode_i18n::t!("plugin.file.view.viewPreview")
+        vcode_i18n::t!("plugin.file.view.viewPreview")
     };
     let mut actions = row().key("files-artifact-actions").gap(8.0).center_y();
     if previewable {
@@ -271,7 +271,7 @@ pub(super) fn artifact_toolbar<H: FilesHost + PopupHost + 'static>(
             p,
             "files-copy-content",
             &ic::OUTLINE_COPY,
-            opencode_i18n::t!("plugin.file.view.copyContent"),
+            vcode_i18n::t!("plugin.file.view.copyContent"),
             move |s: &mut H, tx: &mut Tx| on_copy_content(s, &sid, &at, tx),
         ));
     }
@@ -281,7 +281,7 @@ pub(super) fn artifact_toolbar<H: FilesHost + PopupHost + 'static>(
             p,
             "files-artifact-menu",
             &ic::OUTLINE_DOTS,
-            opencode_i18n::t!("plugin.file.view.actions"),
+            vcode_i18n::t!("plugin.file.view.actions"),
             move |s: &mut H, tx: &mut Tx| {
                 open_artifact_menu(s, &sid, &at, &menu_name, source, previewable, rendered, tx);
             },
@@ -318,24 +318,24 @@ fn open_in_apps_menu(host: &dyn FilesHost) -> Menu {
         .open_in_menu_options(true)
         .into_iter()
         .map(|opt| Item::new(opt.item_id, opt.label).app_icon(opt.icon).checked(opt.checked));
-    Menu::new(opencode_i18n::t!("plugin.file.open.in"))
+    Menu::new(vcode_i18n::t!("plugin.file.open.in"))
         .min_width(160.0)
         .items(apps)
 }
 
 /// The `...` menu's rows.
 fn artifact_menu(host: &dyn FilesHost, path: &str, source: bool, previewable: bool, rendered: bool) -> Menu {
-    let mut menu = Menu::new(opencode_i18n::t!("plugin.file.view.actions"))
+    let mut menu = Menu::new(vcode_i18n::t!("plugin.file.view.actions"))
         .min_width(160.0)
         .align(Align::End);
     if source {
-        menu = menu.item(Item::new("download", opencode_i18n::t!("plugin.file.view.download")));
+        menu = menu.item(Item::new("download", vcode_i18n::t!("plugin.file.view.download")));
     }
     if previewable {
         let label = if rendered {
-            opencode_i18n::t!("plugin.file.view.viewSource")
+            vcode_i18n::t!("plugin.file.view.viewSource")
         } else {
-            opencode_i18n::t!("plugin.file.view.viewPreview")
+            vcode_i18n::t!("plugin.file.view.viewPreview")
         };
         menu = menu.item(Item::new("mode", label));
     }
@@ -344,19 +344,19 @@ fn artifact_menu(host: &dyn FilesHost, path: &str, source: bool, previewable: bo
     // and the browser pane does not take it.
     let outside = crate::data::is_outside(path);
     if !outside && host.opens_as_page(path) {
-        menu = menu.item(Item::new("open-browser", opencode_i18n::t!("plugin.file.view.openInBrowser")));
+        menu = menu.item(Item::new("open-browser", vcode_i18n::t!("plugin.file.view.openInBrowser")));
     }
     // A skill's virtual file is in no folder to show.
     let reveals = !crate::data::is_virtual_skill(path) && if outside { host.can_reveal_outside() } else { host.can_open_in() };
     if reveals {
         menu = menu.item(Item::new(
             "reveal",
-            opencode_i18n::t!("plugin.file.view.reveal", app = host.open_in_finder_label()),
+            vcode_i18n::t!("plugin.file.view.reveal", app = host.open_in_finder_label()),
         ));
     }
-    menu = menu.item(Item::new("copy", opencode_i18n::t!("plugin.file.open.copyPath")));
+    menu = menu.item(Item::new("copy", vcode_i18n::t!("plugin.file.open.copyPath")));
     if !outside && host.can_open_in() {
-        menu = menu.submenu("open-in", opencode_i18n::t!("plugin.file.open.in"), open_in_apps_menu(host));
+        menu = menu.submenu("open-in", vcode_i18n::t!("plugin.file.open.in"), open_in_apps_menu(host));
     }
     menu
 }

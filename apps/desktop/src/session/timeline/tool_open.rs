@@ -10,7 +10,7 @@ use rune::{Anim, El, Tx};
 use rune_kit::diff::{FileDiff, LineKind, Side, parse};
 use serde_json::Value;
 
-use opencode_kit::model::ToolStatus;
+use vcode_kit::model::ToolStatus;
 
 use crate::App;
 use crate::palette::Pal;
@@ -104,8 +104,8 @@ pub(crate) fn relative(path: &str, directory: &str) -> Option<String> {
     {
         return None;
     }
-    let raw_rel = if opencode_kit::path::is_absolute(path) {
-        opencode_kit::path::strip_dir(path, directory)?
+    let raw_rel = if vcode_kit::path::is_absolute(path) {
+        vcode_kit::path::strip_dir(path, directory)?
     } else {
         path
     };
@@ -120,7 +120,7 @@ pub(crate) fn relative(path: &str, directory: &str) -> Option<String> {
     if s.is_empty()
         || s.starts_with('/')
         || s.contains(':')
-        || opencode_kit::path::is_absolute(s)
+        || vcode_kit::path::is_absolute(s)
         || browser_policy::is_raw_unc_href(s)
         || browser_policy::is_unc_or_device_path_for(s, true)
     {
@@ -267,8 +267,8 @@ impl App {
         let sid = self.active_session_id()?;
         let directory = self.session(sid).map(|i| i.directory.as_str()).unwrap_or("");
         self.transcripts.get(sid)?.messages.iter().find_map(|m| match m {
-            opencode_kit::model::Message::Assistant(a) => a.parts.iter().find_map(|p| match p {
-                opencode_kit::model::Part::Tool { id: i, name, status, input, metadata, .. } if i == id => target(name, status, input, metadata, directory),
+            vcode_kit::model::Message::Assistant(a) => a.parts.iter().find_map(|p| match p {
+                vcode_kit::model::Part::Tool { id: i, name, status, input, metadata, .. } if i == id => target(name, status, input, metadata, directory),
                 _ => None,
             }),
             _ => None,

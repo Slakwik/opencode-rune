@@ -6,9 +6,9 @@
 //! here a focused field asks first ([`field_key`], from `App::shortcut`) and the window's key
 //! handler asks before anything else ([`window_key`]).
 
-use opencode_kernel::OverlayKind;
-use opencode_ui::keymap::sequence::{self, Outcome, Pending, Stroke};
-use opencode_ui::palette::{Elevate, Pal};
+use vcode_kernel::OverlayKind;
+use vcode_ui::keymap::sequence::{self, Outcome, Pending, Stroke};
+use vcode_ui::palette::{Elevate, Pal};
 use rune::{Chord, El, Key, KeyEvent, Modifier, Mods, TextStyle, Tx, col, row, text};
 
 use crate::App;
@@ -29,7 +29,7 @@ pub(crate) struct State {
     seen: Seen,
 }
 
-pub(crate) static SEQUENCE: opencode_kernel::Slot<State> = opencode_kernel::Slot::new();
+pub(crate) static SEQUENCE: vcode_kernel::Slot<State> = vcode_kernel::Slot::new();
 
 /// `key-sequence.tsx`'s row text: 13px on the compact 16px line.
 const ROW: TextStyle = TextStyle::new(13.0, 440.0).lh(16.0).tracking(-0.04);

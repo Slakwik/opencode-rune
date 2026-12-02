@@ -6,7 +6,7 @@
 //! answer whole (several questions, a request the window no longer holds) opens the session
 //! instead, as a click on the toast does.
 
-use opencode_kit::model::{FieldKind, Pending};
+use vcode_kit::model::{FieldKind, Pending};
 use serde_json::{Value, json};
 
 use crate::host::{NotificationReply, NotificationsHost};
@@ -47,14 +47,14 @@ impl Ask {
 /// The ask a `permission.asked` or `form.created` event carries.
 pub fn ask(ty: &str, data: &Value) -> Option<Ask> {
     match ty {
-        "permission.asked" => match opencode_kit::model::parse_permission(data)? {
+        "permission.asked" => match vcode_kit::model::parse_permission(data)? {
             Pending::Permission { id, action, resources, .. } => {
                 let what = if resources.is_empty() { action } else { format!("{action}: {}", resources.join(", ")) };
                 Some(Ask::Permission { request: id, what: clip(&what) })
             }
             Pending::Form { .. } => None,
         },
-        "form.created" => match opencode_kit::model::parse_form(data)? {
+        "form.created" => match vcode_kit::model::parse_form(data)? {
             Pending::Form { id, title, fields, .. } => {
                 let [f] = fields.as_slice() else {
                     return Some(Ask::Form { request: id });
@@ -93,18 +93,18 @@ pub fn buttons(n: rune_notify::Notification, ask: &Ask) -> rune_notify::Notifica
     match ask {
         Ask::Permission { .. } => n
             .info("kind", "permission")
-            .action("once", opencode_i18n::t!("ui.permission.allowOnce"))
-            .action("always", opencode_i18n::t!("ui.permission.allowAlways"))
-            .action("reject", opencode_i18n::t!("ui.permission.deny")),
+            .action("once", vcode_i18n::t!("ui.permission.allowOnce"))
+            .action("always", vcode_i18n::t!("ui.permission.allowAlways"))
+            .action("reject", vcode_i18n::t!("ui.permission.deny")),
         Ask::Question { field, choice, .. } => {
             let n = n.info("kind", "question").info("field", field);
             match choice {
-                Choice::Text => n.reply("answer", opencode_i18n::t!("ui.question.custom.placeholder"), opencode_i18n::t!("common.submit")),
+                Choice::Text => n.reply("answer", vcode_i18n::t!("ui.question.custom.placeholder"), vcode_i18n::t!("common.submit")),
                 Choice::Boolean => n.action("true", "Yes").action("false", "No"),
                 Choice::Options { options, own } => {
                     let n = options.iter().fold(n, |n, (value, label)| n.action(format!("pick:{value}"), label));
                     if *own {
-                        n.reply("answer", opencode_i18n::t!("ui.question.custom.placeholder"), opencode_i18n::t!("common.submit"))
+                        n.reply("answer", vcode_i18n::t!("ui.question.custom.placeholder"), vcode_i18n::t!("common.submit"))
                     } else {
                         n
                     }

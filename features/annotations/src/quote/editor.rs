@@ -7,7 +7,7 @@
 
 use std::rc::Rc;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::{Color, Cx, El, Icon, KeyEvent, Mods, Shadow, Spring, TextEdit, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::Value;
@@ -35,7 +35,7 @@ pub static CHECK: Icon = Icon {
     body: r#"<path d="M2.44444 8.22222L6 12.6667L13.5556 3.33333" stroke-linecap="square" stroke="currentColor"/>"#,
 };
 
-pub use opencode_runtime::SendResult;
+pub use vcode_runtime::SendResult;
 
 /// Follow-up delivery preference while a session works (`Settings > Follow-up`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,9 +113,9 @@ fn save(host: &mut dyn QuoteHost) {
 /// Return doesn't, while the session works; a plain send otherwise.
 fn delivery(host: &dyn QuoteHost) -> &'static str {
     match (host.quote_session_busy(), host.quote_follow_up()) {
-        (false, _) => opencode_i18n::t!("session.quote.send"),
-        (true, FollowUp::Queue) => opencode_i18n::t!("session.quote.steer"),
-        (true, FollowUp::Steer) => opencode_i18n::t!("session.quote.queue"),
+        (false, _) => vcode_i18n::t!("session.quote.send"),
+        (true, FollowUp::Queue) => vcode_i18n::t!("session.quote.steer"),
+        (true, FollowUp::Steer) => vcode_i18n::t!("session.quote.queue"),
     }
 }
 
@@ -255,8 +255,8 @@ pub fn request_path_search(
     latest.request(query, move |query| {
         let path = format!(
             "/api/fs/find?location%5Bdirectory%5D={}&query={}",
-            opencode_search::query::percent_encode(&directory),
-            opencode_search::query::percent_encode(&query),
+            vcode_search::query::percent_encode(&directory),
+            vcode_search::query::percent_encode(&query),
         );
         (attempt, server.get(&path).ok().map(|v| found_paths(&v)))
     });
@@ -486,12 +486,12 @@ fn preview_shell(p: &Pal, quote_text: &str, preview_lines: usize) -> El {
 fn input_shell(host: &dyn QuoteHost, p: &Pal, draft: &TextEdit) -> El {
     session_view::style::field(draft, FIELD)
         .key("quote-comment-field")
-        .label_static(opencode_i18n::t!("ui.lineComment.submit"))
+        .label_static(vcode_i18n::t!("ui.lineComment.submit"))
         .color(p.text)
         .w_full()
         .min_h(20.0)
         .max_h(160.0)
-        .placeholder(opencode_i18n::t!("session.quote.optionalCommentPlaceholder"), p.faint)
+        .placeholder(vcode_i18n::t!("session.quote.optionalCommentPlaceholder"), p.faint)
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
         .spellcheck(host.spellcheck())
@@ -508,7 +508,7 @@ fn alert_shell(p: &Pal, failed: bool) -> Option<El> {
             .w_full()
             .px(12.0)
             .pb(12.0)
-            .child(text(opencode_i18n::t!("session.quote.sendFailed")).font(ALERT).color(p.text).wrap())
+            .child(text(vcode_i18n::t!("session.quote.sendFailed")).font(ALERT).color(p.text).wrap())
     })
 }
 
@@ -679,13 +679,13 @@ pub fn neutral_lift(p: &Pal) -> [Shadow; 4] {
 fn action_shell(host: &dyn QuoteHost, p: &Pal, empty: bool, alternate: bool, sending: bool, key: u64) -> (El, bool) {
     let available = send_available(host);
     let primary = if !saved(host, key).trim().is_empty() {
-        opencode_i18n::t!("common.save")
+        vcode_i18n::t!("common.save")
     } else if !empty {
-        opencode_i18n::t!("session.quote.addComment")
+        vcode_i18n::t!("session.quote.addComment")
     } else {
-        opencode_i18n::t!("session.quote.done")
+        vcode_i18n::t!("session.quote.done")
     };
-    let alt_keys = [opencode_i18n::t!("common.key.ctrl").to_owned(), "⏎".to_owned()];
+    let alt_keys = [vcode_i18n::t!("common.key.ctrl").to_owned(), "⏎".to_owned()];
     let label = if alternate { delivery(host) } else { primary };
     let glyph = if sending {
         rune_kit::Loader::new().size(16.0).build(kit(p))

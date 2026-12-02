@@ -1,4 +1,4 @@
-//! Browser entry for OpenCode (Rune): compiles `opencode-desktop` as a library for `wasm32`.
+//! Browser entry for vcode: compiles `vcode-desktop` as a library for `wasm32`.
 
 #[cfg(target_arch = "wasm32")]
 mod browser_history;

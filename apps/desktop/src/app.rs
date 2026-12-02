@@ -4,9 +4,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
 
-use opencode_kit::client::{DEFAULT_SERVER, Incoming, Request, Server, Write};
-use opencode_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::client::{DEFAULT_SERVER, Incoming, Request, Server, Write};
+use vcode_kit::model::{Inbox, Pending, Project, SessionInfo, Transcript};
+use vcode_kit::servers::ServerKey;
 use rune::{KeyEvent, TextEdit, Tx, Waker};
 use serde_json::Value;
 
@@ -27,7 +27,7 @@ use crate::{
 // A static, not a const: a const's bytes are copied into every codegen unit that names it.
 pub(crate) static FIXTURE: &str = include_str!("../assets/fixture.json");
 
-pub use opencode_runtime::TabStatus;
+pub use vcode_runtime::TabStatus;
 
 #[derive(Default)]
 pub enum Source {
@@ -40,32 +40,32 @@ pub enum Source {
 #[derive(Default)]
 pub(crate) struct OutputErrors(pub(crate) Option<(Sender<String>, Receiver<String>)>);
 
-pub(crate) static OUTPUT_ERRORS: opencode_kernel::Slot<OutputErrors> = opencode_kernel::Slot::new();
+pub(crate) static OUTPUT_ERRORS: vcode_kernel::Slot<OutputErrors> = vcode_kernel::Slot::new();
 
 /// Kernel state slot counting how many times the root view has run (read by `SwitcherHost::view_runs`).
 #[derive(Default)]
 pub(crate) struct ViewRuns(pub(crate) std::cell::Cell<u64>);
 
-pub(crate) static VIEW_RUNS: opencode_kernel::Slot<ViewRuns> = opencode_kernel::Slot::new();
+pub(crate) static VIEW_RUNS: vcode_kernel::Slot<ViewRuns> = vcode_kernel::Slot::new();
 
 /// Last reported display refresh rate in Hz (`FrameEncoded::refresh_hz`), read by
 /// `TimelineHost::display_hz` to pace streaming text bursts with the display cadence.
 #[derive(Default)]
 pub(crate) struct DisplayHz(pub(crate) std::cell::Cell<Option<f64>>);
 
-pub(crate) static DISPLAY_HZ: opencode_kernel::Slot<DisplayHz> = opencode_kernel::Slot::new();
+pub(crate) static DISPLAY_HZ: vcode_kernel::Slot<DisplayHz> = vcode_kernel::Slot::new();
 
 /// Per-code-block soft-wrap overrides keyed by `"{row_key}:{block_index}"` (the timeline's Wrap button).
-pub(crate) static CODE_WRAP: opencode_kernel::Slot<std::collections::HashMap<String, bool>> = opencode_kernel::Slot::new();
+pub(crate) static CODE_WRAP: vcode_kernel::Slot<std::collections::HashMap<String, bool>> = vcode_kernel::Slot::new();
 /// This window's display math: its wake when an equation finishes, and its say in when cached
 /// bitmaps go (`rune_kit::math::Client`).
-pub(crate) static MATH: opencode_kernel::Slot<rune_kit::math::Client> = opencode_kernel::Slot::new();
+pub(crate) static MATH: vcode_kernel::Slot<rune_kit::math::Client> = vcode_kernel::Slot::new();
 
 #[derive(Default)]
 pub struct App {
     /// Decoupled shell kernel registries (lifecycle scheduler, tracked feature slots, overlays,
     /// and commands).
-    pub kernel: opencode_kernel::Kernel<App>,
+    pub kernel: vcode_kernel::Kernel<App>,
     pub source: rune::Tracked<Source>,
     pub(crate) inbox: rune::Tracked<Option<Receiver<Incoming>>>,
     pub(crate) pages: rune::Tracked<session_pages::State>,
@@ -335,11 +335,11 @@ impl App {
         self.kernel.slots.get_mut(&crate::add_menu::ADD_MENU).slash.commands = slash::commands(&v["commands"]);
         *self.fixture_run.base_ms = v["now"].as_i64().unwrap_or(0);
         *self.now_ms = *self.fixture_run.base_ms;
-        *self.projects = opencode_kit::model::parse_projects(&v["projects"]);
-        *self.sessions = opencode_kit::model::parse_sessions(&v["sessions"]);
+        *self.projects = vcode_kit::model::parse_projects(&v["projects"]);
+        *self.sessions = vcode_kit::model::parse_sessions(&v["sessions"]);
         if let Some(map) = v["messages"].as_object() {
             for (id, list) in map {
-                let msgs = opencode_kit::model::parse_messages(&serde_json::json!({ "data": list }));
+                let msgs = vcode_kit::model::parse_messages(&serde_json::json!({ "data": list }));
                 self.transcripts.insert(id.clone(), Transcript { session: id.clone(), messages: msgs });
             }
         }
@@ -562,9 +562,9 @@ impl App {
         self.inboxes.get(id).is_some_and(|i| !i.items.is_empty() || i.compaction.is_some())
     }
 
-    fn last_settled_message<'a>(&self, t: &'a Transcript) -> Option<&'a opencode_kit::model::Message> {
+    fn last_settled_message<'a>(&self, t: &'a Transcript) -> Option<&'a vcode_kit::model::Message> {
         t.messages.iter().rev().find(|m| {
-            !matches!(m, opencode_kit::model::Message::Notice(_))
+            !matches!(m, vcode_kit::model::Message::Notice(_))
                 && !matches!(
                     self.unsent.state(m.id()),
                     Some(send_failed::State::Waiting | send_failed::State::Unconfirmed | send_failed::State::Failed),
@@ -575,8 +575,8 @@ impl App {
     /// Whether `t` ends in an unanswered user prompt or an assistant step that has neither
     /// completed nor errored.
     pub(crate) fn transcript_unsettled(&self, t: &Transcript) -> bool {
-        matches!(self.last_settled_message(t), Some(opencode_kit::model::Message::User { .. }))
-            || matches!(self.last_settled_message(t), Some(opencode_kit::model::Message::Assistant(a)) if a.completed.is_none() && a.error.is_none())
+        matches!(self.last_settled_message(t), Some(vcode_kit::model::Message::User { .. }))
+            || matches!(self.last_settled_message(t), Some(vcode_kit::model::Message::Assistant(a)) if a.completed.is_none() && a.error.is_none())
     }
 
     /// Whether session `id` itself is busy: running on the server, waiting on queued/steered
@@ -599,7 +599,7 @@ impl App {
         }
         // Keep optimistic busy for a freshly submitted prompt before `session.execution.started`
         // arrives, while never treating an idle server session's uncompleted assistant turn as busy.
-        transcript.is_some_and(|t| matches!(self.last_settled_message(t), Some(opencode_kit::model::Message::User { .. })))
+        transcript.is_some_and(|t| matches!(self.last_settled_message(t), Some(vcode_kit::model::Message::User { .. })))
     }
 
     /// Whether `id` or any descendant sub-agent is busy (running, waiting on inbox/compaction

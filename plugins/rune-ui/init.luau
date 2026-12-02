@@ -3,8 +3,8 @@
 -- statuses and controls) rather than as code. The host keeps the outline parser and its animated
 -- widgets (`ui.genUi`); turning this plugin off shows the outlines as the code they are.
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 
 return plugin.defineWindow(function(ctx)
     ctx:AddCodeBlock({

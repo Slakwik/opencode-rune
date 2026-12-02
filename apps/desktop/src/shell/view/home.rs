@@ -1,6 +1,6 @@
 use super::*;
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune_kit::{ScrollBar, ScrollBarStyle};
 
 pub(crate) mod fold;
@@ -90,7 +90,7 @@ pub(crate) fn home(s: &App, p: &Pal, [panel_w, panel_h]: [f32; 2], window: [f32;
     if s.project_navigation() { return browse::landing(s, p); }
     // One server that didn't answer shows the setup card, unless it answered HTTP 401 (`Signed out`);
     // with several servers, Home lists them.
-    let sidecar_auth = crate::servers::health::is_unauthorized(&opencode_kit::servers::ServerKey::sidecar());
+    let sidecar_auth = crate::servers::health::is_unauthorized(&vcode_kit::servers::ServerKey::sidecar());
     if crate::launch::offline(s) && !servers::grouped(s) && !sidecar_auth {
         return no_server_home(s, p);
     }
@@ -116,7 +116,7 @@ pub(crate) fn home(s: &App, p: &Pal, [panel_w, panel_h]: [f32; 2], window: [f32;
     // Out of the Tab order, as Desktop's `ScrollView` (`tabIndex={-1}`, opencode#65758): the items
     // inside take Tab focus, and a click still focuses it so the keys scroll it. No ring
     // (opencode#65690).
-    let viewport = col().w_full().shrink().min_h(0.0).clip_soft(0.0).focusable(true).tab_index(-1).role("region").label_static(opencode_i18n::t!("ui.scrollView.ariaLabel")).no_focus_ring();
+    let viewport = col().w_full().shrink().min_h(0.0).clip_soft(0.0).focusable(true).tab_index(-1).role("region").label_static(vcode_i18n::t!("ui.scrollView.ariaLabel")).no_focus_ring();
     // The thumb sits in the sessions column's 12 pt gutter under its sticky header, in a track as
     // long as the page below it, shown while the pointer is on that column (`route.tsx:34-40`,
     // `sessions/view.tsx`'s `home-session-scroll-track`).
@@ -237,12 +237,12 @@ fn sessions_column(s: &App, p: &Pal, selected: Option<&model::Project>, tier: Ti
     }
     // The focused server's list phase (`load-machine.ts`): placeholder rows while it connects, a
     // notice while it can't be reached, signs us out or is too old, or its list failed.
-    use opencode_servers::home_load::{Failure, ListView, Unavailable};
+    use vcode_servers::home_load::{Failure, ListView, Unavailable};
     let list = match crate::projects::home::list_view(s) {
         ListView::Ready { .. } => list,
         ListView::Loading { skeleton } => {
             // A server that took the launch's connection and hasn't answered says so (`Link::Slow`).
-            let slow = matches!(crate::reconnect::link_of(s, crate::servers::runtime::active(s).as_str()), opencode_kit::servers::link::Link::Slow { .. });
+            let slow = matches!(crate::reconnect::link_of(s, crate::servers::runtime::active(s).as_str()), vcode_kit::servers::link::Link::Slow { .. });
             let note = slow.then(|| rune::text(t!("rune.session.slowCopy").to_owned()).key("home-slow").font(crate::view::UI_SMALL).color(p.faint).mb(8.0));
             col().key("groups").w_full().children(note).children(skeleton.then(|| placeholder_rows(p, tier, show_project)))
         }
@@ -569,7 +569,7 @@ impl Parts {
 /// at most 60% of the labels. It opens and fades in over 120 ms (iew.tsx:921-938), or hides at
 /// once (`instant_hide`).
 fn location(s: &App, p: &Pal, ses: &SessionInfo, labels_w: f32, show: bool, instant_hide: bool) -> El {
-    let folder = opencode_kit::path::basename(&ses.directory);
+    let folder = vcode_kit::path::basename(&ses.directory);
     let worktree = if folder.is_empty() { ses.directory.clone() } else { folder.to_owned() };
     let fade = if instant_hide { rune::Anim::INSTANT } else { rune::Anim::new(Curve::tween(0.12, Easing::EASE_OUT)) };
     let mut l = row()
@@ -608,10 +608,10 @@ fn no_server_home(s: &App, p: &Pal) -> El {
     let addr = match (&s.launch.story_addr, &*s.source) {
         (Some(a), _) => a.as_str(),
         (None, crate::Source::Live { server, .. }) => server.base.as_str(),
-        (None, crate::Source::Fixture) => opencode_kit::client::DEFAULT_SERVER,
+        (None, crate::Source::Fixture) => vcode_kit::client::DEFAULT_SERVER,
     };
     // Only the local default is a server to start; any other address is one to reach.
-    let local = addr == opencode_kit::client::DEFAULT_SERVER;
+    let local = addr == vcode_kit::client::DEFAULT_SERVER;
     let checking = crate::launch::checking(s);
     let copy_key = "no-server-copy";
     let cmd_row = row()

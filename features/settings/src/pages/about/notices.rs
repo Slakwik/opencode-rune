@@ -1,16 +1,16 @@
 //! Settings › About › Third-party notices (`settings/about/notices/dialog.tsx`): an x-large
-//! scrollable dialog listing OpenCode (Rune)'s bundled third-party notices, clickable upstream
+//! scrollable dialog listing vcode's bundled third-party notices, clickable upstream
 //! repository links, verbatim notices, and collapsible full license texts parsed from the
 //! repository's `THIRD_PARTY_NOTICES.md`.
 
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::scroller::scroller;
-use opencode_ui::widgets::{self, DialogSize, Fit, dialog_window};
+use vcode_i18n::t;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::{Elevate as _, Pal};
+use vcode_ui::scroller::scroller;
+use vcode_ui::widgets::{self, DialogSize, Fit, dialog_window};
 use rune::{Cursor, Cx, El, Link, LinkPaint, Span, TextStyle, Tx, col, el, row, rule, text};
 
 use crate::ABOUT_NOTICES_OVERLAY_ID;

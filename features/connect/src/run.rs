@@ -5,8 +5,8 @@
 
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::{AttemptStatus, Method, MethodKind};
+use vcode_kit::client::Server;
+use vcode_kit::integration::{AttemptStatus, Method, MethodKind};
 use rune::Tx;
 use rune::machine::Attempt;
 use serde_json::Value;
@@ -170,7 +170,7 @@ pub enum ConnectReply {
 }
 
 pub(crate) fn read_only() -> String {
-    opencode_i18n::t!("rune.jobs.readOnly").to_owned()
+    vcode_i18n::t!("rune.jobs.readOnly").to_owned()
 }
 
 /// Executes a [`ConnectRequest`] off the UI thread against the live [`Server`].
@@ -207,7 +207,7 @@ pub fn execute_request(srv: &Server, request: ConnectRequest) -> ConnectReply {
                         // OpenCode Desktop if installed; the sign-in itself completes either way.
                         let ret = if window_id.is_empty() { String::new() } else { format!("&return_window={}", encode_query(&window_id)) };
                         let join = if auth.url.contains('?') { '&' } else { '?' };
-                        auth.url = format!("{}{join}client_id=opencode-desktop{ret}", auth.url);
+                        auth.url = format!("{}{join}client_id=vcode-desktop{ret}", auth.url);
                     }
                     Answer::OauthStarted { attempt, auth }
                 }),
@@ -303,8 +303,8 @@ pub fn apply_reply(host: &mut dyn ConnectHost, reply: ConnectReply, tx: &mut Tx)
         ConnectReply::AccountActivated { session, attempt, provider_name, account_label, result } => {
             if result.is_ok() {
                 host.toast_succeed(
-                    opencode_i18n::t!("settings.providers.account.switched.title", provider = provider_name),
-                    opencode_i18n::t!("settings.providers.account.switched.description", account = account_label),
+                    vcode_i18n::t!("settings.providers.account.switched.title", provider = provider_name),
+                    vcode_i18n::t!("settings.providers.account.switched.description", account = account_label),
                 );
             }
             settle_account(host, session, attempt);
@@ -320,7 +320,7 @@ pub fn apply_reply(host: &mut dyn ConnectHost, reply: ConnectReply, tx: &mut Tx)
         }
         ConnectReply::AccountRenamed { dir, result } => {
             if let Err(e) = result {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), e);
+                host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), e);
             }
             catalog::sync_catalogs(host, dir);
         }
@@ -423,7 +423,7 @@ pub(crate) fn activate_account(host: &mut dyn ConnectHost, provider_name: &str, 
     let account_label = account_label.to_owned();
     let account = account_id.to_owned();
     if !host.can_write() {
-        host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), read_only());
+        host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), read_only());
         return;
     }
     host.spawn_job(ConnectJob::Server {
@@ -574,7 +574,7 @@ fn finish_refresh_connection(
     tx: &mut Tx,
 ) {
     if provider == CONSOLE && !ok {
-        let error = opencode_i18n::t!("provider.connect.console.refreshFailed").into();
+        let error = vcode_i18n::t!("provider.connect.console.refreshFailed").into();
         crate::connect_event(
             host,
             Event::Result { session, provider, event: Answer::RefreshFailed { attempt, error }, catalog: None },
@@ -635,7 +635,7 @@ fn start_failed_event(attempt: u32, console: bool, kind: MethodKind, error: Stri
     Answer::StartFailed {
         attempt,
         error: if console && kind == MethodKind::Oauth {
-            opencode_i18n::t!("provider.connect.console.startFailed").into()
+            vcode_i18n::t!("provider.connect.console.startFailed").into()
         } else {
             error
         },
@@ -645,7 +645,7 @@ fn start_failed_event(attempt: u32, console: bool, kind: MethodKind, error: Stri
 fn submit_result_event(attempt: u32, code: bool, result: Result<(), String>) -> Answer {
     match result {
         Ok(()) => Answer::SubmitSucceeded { attempt },
-        Err(e) if e.is_empty() && code => Answer::SubmitFailed { attempt, error: opencode_i18n::t!("provider.connect.oauth.code.invalid").into() },
+        Err(e) if e.is_empty() && code => Answer::SubmitFailed { attempt, error: vcode_i18n::t!("provider.connect.oauth.code.invalid").into() },
         Err(error) => Answer::SubmitFailed { attempt, error },
     }
 }
@@ -654,7 +654,7 @@ fn key_method() -> Method {
     Method {
         kind: MethodKind::Key,
         id: None,
-        label: Some(opencode_i18n::t!("provider.connect.method.apiKey").into()),
+        label: Some(vcode_i18n::t!("provider.connect.method.apiKey").into()),
         form: vec![],
     }
 }
@@ -676,7 +676,7 @@ fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, consol
             Ok(AttemptStatus::Pending(output)) => Outcome::Pending(output),
             Ok(AttemptStatus::Complete) => Outcome::Complete,
             Ok(AttemptStatus::Failed(message)) => Outcome::Failed(message),
-            Ok(AttemptStatus::Expired) => Outcome::Failed(opencode_i18n::t!("provider.connect.command.expired").into()),
+            Ok(AttemptStatus::Expired) => Outcome::Failed(vcode_i18n::t!("provider.connect.command.expired").into()),
             Err(e) => Outcome::Failed(e),
         };
     }
@@ -685,9 +685,9 @@ fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, consol
         _ => return Outcome::Failed(String::new()),
     };
     let expired = if console {
-        opencode_i18n::t!("provider.connect.console.expired")
+        vcode_i18n::t!("provider.connect.console.expired")
     } else {
-        opencode_i18n::t!("provider.connect.oauth.expired")
+        vcode_i18n::t!("provider.connect.oauth.expired")
     };
     match srv.oauth_status(provider, &attempt, dir) {
         Ok(AttemptStatus::Pending(_)) => Outcome::Pending(String::new()),
@@ -695,10 +695,10 @@ fn poll(srv: &Server, provider: &str, dir: Option<&str>, signin: &Signin, consol
         Ok(AttemptStatus::Expired) => Outcome::Failed(expired.into()),
         Ok(AttemptStatus::Failed(m)) if console && m.contains("expired_token") => Outcome::Failed(expired.into()),
         Ok(AttemptStatus::Failed(m)) if console && m.contains("access_denied") => {
-            Outcome::Failed(opencode_i18n::t!("provider.connect.console.denied").into())
+            Outcome::Failed(vcode_i18n::t!("provider.connect.console.denied").into())
         }
         Ok(AttemptStatus::Failed(m)) => Outcome::Failed(m),
-        Err(_) if console => Outcome::Unreachable(opencode_i18n::t!("provider.connect.console.statusFailed").into()),
+        Err(_) if console => Outcome::Unreachable(vcode_i18n::t!("provider.connect.console.statusFailed").into()),
         Err(e) => Outcome::Unreachable(e),
     }
 }

@@ -1,6 +1,6 @@
 //! The live app's motion log: every drawn frame of real use is watched for the glitches the
 //! motion gate looks for on fixtures, and each one seen is appended as one JSON line to
-//! `motion.jsonl` in the app's log folder (`~/Library/Logs/opencode-rune` on macOS; see
+//! `motion.jsonl` in the app's log folder (`~/Library/Logs/vcode` on macOS; see
 //! `crate::dirs`).
 //!
 //! It runs in debug builds, and in a release build started with `--motion-log` ([`wanted`]);
@@ -413,12 +413,12 @@ impl Worker {
 }
 
 /// Whether this run keeps the motion log: always in a debug build; in a release build only when
-/// started with `--motion-log` or with `OPENCODE_MOTION_LOG=1` set (a user reporting a glitch;
+/// started with `--motion-log` or with `VCODE_MOTION_LOG=1` set (a user reporting a glitch;
 /// Export logs packs `motion.jsonl`).
 /// Off, it costs nothing: no buffer, no thread, no work per frame.
 pub fn wanted() -> bool {
     static WANTED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *WANTED.get_or_init(|| cfg!(debug_assertions) || rune::extra_args().iter().any(|a| a == "--motion-log") || std::env::var_os("OPENCODE_MOTION_LOG").is_some_and(|v| v == "1"))
+    *WANTED.get_or_init(|| cfg!(debug_assertions) || rune::extra_args().iter().any(|a| a == "--motion-log") || std::env::var_os("VCODE_MOTION_LOG").is_some_and(|v| v == "1"))
 }
 
 /// The live app's log: the feed on the UI thread, and a thread that watches and writes, started

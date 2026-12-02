@@ -10,7 +10,7 @@ impl App {
     /// part or completes a line inside an open `mermaid` fence (so `rune-mermaid` draws each
     /// new node and edge on instead of snapping on `Commit::Unprompted`).
     pub(super) fn opens_text_block(&self, sid: &str, data: &Value) -> bool {
-        use opencode_kit::model::{Message, Part};
+        use vcode_kit::model::{Message, Part};
         let (Some(id), Some(delta)) = (data["assistantMessageID"].as_str(), data["delta"].as_str()) else { return false };
         let Some(t) = self.transcripts.get(sid) else { return false };
         let Some(Message::Assistant(a)) = t.messages.iter().rev().take(8).find(|m| m.id() == id) else { return false };

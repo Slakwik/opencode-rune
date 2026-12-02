@@ -3,13 +3,13 @@
 //! presets with what the chosen one does, and Advanced, each activity's visibility, Group and
 //! Collapse; Timeline width; Background activity; and Changed files.
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::PopupHost;
+use vcode_i18n::t;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::popup::PopupHost;
 use rune::{Color, Drag, El, Key, KeyEvent, Phase, Span, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_runtime::detail::{Activity, Category, Detail, PRESETS, Placement, preset_description};
-use opencode_ui::palette::{Elevate as _, Pal};
+use vcode_runtime::detail::{Activity, Category, Detail, PRESETS, Placement, preset_description};
+use vcode_ui::palette::{Elevate as _, Pal};
 
 use super::choice;
 use crate::host::SettingsHost;
@@ -82,13 +82,13 @@ fn drag_scale(s: &mut dyn SettingsHost, g: &Drag, tx: &mut Tx) {
     }
     tx.instant();
     let x = ((g.x - 8.0) / (g.w - 16.0).max(1.0)).clamp(0.0, 1.0);
-    let x = if opencode_i18n::direction() == opencode_i18n::Direction::Rtl { 1.0 - x } else { x };
+    let x = if vcode_i18n::direction() == vcode_i18n::Direction::Rtl { 1.0 - x } else { x };
     set_stop(s, (x * (STOPS - 1) as f32).round() as usize);
 }
 
 fn key_scale(s: &mut dyn SettingsHost, ev: &KeyEvent, tx: &mut Tx) -> bool {
     let at = stop(&s.settings().timeline_detail);
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
     let to = match ev.key {
         Key::Left if rtl => (at + 1).min(STOPS - 1),
         Key::Right if rtl => at.saturating_sub(1),
@@ -213,7 +213,7 @@ fn stop(d: &Detail) -> usize {
 fn detail<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
     let d = s.settings().timeline_detail;
     let preset = d.preset();
-    let (id, name) = preset.map_or(("custom", t!("settings.timeline.custom")), |i| (PRESETS[i].0, opencode_i18n::I18N.text(PRESETS[i].1)));
+    let (id, name) = preset.map_or(("custom", t!("settings.timeline.custom")), |i| (PRESETS[i].0, vcode_i18n::I18N.text(PRESETS[i].1)));
     let copy = col()
         .w_full()
         .gap(8.0)
@@ -240,8 +240,8 @@ fn detail<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
 fn scale<H: SettingsHost + 'static>(p: &Pal, at: Option<usize>) -> El {
     let frac = at.unwrap_or_default() as f32 / (STOPS - 1) as f32;
     let track_bg = if p.dark { p.layer2 } else { p.q.layer4 };
-    let marker = opencode_ui::palette::token(p.dark, if p.dark { "grey-700" } else { "grey-500" }).unwrap_or(p.icon_faint);
-    let grey300 = opencode_ui::palette::token(p.dark, "grey-300").unwrap_or(p.switch_thumb);
+    let marker = vcode_ui::palette::token(p.dark, if p.dark { "grey-700" } else { "grey-500" }).unwrap_or(p.icon_faint);
+    let grey300 = vcode_ui::palette::token(p.dark, "grey-300").unwrap_or(p.switch_thumb);
     let accent = p.bg_accent.mix(Color::WHITE, 0.1);
     let dots = (0..STOPS).fold(row().key("stops").pin(Some(-4.0), Some(-3.0), Some(-4.0), None).h(8.0).justify_between(), |r, i| {
         r.child(el().size(8.0, 8.0).radius(4.0).fill(if at.is_some_and(|at| i <= at) { accent } else { marker }))
@@ -306,9 +306,9 @@ fn advanced<H: SettingsHost + 'static>(s: &H, p: &Pal, d: &Detail, custom: bool)
         .self_start()
         .on_press_tx(move |s: &mut H, tx: &mut Tx| toggle_advanced(s, custom, tx))
         .hover_group()
-        .hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE)
+        .hover_motion(vcode_ui::style::HOVER_FADE, vcode_ui::style::HOVER_FADE)
         .child(text(t!("settings.timeline.advanced")).font(LINE_MED).color(p.text));
-    let arrow = el().w(16.0).h(24.0).center().child(opencode_ui::style::arrow(p, open));
+    let arrow = el().w(16.0).h(24.0).center().child(vcode_ui::style::arrow(p, open));
     let trigger = trigger.child(arrow);
     let mut c = col().key("timeline-detail-advanced").w_full().pt(8.0).child(trigger);
     if !open {

@@ -23,7 +23,7 @@ use self::fixture_ids::CHILD;
 use self::scenes::open_scene;
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::model::{Attachment, Delivery, InboxItem, Message};
+use vcode_kit::model::{Attachment, Delivery, InboxItem, Message};
 use rune::{Cx, El, Play, Playground, Step, TextEdit, Tx, col};
 use rune_knobs::Group;
 use rune_register::{collect, register, slice};
@@ -634,7 +634,7 @@ pub(crate) fn serve_pictures(w: &App) {
 /// A finished reply that shows the storybook's picture inline, at the end of the open session.
 pub(crate) fn add_picture_reply(s: &mut App) {
     let text = format!("Fixed: the first heartbeat after a wake now waits for the socket. Here it is after the fix:\n\n![The sidebar after the fix](/story/{REPLY_PICTURE})\n");
-    let reply = opencode_kit::model::Assistant { id: format!("{ARRIVED}imgreply"), completed: Some(1), parts: vec![opencode_kit::model::Part::Text { text }], ..Default::default() };
+    let reply = vcode_kit::model::Assistant { id: format!("{ARRIVED}imgreply"), completed: Some(1), parts: vec![vcode_kit::model::Part::Text { text }], ..Default::default() };
     let session = sid(s);
     if let Some(t) = s.transcripts.get_mut(&session) { t.messages.push(Message::Assistant(reply)); }
 }
@@ -665,9 +665,9 @@ fn images_open(s: &mut App, tx: &mut Play<App>) {
     s.finish_stream();
     tx.after(0.4, |s, tx| {
         let id = format!("{ARRIVED}img");
-        opencode_kit::model::set_user_files(&id, pictures().to_vec());
+        vcode_kit::model::set_user_files(&id, pictures().to_vec());
         let quote = "One call for you: the sidebar reconnects on wake, but it drops the first heartbeat after the socket comes back";
-        opencode_kit::model::set_user_comments(&id, vec![opencode_kit::model::Quote { text: quote.into(), comment: None, source: None }.into()]);
+        vcode_kit::model::set_user_comments(&id, vec![vcode_kit::model::Quote { text: quote.into(), comment: None, source: None }.into()]);
         emit(s, "session.prompted", json!({ "messageID": id, "text": "Here's the sidebar after a wake, and the reconnect log" }), tx);
     });
     tx.after(0.7, |s, tx| {
@@ -683,7 +683,7 @@ fn images_open(s: &mut App, tx: &mut Play<App>) {
 /// Opens the first picture of the story's prompt, as a press on its thumbnail does.
 fn view_image(s: &mut App, tx: &mut Play<App>) {
     let id = format!("{ARRIVED}img");
-    crate::attachments::view_image(s, &format!("user-attachments:{id}"), &opencode_kit::model::user_files(&id), 0, tx);
+    crate::attachments::view_image(s, &format!("user-attachments:{id}"), &vcode_kit::model::user_files(&id), 0, tx);
 }
 
 /// The timeline glides up past a screen, Jump to latest shows, and takes it back down.

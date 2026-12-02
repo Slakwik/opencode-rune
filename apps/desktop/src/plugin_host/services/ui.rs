@@ -13,7 +13,7 @@ const MAX_SCROLL_KEY_LEN: usize = 256;
 const MAX_MENU_SUBMENU_DEPTH: usize = 8;
 
 /// Kernel slot holding per-window plugin scroll offsets (`Layout:ScrollGet` / `Layout:ScrollSet`).
-pub(crate) static LAYOUT_SCROLL: opencode_kernel::Slot<LayoutScrollSlot> = opencode_kernel::Slot::new();
+pub(crate) static LAYOUT_SCROLL: vcode_kernel::Slot<LayoutScrollSlot> = vcode_kernel::Slot::new();
 
 #[derive(Default)]
 pub(crate) struct LayoutScrollSlot {
@@ -84,7 +84,7 @@ pub(crate) fn clear_plugin_scroll(app: &mut App, plugin: &str) {
             .retain(|(p, _), _| p.as_ref() != plugin);
     }
 }
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune_luau::{Completer, Data, Host};
 
 use super::{async_method, method, with_app};
@@ -386,7 +386,7 @@ fn layout(lua: &Lua, p: &Rc<str>, t: &Table) -> mlua::Result<()> {
     })?;
     let q = p.clone();
     method(lua, t, "OpenDraft", move |lua, spec: Value| {
-        let spec: opencode_plugin_spec::DraftSpec = Data::from_lua(spec, lua)?.decode().map_err(|e| mlua::Error::runtime(format!("DraftSpec: {e}")))?;
+        let spec: vcode_plugin_spec::DraftSpec = Data::from_lua(spec, lua)?.decode().map_err(|e| mlua::Error::runtime(format!("DraftSpec: {e}")))?;
         cx::ask(&q, Request::OpenDraft { server: spec.server_key, directory: spec.directory, prompt: spec.prompt.unwrap_or_default() });
         Ok(())
     })?;
@@ -485,8 +485,8 @@ fn dialog_confirm(lua: &Lua, p: &Rc<str>, a: MultiValue, done: Completer) -> mlu
             plugin: p.clone(),
             title: s.title,
             body: s.body,
-            confirm_label: s.confirm_label.unwrap_or_else(|| opencode_i18n::t!("ui.common.confirm").to_owned()),
-            cancel_label: s.cancel_label.unwrap_or_else(|| opencode_i18n::t!("common.cancel").to_owned()),
+            confirm_label: s.confirm_label.unwrap_or_else(|| vcode_i18n::t!("ui.common.confirm").to_owned()),
+            cancel_label: s.cancel_label.unwrap_or_else(|| vcode_i18n::t!("common.cancel").to_owned()),
             destructive: s.destructive == Some(true),
             done,
         }),
@@ -503,7 +503,7 @@ fn dialog_alert(lua: &Lua, p: &Rc<str>, a: MultiValue, done: Completer) -> mlua:
             plugin: p.clone(),
             title: s.title,
             body: s.body,
-            ok_label: s.ok_label.unwrap_or_else(|| opencode_i18n::t!("common.ok").to_owned()),
+            ok_label: s.ok_label.unwrap_or_else(|| vcode_i18n::t!("common.ok").to_owned()),
             done,
         }),
     );
@@ -521,8 +521,8 @@ fn dialog_prompt(lua: &Lua, p: &Rc<str>, a: MultiValue, done: Completer) -> mlua
             body: s.body,
             initial: s.initial.unwrap_or_default(),
             placeholder: s.placeholder.unwrap_or_default(),
-            confirm_label: s.confirm_label.unwrap_or_else(|| opencode_i18n::t!("common.ok").to_owned()),
-            cancel_label: s.cancel_label.unwrap_or_else(|| opencode_i18n::t!("common.cancel").to_owned()),
+            confirm_label: s.confirm_label.unwrap_or_else(|| vcode_i18n::t!("common.ok").to_owned()),
+            cancel_label: s.cancel_label.unwrap_or_else(|| vcode_i18n::t!("common.cancel").to_owned()),
             secret: s.secret == Some(true),
             done,
         }),

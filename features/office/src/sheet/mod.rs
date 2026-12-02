@@ -13,7 +13,7 @@ pub mod select;
 pub mod state;
 
 use office_protocol::{LAST_CELL, Range};
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 use rune::{Color, Cursor, El, Family, LineCap, ScrollPos, Shape, TextStyle, Tx, canvas, col, el, memo, row, text};
 
 use super::OfficeHost;

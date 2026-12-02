@@ -1,7 +1,7 @@
 //! Rich `ui.tooltip(props, { trigger, content })` host node and its `PLUGIN_TOP` overlay.
 //!
 //! Visibility is governed by one explicit state machine ([`TooltipState`], [`TooltipEvent`],
-//! [`step`]) stored in a registered kernel [`Slot`](opencode_kernel::Slot) (zero fields on
+//! [`step`]) stored in a registered kernel [`Slot`](vcode_kernel::Slot) (zero fields on
 //! `struct App`). The floating tooltip card renders at `PLUGIN_TOP` (escaping scrollports and
 //! ancestor clips), handles `virtual_rows` build ordering via a one-shot follow-up redraw, and
 //! recovers from overlay memo misses by rebuilding only the owning surface.
@@ -20,7 +20,7 @@ use crate::palette::Pal;
 use crate::plugin_host::cx;
 
 /// Kernel slot holding this window's rich plugin tooltip runtime state.
-pub(crate) static TOOLTIP: opencode_kernel::Slot<TooltipRuntime> = opencode_kernel::Slot::new();
+pub(crate) static TOOLTIP: vcode_kernel::Slot<TooltipRuntime> = vcode_kernel::Slot::new();
 
 /// How the currently open rich tooltip was triggered.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -523,7 +523,7 @@ pub(crate) fn overlay(app: &App, p: &Pal) -> Vec<El> {
 }
 
 fn build_card(p: &Pal, tip: PendingTooltip) -> El {
-    let (px, py) = opencode_ui::tooltip::COMPACT_PADDING;
+    let (px, py) = vcode_ui::tooltip::COMPACT_PADDING;
     col()
         .key(format!("plugin-tooltip-{}", tip.anchor))
         .role("tooltip")

@@ -1,14 +1,14 @@
 //! Desktop plugin source discovery, embedded built-ins table, and `--plugin-dir` scanning,
-//! delegating core origin/manifest/hashing primitives to `opencode_plugin_runtime::sources`.
+//! delegating core origin/manifest/hashing primitives to `vcode_plugin_runtime::sources`.
 
-pub use opencode_plugin_runtime::sources::{
+pub use vcode_plugin_runtime::sources::{
     Found, Origin, PrecompiledModules, Tier, content_hash,
 };
 
 /// Sanitizes and interns `plugin`'s `icons/<name>.svg` files, logging any rejected icons to the
 /// plugin console.
 pub fn intern_icons(plugin: &str, files: &[(String, String)]) {
-    for (name, reason) in opencode_plugin_runtime::sources::intern_icons(plugin, files) {
+    for (name, reason) in vcode_plugin_runtime::sources::intern_icons(plugin, files) {
         crate::plugin_host::console::push(
             plugin,
             rune_luau::LogLevel::Warn,
@@ -41,7 +41,7 @@ mod disk {
             std::fs::read_to_string(root().join(".luaurc"))
                 .ok()
                 .map(|s| &*Box::leak(s.into_boxed_str()))
-                .unwrap_or_else(opencode_plugin_runtime::sources::default_luaurc)
+                .unwrap_or_else(vcode_plugin_runtime::sources::default_luaurc)
         })
     }
 
@@ -59,7 +59,7 @@ mod disk {
                     continue;
                 }
                 let Some(name) = dir.file_name().map(|n| n.to_string_lossy().into_owned()) else { continue };
-                let files = opencode_plugin_runtime::sources::read_files(&dir);
+                let files = vcode_plugin_runtime::sources::read_files(&dir);
                 let mut kinds: Vec<&'static str> = files
                     .iter()
                     .filter(|(rel, _)| rel.ends_with(".luau"))
@@ -126,8 +126,8 @@ mod disk {
         {
             return cached;
         }
-        let files = opencode_plugin_runtime::sources::read_files(&root().join(plugin_id));
-        let catalogs = opencode_plugin_runtime::catalogs::Catalogs::folder(&files);
+        let files = vcode_plugin_runtime::sources::read_files(&root().join(plugin_id));
+        let catalogs = vcode_plugin_runtime::catalogs::Catalogs::folder(&files);
         let text = catalogs.get(lang, key).or_else(|| catalogs.get("en", key)).map(|s| {
             let leaked: &'static str = Box::leak(s.into_owned().into_boxed_str());
             leaked
@@ -174,13 +174,13 @@ pub fn scripts(origin: &Origin, files: &[(String, String)], folder: &str, entry:
 pub fn builtins() -> Vec<Found> {
     #[cfg(disk_builtins)]
     {
-        opencode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
+        vcode_plugin_runtime::sources::scan(Tier::Bundled, disk::root())
     }
     #[cfg(not(disk_builtins))]
     {
-        let embedded = embedded::BUILTINS.iter().filter_map(|(_, files, catalogs)| opencode_plugin_runtime::sources::read_embedded(files, catalogs));
+        let embedded = embedded::BUILTINS.iter().filter_map(|(_, files, catalogs)| vcode_plugin_runtime::sources::read_embedded(files, catalogs));
         #[cfg(debug_assertions)]
-        let repo = opencode_plugin_runtime::sources::scan(Tier::Bundled, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins")));
+        let repo = vcode_plugin_runtime::sources::scan(Tier::Bundled, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins")));
         #[cfg(not(debug_assertions))]
         let repo = Vec::new();
         repo.into_iter().chain(embedded).collect()
@@ -201,7 +201,7 @@ pub fn folders() -> Vec<Found> {
     if let Some(data) = crate::dirs::data() {
         tiers.push((Tier::User, data.join("plugins")));
     }
-    let mut found: Vec<Found> = tiers.iter().flat_map(|(tier, dir)| opencode_plugin_runtime::sources::scan(*tier, dir)).collect();
+    let mut found: Vec<Found> = tiers.iter().flat_map(|(tier, dir)| vcode_plugin_runtime::sources::scan(*tier, dir)).collect();
     for f in found.iter_mut().filter(|f| f.tier.needs_trust()) {
         f.hash = Some(content_hash(&f.origin.files()));
     }
@@ -293,6 +293,6 @@ pub fn builtin_message(plugin_id: &str, lang: &str, key: &str) -> Option<&'stati
     }
     #[cfg(not(disk_builtins))]
     {
-        opencode_plugin_runtime::sources::builtin_message(embedded::BUILTINS, plugin_id, lang, key)
+        vcode_plugin_runtime::sources::builtin_message(embedded::BUILTINS, plugin_id, lang, key)
     }
 }

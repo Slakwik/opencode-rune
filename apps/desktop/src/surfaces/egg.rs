@@ -1,14 +1,14 @@
-//! Desktop host adapter for `opencode-feature-egg` (`features/egg`).
+//! Desktop host adapter for `vcode-feature-egg` (`features/egg`).
 
-pub use opencode_feature_egg::*;
+pub use vcode_feature_egg::*;
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
+use vcode_kernel::{CommandEntry, Feature, KernelBuilder, Slot};
 
 use crate::{App, Route};
 
 pub(crate) static EGG: Slot<Egg> = Slot::new();
 
-impl opencode_feature_egg::EggHost for App {
+impl vcode_feature_egg::EggHost for App {
     fn egg(&self) -> &Egg {
         // Untracked: egg frames step and draw without the view running; `egg::poll` says when
         // the view must rebuild.
@@ -45,7 +45,7 @@ impl Feature<App> for EggFeature {
         builder.add_command(
             CommandEntry::from_key(
                 "egg.play",
-                opencode_i18n::key!("rune.egg.play"),
+                vcode_i18n::key!("rune.egg.play"),
                 crate::commands::order::EGG_PLAY,
                 |s, tx| run_play_command(s, tx),
             )

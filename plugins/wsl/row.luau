@@ -3,7 +3,7 @@
 -- and the WSL badge, the OpenCode version it runs, Install or Update OpenCode when it needs it,
 -- and its menu (Retry start, Remove).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local model = require("./model")
 
 local row = {}

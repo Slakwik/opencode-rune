@@ -18,10 +18,10 @@ pub mod sidebar;
 use std::collections::{BTreeMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kit::client::{DEFAULT_SERVER, Write};
-use opencode_kit::model::{LocationInfo, Project, ProjectIcon, SessionInfo};
-use opencode_kit::path;
-use opencode_kit::servers::ServerKey;
+use vcode_kit::client::{DEFAULT_SERVER, Write};
+use vcode_kit::model::{LocationInfo, Project, ProjectIcon, SessionInfo};
+use vcode_kit::path;
+use vcode_kit::servers::ServerKey;
 use rune::{FileDialogOptions, Tx};
 use serde_json::{Map, Value, json};
 
@@ -32,7 +32,7 @@ pub use jobs::{ProjectsJob, ProjectsReply, RemoteRequest, apply_reply, execute_i
 
 use host::storage_update_host;
 
-/// Overlay stack identifier for the remote directory picker dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the remote directory picker dialog (`vcode_kernel::OverlayStack`).
 pub const REMOTE_PICKER_OVERLAY_ID: &str = "dialog.remote_picker";
 
 #[derive(Default)]
@@ -147,7 +147,7 @@ fn used_projects_scope(host: &dyn ProjectsHost, server_base: &str) -> String {
     key.scope().to_string()
 }
 
-/// Reads saved used project IDs for `server_base` from `opencode.global.dat` (`server.usedProjectIDs`).
+/// Reads saved used project IDs for `server_base` from `vcode.global.dat` (`server.usedProjectIDs`).
 pub fn load_used_projects(host: &dyn ProjectsHost, server_base: &str) -> Option<Vec<String>> {
     let v = host.storage_read_json(home::GLOBAL, "server")?;
     let list = v["usedProjectIDs"].get(used_projects_scope(host, server_base))?.as_array()?;
@@ -215,7 +215,7 @@ pub fn touch_project(host: &mut dyn ProjectsHost, id: &str) {
     save_used_projects(host);
 }
 
-/// Persists `project_state.used` to `opencode.global.dat` (`server.usedProjectIDs`) when live and
+/// Persists `project_state.used` to `vcode.global.dat` (`server.usedProjectIDs`) when live and
 /// persistence is enabled.
 pub fn save_used_projects(host: &mut dyn ProjectsHost) {
     let Some(base) = host.live_server().map(|s| s.base.clone()) else { return };
@@ -240,7 +240,7 @@ pub fn unique_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
     let mut seen_dirs = HashSet::new();
     by_activity
         .into_iter()
-        .filter(|p| seen_dirs.insert(opencode_servers::home::same_directory_key(&p.directory)))
+        .filter(|p| seen_dirs.insert(vcode_servers::home::same_directory_key(&p.directory)))
         .collect()
 }
 
@@ -254,11 +254,11 @@ pub fn used_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
         .used
         .iter()
         .filter_map(|id| projects.iter().find(|p| &p.id == id))
-        .map(|p| opencode_servers::home::same_directory_key(&p.directory))
+        .map(|p| vcode_servers::home::same_directory_key(&p.directory))
         .collect();
     unique_projects(host)
         .into_iter()
-        .filter(|p| used_dirs.contains(&opencode_servers::home::same_directory_key(&p.directory)))
+        .filter(|p| used_dirs.contains(&vcode_servers::home::same_directory_key(&p.directory)))
         .collect()
 }
 
@@ -282,12 +282,12 @@ pub fn organized_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
 
 /// Server projects this client hasn't added or has hidden from its used list.
 pub fn other_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
-    let used_dirs: HashSet<String> = used_projects(host).into_iter().map(|p| opencode_servers::home::same_directory_key(&p.directory)).collect();
+    let used_dirs: HashSet<String> = used_projects(host).into_iter().map(|p| vcode_servers::home::same_directory_key(&p.directory)).collect();
     let mut seen = HashSet::new();
     host.projects()
         .iter()
         .filter(|p| {
-            let d = opencode_servers::home::same_directory_key(&p.directory);
+            let d = vcode_servers::home::same_directory_key(&p.directory);
             !used_dirs.contains(&d) && seen.insert(d)
         })
         .collect()
@@ -298,17 +298,17 @@ pub fn other_projects(host: &dyn ProjectsHost) -> Vec<&Project> {
 /// selected.
 pub fn hide_project(host: &mut dyn ProjectsHost, id: &str, tx: &mut Tx) {
     tx.instant();
-    let dir = host.project(id).map(|p| opencode_servers::home::same_directory_key(&p.directory));
+    let dir = host.project(id).map(|p| vcode_servers::home::same_directory_key(&p.directory));
     let active_server = host.active_server();
     let was_selected = dir.as_deref().is_some_and(|d| {
         let sel = home::selection(host);
         sel.server.as_ref() == Some(&active_server)
-            && sel.directory.as_deref().is_some_and(|sd| opencode_servers::home::same_directory_key(sd) == d)
+            && sel.directory.as_deref().is_some_and(|sd| vcode_servers::home::same_directory_key(sd) == d)
     });
     let drop_ids: HashSet<String> = host
         .projects()
         .iter()
-        .filter(|p| p.id == id || dir.as_deref().is_some_and(|d| opencode_servers::home::same_directory_key(&p.directory) == d))
+        .filter(|p| p.id == id || dir.as_deref().is_some_and(|d| vcode_servers::home::same_directory_key(&p.directory) == d))
         .map(|p| p.id.clone())
         .collect();
     {
@@ -393,7 +393,7 @@ pub fn open_project_dialog(host: &mut dyn ProjectsHost, tx: &mut Tx) {
     tx.instant();
     let restore_composer = host.before_open_project_dialog();
     host.project_state_mut().home_menu_open = false;
-    let options = FileDialogOptions { title: opencode_i18n::t!("command.project.open").into(), ..Default::default() };
+    let options = FileDialogOptions { title: vcode_i18n::t!("command.project.open").into(), ..Default::default() };
     host.open_folder_dialog(
         options,
         tx,
@@ -404,7 +404,7 @@ pub fn open_project_dialog(host: &mut dyn ProjectsHost, tx: &mut Tx) {
                     h.restore_composer_focus();
                 }
             }
-            Err(e) => h.toast_fail(opencode_i18n::t!("rune.status.folderPickerFailed"), &e),
+            Err(e) => h.toast_fail(vcode_i18n::t!("rune.status.folderPickerFailed"), &e),
         }),
     );
 }

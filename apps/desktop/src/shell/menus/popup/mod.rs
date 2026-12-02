@@ -1,28 +1,28 @@
-//! Desktop host adapter for [`opencode_ui::popup`].
+//! Desktop host adapter for [`vcode_ui::popup`].
 
 pub mod context;
 
-use opencode_ui::popup::Indicator;
+use vcode_ui::popup::Indicator;
 use rune::El;
 use rune_knobs::Knobs;
 use session_view::palette::Pal;
 
 use crate::App;
 
-pub type Popup = opencode_ui::popup::Popup<App>;
+pub type Popup = vcode_ui::popup::Popup<App>;
 
 #[allow(unused_imports)]
-pub use opencode_ui::popup::{
+pub use vcode_ui::popup::{
     Align, Item, Menu, MenuButton, NATIVE, PRESS_ON_DOWN, PopupAnchor, PopupItem, PopupMenu, Side,
     dismiss, key, menu_button, open, open_drawn, open_searchable, open_with_field, poll, view,
 };
 
 /// `menu` as a drawn surface, row `active` lit (specialized to [`App`] for storybook previews).
 pub fn surface(p: &Pal, menu: &Menu, active: Option<usize>) -> El {
-    opencode_ui::popup::surface::<App>(p, menu, active)
+    vcode_ui::popup::surface::<App>(p, menu, active)
 }
 
-impl opencode_ui::popup::PopupHost for App {
+impl vcode_ui::popup::PopupHost for App {
     fn popup(&self) -> &Popup {
         &self.popup
     }

@@ -1,4 +1,4 @@
-//! Desktop host adapter for `opencode-feature-notifications` (`features/notifications`).
+//! Desktop host adapter for `vcode-feature-notifications` (`features/notifications`).
 //!
 //! `rune-notify` is a no-op (`available() == false`) on `wasm32` (it uses Notification Center on
 //! macOS, Windows toasts on Windows, and D-Bus notifications on Linux, not the browser
@@ -6,7 +6,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 #[allow(unused_imports)]
-pub use opencode_feature_notifications::{
+pub use vcode_feature_notifications::{
     Ask, CAP, Choice, Coordinator, Kind, Kinds, Note, NotificationReply, NotificationsHost,
     Notifier, Outcome, PLUGIN_CAP, PluginNotice, Sink, actions, answered, claim_plugin_notice,
     clear_all_extensions, clear_extension, clear_plugin_notifications, extension_notifications_allowed,
@@ -15,11 +15,11 @@ pub use opencode_feature_notifications::{
 };
 
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kernel::{Feature, KernelBuilder, Slot};
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::Tx;
 
@@ -209,25 +209,25 @@ pub fn event(app: &mut App, e: &crate::events::StreamEvent, sid: &str) {
 /// A notification's link, opened with the app (`deep_links`).
 #[cfg(not(target_arch = "wasm32"))]
 pub fn clicked(_: &mut App, click: &rune_notify::Click) {
-    opencode_feature_notifications::clicked(click);
+    vcode_feature_notifications::clicked(click);
 }
 
 /// Gives a windowed run the app's identity before its window opens.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn identify() {
-    opencode_feature_notifications::identify(&crate::launch::product(), crate::headless());
+    vcode_feature_notifications::identify(&crate::launch::product(), crate::headless());
 }
 
 /// Settles Windows toast registration and starts serving toast activations off the UI thread.
 pub fn settle_identity() {
     #[cfg(not(target_arch = "wasm32"))]
-    opencode_feature_notifications::settle_identity(&crate::launch::product(), crate::headless());
+    vcode_feature_notifications::settle_identity(&crate::launch::product(), crate::headless());
 }
 
 /// Captures a COM toast-button activation when launched after quit.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn take_activation(args: &[String]) {
-    opencode_feature_notifications::take_activation(args, &crate::launch::product());
+    vcode_feature_notifications::take_activation(args, &crate::launch::product());
 }
 
 impl App {

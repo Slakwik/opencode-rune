@@ -1,8 +1,8 @@
 //! Read the inbox BEFORE the exact message: delivery can move it between the two reads.
 //! A page can omit old prompts, and a timeout/5xx is never proof of absence.
 
-use opencode_kit::model::{Message, parse_message};
-use opencode_kit::wire_error::WireError;
+use vcode_kit::model::{Message, parse_message};
+use vcode_kit::wire_error::WireError;
 use serde_json::Value;
 
 pub enum Receipt {

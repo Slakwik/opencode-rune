@@ -6,8 +6,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use opencode_kit::client::Request;
-use opencode_kit::servers::ServerKey;
+use vcode_kit::client::Request;
+use vcode_kit::servers::ServerKey;
 
 use crate::settings::{StartIn, Worktree};
 use crate::{App, Source};
@@ -20,7 +20,7 @@ pub struct ServerDirectories {
     refreshed_empty: HashSet<ServerKey>,
 }
 
-pub(crate) static SERVER_DIRECTORIES: opencode_kernel::Slot<ServerDirectories> = opencode_kernel::Slot::new();
+pub(crate) static SERVER_DIRECTORIES: vcode_kernel::Slot<ServerDirectories> = vcode_kernel::Slot::new();
 
 /// Asks the server the turn works against for its default directory.
 pub(crate) fn ask(s: &App) {

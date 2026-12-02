@@ -1,18 +1,18 @@
 [package]
-name = "opencode-desktop"
+name = "vcode-desktop"
 version = "0.0.1"
-description = "OpenCode (Rune), the native Rune desktop client for OpenCode"
+description = "vcode, the native Rune desktop client for OpenCode"
 edition.workspace = true
 license.workspace = true
 
 [lib]
-name = "opencode_desktop"
+name = "vcode_desktop"
 path = "src/lib.rs"
 test = false
 doctest = false
 
 [[bin]]
-name = "opencode-desktop"
+name = "vcode-desktop"
 path = "src/main.rs"
 test = false
 
@@ -20,7 +20,7 @@ test = false
 default = ["knobs", "office", "stories"]
 # Word, Excel and PowerPoint previews (`office`): lazy-downloaded standalone `opencode-office-engine`
 # sidecar and WGPU bitmap compositor. A build without it shows Office files as binary.
-office = ["dep:opencode-feature-office"]
+office = ["dep:vcode-feature-office"]
 # Standalone storybook modules under `stories/{composer,shell,timeline}/`.
 stories = []
 # The embedded browser's engine. Enabled on macOS, Windows and Linux below.
@@ -41,46 +41,46 @@ net-trust = { path = "../../crates/net-trust" }
 url.workspace = true
 browser-policy = { path = "../../crates/browser-policy" }
 harness-log = { path = "../../crates/harness-log" }
-opencode-code-view = { path = "../../crates/opencode-code-view" }
-opencode-feature-annotations = { path = "../../features/annotations" }
-opencode-feature-composer-input = { path = "../../features/composer-input" }
-opencode-feature-connect = { path = "../../features/connect" }
-opencode-feature-egg = { path = "../../features/egg" }
-opencode-feature-files = { path = "../../features/files" }
-opencode-feature-find = { path = "../../features/find" }
-opencode-feature-history = { path = "../../features/history" }
-opencode-feature-inbox = { path = "../../features/inbox" }
-opencode-feature-mcp = { path = "../../features/mcp" }
-opencode-feature-mentions = { path = "../../features/mentions" }
-opencode-feature-narrow = { path = "../../features/narrow" }
-opencode-feature-office = { path = "../../features/office", optional = true }
-opencode-feature-panels = { path = "../../features/panels" }
-opencode-feature-projects = { path = "../../features/projects" }
-opencode-feature-restore = { path = "../../features/restore" }
-opencode-feature-review = { path = "../../features/review" }
-opencode-feature-session-menu = { path = "../../features/session-menu" }
-opencode-feature-settings = { path = "../../features/settings" }
-opencode-feature-subagents = { path = "../../features/subagents" }
-opencode-feature-switcher = { path = "../../features/switcher" }
-opencode-feature-tab-groups = { path = "../../features/tab-groups" }
-opencode-feature-terminal-surface = { path = "../../features/terminal-surface" }
-opencode-feature-timeline-extras = { path = "../../features/timeline-extras" }
-opencode-feature-tips = { path = "../../features/tips" }
-opencode-feature-workspace-tools = { path = "../../features/workspace-tools" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-platform = { path = "../../crates/opencode-platform" }
-opencode-servers = { path = "../../crates/opencode-servers" }
+vcode-code-view = { path = "../../crates/vcode-code-view" }
+vcode-feature-annotations = { path = "../../features/annotations" }
+vcode-feature-composer-input = { path = "../../features/composer-input" }
+vcode-feature-connect = { path = "../../features/connect" }
+vcode-feature-egg = { path = "../../features/egg" }
+vcode-feature-files = { path = "../../features/files" }
+vcode-feature-find = { path = "../../features/find" }
+vcode-feature-history = { path = "../../features/history" }
+vcode-feature-inbox = { path = "../../features/inbox" }
+vcode-feature-mcp = { path = "../../features/mcp" }
+vcode-feature-mentions = { path = "../../features/mentions" }
+vcode-feature-narrow = { path = "../../features/narrow" }
+vcode-feature-office = { path = "../../features/office", optional = true }
+vcode-feature-panels = { path = "../../features/panels" }
+vcode-feature-projects = { path = "../../features/projects" }
+vcode-feature-restore = { path = "../../features/restore" }
+vcode-feature-review = { path = "../../features/review" }
+vcode-feature-session-menu = { path = "../../features/session-menu" }
+vcode-feature-settings = { path = "../../features/settings" }
+vcode-feature-subagents = { path = "../../features/subagents" }
+vcode-feature-switcher = { path = "../../features/switcher" }
+vcode-feature-tab-groups = { path = "../../features/tab-groups" }
+vcode-feature-terminal-surface = { path = "../../features/terminal-surface" }
+vcode-feature-timeline-extras = { path = "../../features/timeline-extras" }
+vcode-feature-tips = { path = "../../features/tips" }
+vcode-feature-workspace-tools = { path = "../../features/workspace-tools" }
+vcode-kernel = { path = "../../crates/vcode-kernel" }
+vcode-platform = { path = "../../crates/vcode-platform" }
+vcode-servers = { path = "../../crates/vcode-servers" }
 crc32fast = "1"
 flate2 = "1"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kit = { path = "../../crates/opencode-kit" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-search = { path = "../../crates/opencode-search" }
-opencode-storage = { path = "../../crates/opencode-storage" }
-opencode-ui = { path = "../../crates/opencode-ui" }
-opencode-plugin-runtime = { path = "../../crates/opencode-plugin-runtime" }
-opencode-plugin-spec = { path = "../../crates/opencode-plugin-spec" }
+vcode-i18n = { path = "../../crates/vcode-i18n" }
+vcode-kit = { path = "../../crates/vcode-kit" }
+vcode-runtime = { path = "../../crates/vcode-runtime" }
+vcode-search = { path = "../../crates/vcode-search" }
+vcode-storage = { path = "../../crates/vcode-storage" }
+vcode-ui = { path = "../../crates/vcode-ui" }
+vcode-plugin-runtime = { path = "../../crates/vcode-plugin-runtime" }
+vcode-plugin-spec = { path = "../../crates/vcode-plugin-spec" }
 project-icon = { path = "../../crates/project-icon" }
 rune-knobs.workspace = true
 rune-parts = { path = "../../crates/rune-parts", features = ["view"] }
@@ -108,10 +108,10 @@ browser-pane = { path = "../../crates/browser-pane" }
 getrandom = "0.3"
 hex-client = { path = "../../crates/hex-client" }
 mimalloc = { version = "0.1", default-features = false }
-opencode-feature-dictation = { path = "../../features/dictation" }
-opencode-feature-notifications = { path = "../../features/notifications" }
-opencode-feature-open-in = { path = "../../features/open-in" }
-opencode-feature-updater = { path = "../../features/updater" }
+vcode-feature-dictation = { path = "../../features/dictation" }
+vcode-feature-notifications = { path = "../../features/notifications" }
+vcode-feature-open-in = { path = "../../features/open-in" }
+vcode-feature-updater = { path = "../../features/updater" }
 procwatch.workspace = true
 rune = { workspace = true, features = ["native-file-dialog", "metal-backend", "tooling", "keys-overlay"] }
 rune-mac.workspace = true

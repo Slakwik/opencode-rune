@@ -136,7 +136,7 @@ fn background(s: &mut App, tx: &mut Tx) {
         "input": { "command": HEREDOC, "description": "Check which overnight tasks landed", "background": true },
         "metadata": { "shellID": "sh_named" },
     } });
-    let step = opencode_kit::model::parse_messages(&json!({ "data": [
+    let step = vcode_kit::model::parse_messages(&json!({ "data": [
         { "id": "msg_story_named", "type": "assistant", "time": { "completed": 2 }, "content": [call] },
     ] }));
     let id = sid(s);

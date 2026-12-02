@@ -72,8 +72,8 @@ impl<'a> Project<'a> {
     }
 }
 
-impl<'a> From<&'a opencode_kit::model::Project> for Project<'a> {
-    fn from(p: &'a opencode_kit::model::Project) -> Project<'a> {
+impl<'a> From<&'a vcode_kit::model::Project> for Project<'a> {
+    fn from(p: &'a vcode_kit::model::Project) -> Project<'a> {
         Project { id: &p.id, name: &p.name, directory: &p.directory, image: p.icon.source(&p.id), color: &p.icon.color }
     }
 }
@@ -527,7 +527,7 @@ impl Icons {
             // Desktop: the first character of the name (an unnamed project's folder), upper-cased;
             // the others skip punctuation.
             let first = if look.style == Style::Desktop {
-                let folder = opencode_kit::path::basename(project.directory);
+                let folder = vcode_kit::path::basename(project.directory);
                 (if project.name.is_empty() { folder } else { project.name }).chars().next().or_else(|| seed.chars().next())
             } else {
                 seed.chars().find(|c| c.is_alphanumeric())

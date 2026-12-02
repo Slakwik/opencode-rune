@@ -11,8 +11,8 @@ mod style;
 
 use std::sync::Arc;
 
-use opencode_search::{SlabFind, SlabMatch};
-use opencode_ui::palette::Pal;
+use vcode_search::{SlabFind, SlabMatch};
+use vcode_ui::palette::Pal;
 use rune::{Color, El, ScrollSpec, Span, TextHighlight, TextStyle, Tx, col, el, row, text};
 use rune_kit::ScrollBar;
 
@@ -314,5 +314,5 @@ pub(crate) fn view(
                 .pb(40.0)
                 .child(body),
         )
-        .scroll_bar_styled(opencode_ui::scroller::native_bar(p))
+        .scroll_bar_styled(vcode_ui::scroller::native_bar(p))
 }

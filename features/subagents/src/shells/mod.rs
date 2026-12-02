@@ -13,8 +13,8 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashSet};
 use std::time::Duration;
 
-use opencode_kit::client::{JobEndpoint, Server};
-use opencode_kit::model::{Assistant, JobInfo, JobKind, JobListQuery, JobTracker, Message, Part, ToolStatus};
+use vcode_kit::client::{JobEndpoint, Server};
+use vcode_kit::model::{Assistant, JobInfo, JobKind, JobListQuery, JobTracker, Message, Part, ToolStatus};
 use rune::Tx;
 use serde_json::Value;
 
@@ -157,7 +157,7 @@ pub fn running_for<'a>(host: &'a dyn SubagentsHost, id: &str) -> Vec<&'a Shell> 
         .collect();
     let scripts: Vec<(&str, i64, Vec<&str>)> = running()
         .filter(|(_, name, ..)| *name == "execute")
-        .map(|(call, _, _, metadata)| (call, opencode_kit::model::tool_ran(metadata).unwrap_or(0), jobs::script_shell_commands(metadata)))
+        .map(|(call, _, _, metadata)| (call, vcode_kit::model::tool_ran(metadata).unwrap_or(0), jobs::script_shell_commands(metadata)))
         .collect();
     // A shell whose call ended while it runs has a running job (`background.ts:196-199`,
     // anomalyco/opencode#66402): the script no longer holds it.
@@ -352,7 +352,7 @@ pub fn apply_reply(host: &mut dyn SubagentsHost, reply: SubagentReply) {
         }
         SubagentReply::Stopped { attempt, ok } => {
             if !ok {
-                host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), String::new());
+                host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), String::new());
             }
             dispatch(host, Event::StopSettled { attempt, stopped: ok, now });
         }

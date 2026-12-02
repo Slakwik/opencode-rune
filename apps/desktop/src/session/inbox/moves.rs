@@ -9,9 +9,9 @@
 //! has answered).
 //!
 //! One machine for the moves in flight. A session's writes reach its server in the order they
-//! were made (`opencode-kit`'s write lanes), so its answers come back in the order its moves went.
+//! were made (`vcode-kit`'s write lanes), so its answers come back in the order its moves went.
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::App;

@@ -1,7 +1,7 @@
 --!strict
--- Generated from crates/opencode-plugin-spec/contract.json by `cargo run -p opencode-plugin-spec -- --write`. Do not edit.
--- The host provides `@opencode/ui`; this file only gives luau-lsp its types. Contract types are global
--- (see opencode.d.luau).
+-- Generated from crates/vcode-plugin-spec/contract.json by `cargo run -p vcode-plugin-spec -- --write`. Do not edit.
+-- The host provides `@vcode/ui`; this file only gives luau-lsp its types. Contract types are global
+-- (see vcode.d.luau).
 
 export type Token = SemanticToken
 export type Size = UiSize

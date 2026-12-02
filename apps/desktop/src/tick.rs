@@ -5,8 +5,8 @@
 //! (`Ingest`, `Derive`, `React`, `Persist`), ordered by declared [`stage`] barriers and explicit
 //! `after` edges independently of feature registration order.
 
-use opencode_kernel::{Phase, Stage};
-use opencode_kit::model::Delivery;
+use vcode_kernel::{Phase, Stage};
+use vcode_kit::model::Delivery;
 use rune::{Tx, Waker};
 
 use crate::{
@@ -80,7 +80,7 @@ struct TickFrame {
     asked_dock_face: Option<String>,
 }
 
-static TICK_FRAME: opencode_kernel::Slot<TickFrame> = opencode_kernel::Slot::new();
+static TICK_FRAME: vcode_kernel::Slot<TickFrame> = vcode_kernel::Slot::new();
 
 impl App {
     pub(crate) fn take_asked_dock_face(&mut self) -> Option<String> {
@@ -196,6 +196,6 @@ pub(crate) fn visibility(s: &mut App, shown: bool, tx: &mut Tx) {
         launch::saved_list::save(s);
         launch::saved_catalog::save(s);
         launch::saved_gutters::save(s);
-        storage::flush(opencode_storage::FlushReason::Hide, false);
+        storage::flush(vcode_storage::FlushReason::Hide, false);
     }
 }

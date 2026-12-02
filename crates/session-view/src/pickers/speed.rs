@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use opencode_kit::model::{Model, ModelRef, Speed};
+use vcode_kit::model::{Model, ModelRef, Speed};
 use serde_json::Value;
 
 use super::Pickers;

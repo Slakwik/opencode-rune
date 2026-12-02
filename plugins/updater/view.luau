@@ -2,7 +2,7 @@
 -- What the Updater plugin draws: Preferences > Updates (`section.tsx`) and the release
 -- highlights after an update (`whats-new.tsx`).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local whatsnew = require("./whatsnew")
 
 local view = {}

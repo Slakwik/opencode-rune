@@ -1,4 +1,4 @@
-//! A prompt as its outbox row (`opencode_storage::OutboxRow`), built and read on the storage
+//! A prompt as its outbox row (`vcode_storage::OutboxRow`), built and read on the storage
 //! thread, never the UI's. The draft, prompt, paths and operation keep the shapes the file
 //! journal had, so rows imported from it read the same. Each file's bytes are one blob, stored
 //! once by SHA-256: an attachment names it, and the prompt's inline file is `blob:<id>` beside
@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use opencode_kit::client::{Inline, Prompt};
-use opencode_kit::model::Attachment;
-use opencode_storage::chunk::blob_id;
-use opencode_storage::{OutboxAttachment, OutboxEntry, OutboxPut, OutboxRow, OutboxUpdate};
+use vcode_kit::client::{Inline, Prompt};
+use vcode_kit::model::Attachment;
+use vcode_storage::chunk::blob_id;
+use vcode_storage::{OutboxAttachment, OutboxEntry, OutboxPut, OutboxRow, OutboxUpdate};
 use serde_json::{Value, json};
 
 use super::machine::Phase;

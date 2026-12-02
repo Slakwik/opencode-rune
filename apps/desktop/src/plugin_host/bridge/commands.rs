@@ -3,7 +3,7 @@
 //! running their functions in a task with the app in reach.
 
 use mlua::{Function, IntoLuaMulti};
-use opencode_kit::client_mcp::{McpCall, McpResult};
+use vcode_kit::client_mcp::{McpCall, McpResult};
 use rune::{KeyEvent, Keybind, Tx};
 use rune_luau::Data;
 
@@ -80,8 +80,8 @@ fn flag(app: &App, i: usize, key: &str, name: &str, f: Option<&Function>, value:
     }
 }
 
-pub fn section(s: opencode_plugin_spec::CommandSection) -> Section {
-    use opencode_plugin_spec::CommandSection as C;
+pub fn section(s: vcode_plugin_spec::CommandSection) -> Section {
+    use vcode_plugin_spec::CommandSection as C;
     match s {
         C::General => Section::General,
         C::Session => Section::Session,
@@ -182,14 +182,14 @@ fn read_tool_registry(lua: &mlua::Lua, key: &str) -> (Option<Option<String>>, Ve
 /// else `(None, in_flight)` with any in-flight MCP tool target session IDs in this VM.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn current_tool_scope(lua: &mlua::Lua) -> (Option<Option<String>>, Vec<String>) {
-    read_tool_registry(lua, "opencode.tool.sessions")
+    read_tool_registry(lua, "vcode.tool.sessions")
 }
 
 /// Original calling MCP session ID (which may be a child subagent of the target tab) for the
 /// running Luau coroutine, used for per-session `experimental.browser` suppression checks.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn current_tool_caller(lua: &mlua::Lua) -> (Option<Option<String>>, Vec<String>) {
-    read_tool_registry(lua, "opencode.tool.callers")
+    read_tool_registry(lua, "vcode.tool.callers")
 }
 
 /// The VM's `source` wrapper, made once and kept under `name` in its registry.
@@ -218,8 +218,8 @@ fn wrapper(lua: &mlua::Lua, name: &str, source: &str) -> mlua::Result<Function> 
         };
         let sessions = make_weak()?;
         let callers = make_weak()?;
-        lua.set_named_registry_value("opencode.tool.sessions", &sessions)?;
-        lua.set_named_registry_value("opencode.tool.callers", &callers)?;
+        lua.set_named_registry_value("vcode.tool.sessions", &sessions)?;
+        lua.set_named_registry_value("vcode.tool.callers", &callers)?;
         lua.load(source).set_name(format!("={name}")).call((host, sessions, callers))?
     };
     lua.set_named_registry_value(name, &f)?;
@@ -341,7 +341,7 @@ pub fn panel_menu_items(app: &App, i: usize, session: &str) -> Vec<crate::panels
     let p = &app.plugins.list[i];
     // A dormant plugin's item that answers `when` waits for it to start; the rest show from its record.
     let asleep = |key: &str| dormant::recorded_fn(app, &p.manifest.id, "menu_items", key, "when");
-    let items: Vec<_> = p.half.contribs.borrow().menu_items.iter().filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::SessionPanel && !asleep(c.key)).map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("opened").cloned(), c.f("detail").cloned())).collect();
+    let items: Vec<_> = p.half.contribs.borrow().menu_items.iter().filter(|c| c.spec.menu == vcode_plugin_spec::MenuName::SessionPanel && !asleep(c.key)).map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("opened").cloned(), c.f("detail").cloned())).collect();
     items
         .into_iter()
         .filter(|(key, _, when, _, _)| when.as_ref().is_none_or(|f| panels::answer(app, i, &format!("when:{key}:{session}"), f, session.to_owned()) == Some(Data::Bool(true))))
@@ -389,7 +389,7 @@ pub fn message_menu_items(app: &App, session: &str, message_id: &str, role: &str
             .borrow()
             .menu_items
             .iter()
-            .filter(|c| c.spec.menu == opencode_plugin_spec::MenuName::SessionMessage)
+            .filter(|c| c.spec.menu == vcode_plugin_spec::MenuName::SessionMessage)
             .map(|c| (c.key, c.spec.clone(), c.f("when").cloned(), c.f("enabled").cloned()))
             .collect();
         if entries.is_empty() {
@@ -631,7 +631,7 @@ pub fn menubar_items_in(app: Option<&App>) -> Vec<MenubarRow> {
 }
 
 pub fn run_menubar(app: &mut App, key: &str, tx: &mut Tx) -> bool {
-    if key == "updater.check" && services::app::channel() != opencode_plugin_spec::Channel::Beta {
+    if key == "updater.check" && services::app::channel() != vcode_plugin_spec::Channel::Beta {
         crate::updater::check_with_dialog(app);
         return true;
     }

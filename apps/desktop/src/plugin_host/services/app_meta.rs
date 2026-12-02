@@ -1,5 +1,5 @@
 //! Host-level metadata and state for Contract 1.15 `App` & `Workspace` features:
-//! - Window visibility state machine (`App.VisibilityChanged`) stored in an `opencode_kernel::Slot`
+//! - Window visibility state machine (`App.VisibilityChanged`) stored in an `vcode_kernel::Slot`
 //! - Memoized per-plugin `PluginDataDir` (`<data>/plugin-data/<id>`) and random-suffixed `0700` `TempDir`
 //! - Cached `App:PluginOptions()` from `/api/config` + local `opencode.json` / `opencode.jsonc`
 //! - `App:SetBadge(count?)` keyed per `(half_token, vm)` feeding `windows::taskbar`
@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 
-use opencode_kernel::Slot;
+use vcode_kernel::Slot;
 use serde_json::{Map, Value};
 
 use crate::App;

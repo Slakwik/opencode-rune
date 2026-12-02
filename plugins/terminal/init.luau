@@ -4,8 +4,8 @@
 -- New terminal (Ctrl+Alt+T), the + menu's Terminal row, and the narrow window's Terminal view.
 -- The shells, their screens and their keys are the host's terminal engine's (`Terminal`).
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 
 -- Default titles, including those of releases that created them in the interface language
 -- (title.ts): "Terminal 2" reads as the language's own.
@@ -145,7 +145,7 @@ return plugin.defineWindow(function(ctx)
     -- Shows the session's terminal for the agent, answering with the terminal it shows.
     ctx:AddMcpTool({
         name = "open_terminal",
-        description = "Show the integrated terminal dock in OpenCode (Rune) for this session's workspace.",
+        description = "Show the integrated terminal dock in vcode for this session's workspace.",
         inputSchema = {
             type = "object",
             properties = {

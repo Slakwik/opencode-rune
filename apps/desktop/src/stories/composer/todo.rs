@@ -3,7 +3,7 @@
 //! closes the list, N moves the plan on a step (its tick grows in), T runs two at once, S starts thirty subagents
 //! beside it, F finishes the plan (the pill goes), R replays.
 
-use opencode_kit::model::{Assistant, Message, Part, ToolStatus};
+use vcode_kit::model::{Assistant, Message, Part, ToolStatus};
 use rune::Play;
 use serde_json::json;
 

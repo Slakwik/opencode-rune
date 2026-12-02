@@ -1,4 +1,4 @@
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 use rune::Tx;
 use serde_json::Value;
 
@@ -51,7 +51,7 @@ impl App {
 
     /// Updates server visibility and immediately leaves any session/draft/preview on a hidden
     /// server (`packages/app/src/shell/tabs/tabs.tsx:373-398`, `opencode#67520`).
-    pub(crate) fn set_server_hidden_tx(&mut self, key: &opencode_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
+    pub(crate) fn set_server_hidden_tx(&mut self, key: &vcode_kit::servers::ServerKey, hidden: bool, tx: &mut Tx) {
         if hidden && !crate::servers::registry::can_hide(self, key) {
             return;
         }
@@ -435,7 +435,7 @@ impl App {
                 let now = *self.now_ms;
                 self.gestures.closed.push_draft(ClosedTab { tab, index: i, prompted: false }, now);
                 *self.gestures.tab_closed_ms = Some(now);
-                crate::undo::offer(self, opencode_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id.clone() });
+                crate::undo::offer(self, vcode_i18n::t!("rune.undo.draftClosed"), crate::undo::Undoable::DraftTab { draft: id.clone() });
             }
             // An empty one just goes.
             TabKind::Draft => {
@@ -530,7 +530,7 @@ impl App {
     }
 
     /// Open window tabs in strip order as canonical pure-data descriptors.
-    pub(crate) fn tab_summaries(&self) -> Vec<opencode_runtime::TabSummary> {
+    pub(crate) fn tab_summaries(&self) -> Vec<vcode_runtime::TabSummary> {
         self.tabs.iter().map(Tab::summary).collect()
     }
 
@@ -620,7 +620,7 @@ impl App {
                 return;
             }
             if let Some((server, sid)) = id.split_once(':') {
-                crate::servers::runtime::switch(self, &opencode_kit::servers::ServerKey::new(server));
+                crate::servers::runtime::switch(self, &vcode_kit::servers::ServerKey::new(server));
                 self.open(sid, tx);
                 return;
             }

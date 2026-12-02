@@ -6,9 +6,9 @@
 //! older servers emit `provider.chatgpt-limit` and fall back to the personal dialog). Throttled
 //! to at most once per 24 hours via `chatgpt_usage_limit_seen_at`.
 
-use opencode_i18n::t;
-use opencode_ui::dialog::DialogSize;
-use opencode_ui::palette::{Pal, kit};
+use vcode_i18n::t;
+use vcode_ui::dialog::DialogSize;
+use vcode_ui::palette::{Pal, kit};
 use rune::{Align, Cx, El, Key, KeyEvent, Spring, TextStyle, Transition, Tx, col, icon, text};
 #[allow(deprecated)]
 use rune_kit::{ButtonSize, ButtonVariant};

@@ -3,7 +3,7 @@
 //! after they started, a Code Mode script runs in the background (another still in the
 //! foreground, which the capsule leaves out), and the capsule's list is open over the composer. O opens and closes it, R replays.
 
-use opencode_kit::model::SessionInfo;
+use vcode_kit::model::SessionInfo;
 use rune::Play;
 
 use crate::App;
@@ -71,7 +71,7 @@ fn open(s: &mut App, _: &mut Play<App>) {
 
 /// Ends an `execute` call on `session` that moved job `job` to the background, running `code`.
 fn name_script(s: &mut App, session: &str, job: &str, code: &str) {
-    use opencode_kit::model::{Assistant, Message, Part, ToolStatus};
+    use vcode_kit::model::{Assistant, Message, Part, ToolStatus};
     let Some(t) = s.transcripts.get_mut(session) else { return };
     let call = Part::Tool {
         id: format!("call_{job}"),

@@ -3,7 +3,7 @@
 //! keeping its own busy, stopped and blocking predicates, so they never disagree. A stopped run
 //! can't show Move to background, and a finished one can't show Working.
 
-use opencode_kit::model::{Message, Part, Retry, ToolStatus, Transcript};
+use vcode_kit::model::{Message, Part, Retry, ToolStatus, Transcript};
 
 use crate::TimelineHost;
 use crate::working::Waiting;
@@ -53,14 +53,14 @@ impl LiveActivity {
     pub fn words(self) -> &'static str {
         match self {
             LiveActivity::Preparing(words) => words,
-            LiveActivity::Thinking => opencode_i18n::t!("ui.sessionTurn.status.thinking"),
-            LiveActivity::WaitingUser(Waiting::Approval) => opencode_i18n::t!("session.timeline.status.waitingApproval"),
-            LiveActivity::WaitingUser(Waiting::Answer) => opencode_i18n::t!("session.timeline.status.waitingAnswer"),
-            LiveActivity::WaitingShell => opencode_i18n::t!("session.timeline.status.waitingShell"),
-            LiveActivity::WaitingSubagents { count: 1 } => opencode_i18n::t!("rune.session.status.waitingSubagent"),
-            LiveActivity::WaitingSubagents { count: 2.. } => opencode_i18n::t!("rune.session.status.waitingSubagents"),
+            LiveActivity::Thinking => vcode_i18n::t!("ui.sessionTurn.status.thinking"),
+            LiveActivity::WaitingUser(Waiting::Approval) => vcode_i18n::t!("session.timeline.status.waitingApproval"),
+            LiveActivity::WaitingUser(Waiting::Answer) => vcode_i18n::t!("session.timeline.status.waitingAnswer"),
+            LiveActivity::WaitingShell => vcode_i18n::t!("session.timeline.status.waitingShell"),
+            LiveActivity::WaitingSubagents { count: 1 } => vcode_i18n::t!("rune.session.status.waitingSubagent"),
+            LiveActivity::WaitingSubagents { count: 2.. } => vcode_i18n::t!("rune.session.status.waitingSubagents"),
             LiveActivity::Working | LiveActivity::WaitingScript | LiveActivity::WaitingSubagents { count: 0 } | LiveActivity::Retrying => {
-                opencode_i18n::t!("session.timeline.status.working")
+                vcode_i18n::t!("session.timeline.status.working")
             }
         }
     }

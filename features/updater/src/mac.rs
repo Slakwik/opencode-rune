@@ -1,11 +1,11 @@
-//! macOS: team builds (`anomaly.opencode-rune`) update from Anomaly's release feed. A download is
+//! macOS: team builds (`ru.itbg.velis.vcode`) update from Anomaly's release feed. A download is
 //! verified (size, SHA-256, code signature, signing team, Gatekeeper) and unpacked into a private
-//! folder under `~/Library/Caches/anomaly.opencode-rune/Updates`; Restart to update or quitting
+//! folder under `~/Library/Caches/ru.itbg.velis.vcode/Updates`; Restart to update or quitting
 //! with a ready update checks the staged bundle again and swaps it in atomically (the old bundle
 //! comes back when the move fails), and Restart to update hands off to a detached non-GUI helper
 //! that waits for this process to exit before reopening the swapped bundle via Launch Services
 //! without `-n`, so macOS reuses any pinned ("Keep in Dock") Dock tile instead of spawning a
-//! second icon. Local dev bundles (`anomaly.opencode-rune.dev`) and bare `cargo` binaries never
+//! second icon. Local dev bundles (`ru.itbg.velis.vcode.dev`) and bare `cargo` binaries never
 //! update. A bundle this user can't replace (translocated, read-only) keeps checking and links to
 //! the DMG; `DisableUpdates` in the app's defaults domain turns updates off.
 
@@ -26,10 +26,10 @@ use super::platform::Platform;
 use super::protocol::{ArchiveFormat, Target};
 
 /// Team release bundle ID installed from the release feed (the dev channel's, the only one).
-pub const TEAM_BUNDLE_ID: &str = "anomaly.opencode-rune";
+pub const TEAM_BUNDLE_ID: &str = "ru.itbg.velis.vcode";
 
 /// Only the bundle the team release feed publishes updates (never local dev builds,
-/// `anomaly.opencode-rune.dev`, or a pull request's). A staged update must carry the running
+/// `ru.itbg.velis.vcode.dev`, or a pull request's). A staged update must carry the running
 /// bundle's own id (`verify_bundle`).
 pub fn is_updatable_bundle_id(bundle_id: &str) -> bool {
     bundle_id == TEAM_BUNDLE_ID
@@ -101,7 +101,9 @@ pub fn platform(exe: &Path, updates: PathBuf) -> Option<Mac> {
         eprintln!("updater: off (DisableUpdates is set for {})", bundle.id);
         return None;
     }
-    let service = feed::debug_release_url().unwrap_or_else(|| feed::DEFAULT_SERVICE_URL.to_owned());
+    let service = feed::debug_release_url().or_else(|| {
+        (!feed::DEFAULT_SERVICE_URL.is_empty()).then(|| feed::DEFAULT_SERVICE_URL.to_owned())
+    })?;
     if !feed::allowed_update_url(&service) {
         return None;
     }
@@ -226,7 +228,7 @@ impl Platform for Mac {
     }
 
     fn auto_install(&self) -> bool {
-        feed::env("OPENCODE_RUNE_AUTO_INSTALL_ON_READY").as_deref() == Some("1")
+        feed::env("VCODE_AUTO_INSTALL_ON_READY").as_deref() == Some("1")
     }
 
     fn external(&self) -> bool {
@@ -446,7 +448,7 @@ fn check_replaceable(app: &Path) -> Result<(), String> {
         return Err(format!("Move {} to Applications so it can update itself.", super::build_info().product_name));
     }
     let parent = app.parent().ok_or_else(|| "App bundle has no parent folder.".to_owned())?;
-    let probe = parent.join(format!(".opencode-rune-update-probe-{}", std::process::id()));
+    let probe = parent.join(format!(".vcode-update-probe-{}", std::process::id()));
     std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -680,7 +682,7 @@ fn sync_installed_receipt(updates: &Path, running_exe: &Path, installed_exe: &Pa
     } else if file_id(installed_exe) != Some((r.dev, r.ino)) {
         std::fs::remove_file(updates.join(INSTALLED_RECEIPT)).ok();
         if engine::read_installed_sha(&r.version).as_deref() == Some(r.sha256.as_str()) {
-            opencode_platform::storage::write_json(engine::NAMESPACE, "rune.installedRelease", &serde_json::Value::Null);
+            vcode_platform::storage::write_json(engine::NAMESPACE, "rune.installedRelease", &serde_json::Value::Null);
         }
     }
 }

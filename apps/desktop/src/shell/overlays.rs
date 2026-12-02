@@ -12,7 +12,7 @@
 /// `POPUP` -> `MODAL` -> `glitch` / `demo` -> `MID` -> `dictation` / `knobs` -> `LOW`
 /// -> `panels` / `question` / `add_menu` / `draft_location` / `shortcuts` / `pickers` / `global` / `escape`.
 pub(crate) mod key_band {
-    use opencode_kernel::KeyBand;
+    use vcode_kernel::KeyBand;
 
     /// Drawn popup/context menus and narrow drawers (runs first in `keys::on_key`).
     pub const POPUP: KeyBand = KeyBand::new("keys.popup");
@@ -33,7 +33,7 @@ pub(crate) mod key_band {
 /// precedence automatically. An overlay whose key band differs from its visual tier must opt in
 /// explicitly via `OverlayRegistration::with_key_in(...)` with a comment explaining why.
 pub(crate) mod layer {
-    use opencode_kernel::OverlayLayer;
+    use vcode_kernel::OverlayLayer;
 
     use super::key_band;
 
@@ -76,7 +76,7 @@ pub(crate) mod layer {
 /// Dismissible page-level Escape bands in dismissal order (first band dismisses first, after
 /// `OverlayStack`).
 pub(crate) mod escape_band {
-    use opencode_kernel::EscapeBand;
+    use vcode_kernel::EscapeBand;
 
     /// Transient shell chrome and selection toolbars (sidebar peek, comment selection, quote offer).
     pub const CHROME: EscapeBand = EscapeBand::new("escape.chrome");

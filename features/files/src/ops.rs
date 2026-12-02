@@ -1,8 +1,8 @@
 //! Non-generic workspace file operations over `&dyn FilesHost` / `&mut dyn FilesHost`:
 //! directory listing, file loading, opening files in tabs, sidebar filtering, search, and job execution.
 
-use opencode_code_view::prepared::Prior;
-use opencode_kit::client::Server;
+use vcode_code_view::prepared::Prior;
+use vcode_kit::client::Server;
 use rune::Tx;
 use rune::time::Instant;
 
@@ -254,7 +254,7 @@ pub fn ensure_file_loaded(host: &mut dyn FilesHost, session_id: &str, path: &str
         .and_then(|w| w.docs.get(path))
         // One still loading asks again (it joins the read in flight), one whose read failed
         // reads again, and one a change left stale reads again.
-        .is_some_and(|d| !matches!(d.content(), opencode_code_view::Content::Loading | opencode_code_view::Content::Failed { .. }))
+        .is_some_and(|d| !matches!(d.content(), vcode_code_view::Content::Loading | vcode_code_view::Content::Failed { .. }))
         && !host.files().reads.stale(session_id, path);
     if already {
         return;
@@ -392,7 +392,7 @@ pub fn ensure_file_loaded(host: &mut dyn FilesHost, session_id: &str, path: &str
         let pane = host.files_mut();
         let wrap = pane.wrap;
         let ws = pane.sessions.entry(session_id.to_owned()).or_default();
-        if !ws.docs.get(path).is_some_and(|d| !matches!(d.content(), opencode_code_view::Content::Loading | opencode_code_view::Content::Failed { .. })) {
+        if !ws.docs.get(path).is_some_and(|d| !matches!(d.content(), vcode_code_view::Content::Loading | vcode_code_view::Content::Failed { .. })) {
             ws.docs.insert(path.to_owned(), wrap.doc(path, ""));
         }
     }
@@ -410,7 +410,7 @@ pub fn read_file(host: &mut dyn FilesHost, sid: &str, path: &str, force: bool) {
         .sessions
         .get(sid)
         .and_then(|w| w.docs.get(path))
-        .is_some_and(|d| !matches!(d.content(), opencode_code_view::Content::Loading | opencode_code_view::Content::Failed { .. }));
+        .is_some_and(|d| !matches!(d.content(), vcode_code_view::Content::Loading | vcode_code_view::Content::Failed { .. }));
     if let Some(attempt) = host.files_mut().reads.ask(sid, path, force, loaded) {
         start_read(host, sid, path, attempt);
     }

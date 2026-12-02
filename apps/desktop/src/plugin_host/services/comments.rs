@@ -8,9 +8,9 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_kernel::Slot;
-use opencode_kit::model::CommentOrigin;
-use opencode_plugin_spec as spec;
+use vcode_kernel::Slot;
+use vcode_kit::model::CommentOrigin;
+use vcode_plugin_spec as spec;
 use rune::Tx;
 use rune_kit::diff::Side;
 use rune_luau::Data;

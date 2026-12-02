@@ -1,7 +1,7 @@
-//! Desktop host adapter for `opencode-feature-composer-input::dropzone`
+//! Desktop host adapter for `vcode-feature-composer-input::dropzone`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::dropzone::*;
+pub use vcode_feature_composer_input::dropzone::*;
 
 use std::path::{Path, PathBuf};
 
@@ -32,10 +32,10 @@ impl DropzoneHost for App {
 
 pub fn hover(s: &mut App, over: bool, tx: &mut Tx) {
     if !s.has_composer() {
-        opencode_feature_composer_input::dropzone::hover(s, false, tx);
+        vcode_feature_composer_input::dropzone::hover(s, false, tx);
         return;
     }
-    opencode_feature_composer_input::dropzone::hover(s, over, tx);
+    vcode_feature_composer_input::dropzone::hover(s, over, tx);
 }
 
 fn take_dragged_tree_file(s: &App, path: &Path) -> Option<String> {
@@ -52,7 +52,7 @@ fn take_dragged_tree_file(s: &App, path: &Path) -> Option<String> {
 
 pub fn drop(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
     if !s.has_composer() {
-        opencode_feature_composer_input::dropzone::hover(s, false, tx);
+        vcode_feature_composer_input::dropzone::hover(s, false, tx);
         return;
     }
     // A workspace file dragged from the Files/Review tree drops as an inline `@<path>` mention pill
@@ -60,7 +60,7 @@ pub fn drop(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
     if paths.len() == 1
         && let Some(rel) = take_dragged_tree_file(s, &paths[0])
     {
-        opencode_feature_composer_input::dropzone::drop(s, &[], tx);
+        vcode_feature_composer_input::dropzone::drop(s, &[], tx);
         let shown = crate::mentions::shown_path(&rel);
         let caret = s.composer.focus.min(s.composer.text.len());
         s.composer.replace_with_pill(caret..caret, format!("file:{shown}"), &format!("@{shown}"));
@@ -72,15 +72,15 @@ pub fn drop(s: &mut App, paths: &[PathBuf], tx: &mut Tx) {
         tx.instant();
         return;
     }
-    opencode_feature_composer_input::dropzone::drop(s, paths, tx);
+    vcode_feature_composer_input::dropzone::drop(s, paths, tx);
 }
 
 pub fn poll(s: &mut App, tx: &mut Tx) -> bool {
-    opencode_feature_composer_input::dropzone::poll(s, tx)
+    vcode_feature_composer_input::dropzone::poll(s, tx)
 }
 
 pub fn overlay(s: &App, p: &Pal, size: (f32, f32)) -> El {
-    opencode_feature_composer_input::dropzone::overlay(s, p, size)
+    vcode_feature_composer_input::dropzone::overlay(s, p, size)
 }
 
 impl App {

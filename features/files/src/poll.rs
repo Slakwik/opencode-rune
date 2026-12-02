@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use opencode_ui::keymap::Bind;
+use vcode_ui::keymap::Bind;
 use rune::time::Instant;
 use rune::{Key, KeyEvent, TextEdit, Tx};
 
@@ -134,9 +134,9 @@ pub fn poll_files(host: &mut dyn FilesHost, tx: &mut Tx) -> bool {
             if host.files().spoken_match.as_ref() != Some(&result) {
                 let (at, count) = (result.2, result.3);
                 let words = if count == 0 {
-                    opencode_i18n::t!("session.search.noResults").to_owned()
+                    vcode_i18n::t!("session.search.noResults").to_owned()
                 } else {
-                    opencode_i18n::t!("rune.a11y.find.match", at = at + 1, count = count)
+                    vcode_i18n::t!("rune.a11y.find.match", at = at + 1, count = count)
                 };
                 tx.announce(words, rune::LiveRegion::Polite);
                 host.files_mut().spoken_match = Some(result);
@@ -363,7 +363,7 @@ fn land_read(host: &mut dyn FilesHost, landed: content::Landed, tx: &mut Tx) -> 
     let swap = rune::time::Instant::now();
     let failed_msg = match &body {
         content::Body::Failed(wire) => {
-            let what = opencode_i18n::t!("rune.file.readFailed", path = opencode_kit::path::basename(&path)).to_owned();
+            let what = vcode_i18n::t!("rune.file.readFailed", path = vcode_kit::path::basename(&path)).to_owned();
             let words = host.format_wire_error(&what, wire);
             Some((what, words))
         }

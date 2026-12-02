@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 
 use super::SessionAttachment;
 

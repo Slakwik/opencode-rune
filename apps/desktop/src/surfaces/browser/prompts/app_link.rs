@@ -11,7 +11,7 @@
 //!   stationary in the focused window (and restarts if `fits()` transitions).
 
 use browser_policy::{AppSchemeAction, AppSchemeSource};
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::time::Instant;
 use rune::{Direction, El, Family, TextStyle, Tx, col, icon, row, text};
 use rune_kit::{ButtonVariant, ControlSize};

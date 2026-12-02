@@ -2,21 +2,21 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use opencode_kit::client::Server;
-use opencode_search::query::{encode_fs_path, percent_encode};
+use vcode_kit::client::Server;
+use vcode_search::query::{encode_fs_path, percent_encode};
 use rune_kit::{FileNode, FileTree, TreeModel};
 use serde_json::Value;
 
 #[allow(unused_imports)]
-pub use opencode_search::file_rank::{
+pub use vcode_search::file_rank::{
     OPEN_TAB_ID, OPEN_TAB_KEY, document_path, file_tab_id, file_tab_key, file_tab_path, normalize_path,
     parse_path_and_line,
 };
 
 /// `path` inside `directory`, relative to it; `None` for a path outside it.
 pub fn relative_path(path: &str, directory: &str) -> Option<String> {
-    let rel = if opencode_kit::path::is_absolute(path) {
-        opencode_kit::path::strip_dir(path, directory)?
+    let rel = if vcode_kit::path::is_absolute(path) {
+        vcode_kit::path::strip_dir(path, directory)?
     } else {
         path.trim_start_matches("./")
     };
@@ -36,7 +36,7 @@ pub enum FilePayload {
     /// The read failed for another reason (the server away, a sign-in page answering): the raw
     /// error, which the panel says in words and which a reopen reads again. Desktop's
     /// `FileEntryState` tells these apart too (`content-machine.ts`).
-    Failed(opencode_kit::wire_error::WireError),
+    Failed(vcode_kit::wire_error::WireError),
 }
 
 /// A skill's file that is no file on a disk (`isVirtualSkill`, official
@@ -54,7 +54,7 @@ fn skill_file(path: &str) -> Option<&str> {
 /// Whether `path` is no file of the session's folder: one outside it by its absolute path, or a
 /// skill's virtual file. Such a file is in no tree, is not watched and opens in no app.
 pub fn is_outside(path: &str) -> bool {
-    is_virtual_skill(path) || opencode_kit::path::is_absolute(path)
+    is_virtual_skill(path) || vcode_kit::path::is_absolute(path)
 }
 
 /// A skill's virtual file (`readBuiltin`, `model.tsx:257-269`, anomalyco/opencode#66201):
@@ -94,9 +94,9 @@ pub fn fetch_live_file_payload(server: &Server, directory: &str, path: &str) -> 
     }
     // A file outside the session's folder is read with its own folder as the Location and its
     // name as the path, as Desktop reads it (`/api/fs/read/todo.md?location[directory]=<folder>`).
-    let (directory, path) = if opencode_kit::path::is_absolute(path) {
-        let folder = opencode_kit::path::parent(path);
-        (if folder.is_empty() { "/" } else { folder }, opencode_kit::path::basename(path))
+    let (directory, path) = if vcode_kit::path::is_absolute(path) {
+        let folder = vcode_kit::path::parent(path);
+        (if folder.is_empty() { "/" } else { folder }, vcode_kit::path::basename(path))
     } else {
         (directory, path)
     };
@@ -222,7 +222,7 @@ pub fn build_workspace_tree(
 
 /// Case-insensitive fuzzy/substring scorer for `⌘P` and sidebar file search.
 pub fn rank_file_query(paths: &[String], query: &str) -> Vec<String> {
-    opencode_search::file_rank::rank_file_query_with(paths, query, rune::text::compare_names)
+    vcode_search::file_rank::rank_file_query_with(paths, query, rune::text::compare_names)
 }
 
 pub fn load_fixture_workspace(fixture: &Value) -> (BTreeSet<String>, HashMap<String, String>) {

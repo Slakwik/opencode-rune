@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use opencode_kit::browser_rpc::{Command, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
+use vcode_kit::browser_rpc::{Command, Outcome, TargetMeta, WireFile, failure_code, new_file_id};
 use rune::time::Instant;
 use serde_json::{Value, json};
 
@@ -311,7 +311,7 @@ pub(super) fn try_start(
         "heap.compare" => Some(exec_heap_compare(att, app, cmd)),
         "lighthouse" => Some(StepOutcome::Done(Outcome::fail(
             failure_code::UNSUPPORTED,
-            "browser.lighthouse is unavailable in OpenCode (Rune): Node.js Lighthouse is not bundled in the native Rust desktop app. Use browser.trace.*, browser.cpu.*, browser.heap.*, and browser.snapshot instead.",
+            "browser.lighthouse is unavailable in vcode: Node.js Lighthouse is not bundled in the native Rust desktop app. Use browser.trace.*, browser.cpu.*, browser.heap.*, and browser.snapshot instead.",
         ))),
         _ => None,
     }

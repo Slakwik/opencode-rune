@@ -8,7 +8,7 @@ use std::time::Duration;
 use browser_pane::PreviewSpec;
 use browser_pane::policy::local_file_path;
 use browser_pane::policy::preview::relative_to_root;
-use opencode_kit::browser_rpc::{Command, Outcome, failure_code};
+use vcode_kit::browser_rpc::{Command, Outcome, failure_code};
 use rune::Tx;
 use rune::time::Instant;
 use serde_json::{Value, json};
@@ -769,7 +769,7 @@ fn resolve_workspace_preview(
         })?
     } else {
         let clean = trimmed.split(['?', '#']).next().unwrap_or(trimmed);
-        if opencode_kit::path::is_absolute(clean) {
+        if vcode_kit::path::is_absolute(clean) {
             let roots = app.browser_file_roots(Some(sid));
             let norm = clean.replace('\\', "/");
             roots.iter().find_map(|r| relative_to_root(&norm, r)).ok_or_else(|| {

@@ -35,31 +35,31 @@ impl Tip {
 
     pub fn title(self) -> &'static str {
         match self {
-            Tip::Browse => opencode_i18n::t!("tips.browse.title"),
-            Tip::Hex => opencode_i18n::t!("tips.hex.title"),
+            Tip::Browse => vcode_i18n::t!("tips.browse.title"),
+            Tip::Hex => vcode_i18n::t!("tips.hex.title"),
         }
     }
 
     pub fn description(self) -> &'static str {
         match self {
-            Tip::Browse => opencode_i18n::t!("tips.browse.description"),
-            Tip::Hex => opencode_i18n::t!("tips.hex.description"),
+            Tip::Browse => vcode_i18n::t!("tips.browse.description"),
+            Tip::Hex => vcode_i18n::t!("tips.hex.description"),
         }
     }
 
     pub fn install(self) -> &'static str {
         match self {
-            Tip::Browse => opencode_i18n::t!("tips.browse.install"),
-            Tip::Hex => opencode_i18n::t!("tips.hex.install"),
+            Tip::Browse => vcode_i18n::t!("tips.browse.install"),
+            Tip::Hex => vcode_i18n::t!("tips.hex.install"),
         }
     }
 
     /// What its button opens.
     pub fn url(self) -> &'static str {
         match self {
-            Tip::Browse => "https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg?utm_source=opencode-desktop&utm_campaign=tip-browse",
+            Tip::Browse => "https://chromewebstore.google.com/detail/mfnicocicmmlkpjnaffgihfjhdgjkdjg?utm_source=vcode-desktop&utm_campaign=tip-browse",
             // anoma.ly/hex 404s with a query string; the trailing slash is required.
-            Tip::Hex => "https://anoma.ly/hex/?utm_source=opencode-desktop&utm_campaign=tip-hex",
+            Tip::Hex => "https://anoma.ly/hex/?utm_source=vcode-desktop&utm_campaign=tip-hex",
         }
     }
 
@@ -73,7 +73,7 @@ impl Tip {
     }
 }
 
-/// `model.ts` `History`, kept in `opencode.global.dat`'s `tips.queue` as Desktop keeps it.
+/// `model.ts` `History`, kept in `vcode.global.dat`'s `tips.queue` as Desktop keeps it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct History {

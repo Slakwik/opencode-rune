@@ -1,7 +1,7 @@
-//! Desktop host adapter for `opencode-feature-composer-input::suggestions`
+//! Desktop host adapter for `vcode-feature-composer-input::suggestions`
 //! (`features/composer-input`).
 
-pub use opencode_feature_composer_input::suggestions::*;
+pub use vcode_feature_composer_input::suggestions::*;
 
 use rune::{KeyEvent, TextEdit, Tx};
 
@@ -16,11 +16,11 @@ pub mod history {
     use crate::App;
 
     pub fn view(s: &App, p: &Pal, cx: &Cx<App>) -> Option<El> {
-        opencode_feature_composer_input::suggestions::history::view::<App>(s, p, cx)
+        vcode_feature_composer_input::suggestions::history::view::<App>(s, p, cx)
     }
 }
 
-pub(crate) static SUGGEST: opencode_kernel::Slot<Suggest> = opencode_kernel::Slot::new();
+pub(crate) static SUGGEST: vcode_kernel::Slot<Suggest> = vcode_kernel::Slot::new();
 
 impl SuggestionsHost for App {
     fn suggest(&self) -> &Suggest {
@@ -107,66 +107,66 @@ impl SuggestionsHost for App {
 
 impl App {
     pub fn suggest(&mut self, event: machine::Event<'_>, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::suggestions::suggest(self, event, tx)
+        vcode_feature_composer_input::suggestions::suggest(self, event, tx)
     }
 
     pub fn suggestion_ids(&self) -> Vec<String> {
-        opencode_feature_composer_input::suggestions::suggestion_ids(self)
+        vcode_feature_composer_input::suggestions::suggestion_ids(self)
     }
 
     pub fn refresh_suggestions(&mut self, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::refresh_suggestions(self, tx);
+        vcode_feature_composer_input::suggestions::refresh_suggestions(self, tx);
     }
 
     pub fn suggest_input(&mut self, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::suggest_input(self, tx);
+        vcode_feature_composer_input::suggestions::suggest_input(self, tx);
     }
 
     pub fn suggest_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::suggestions::suggest_key(self, ev, tx)
+        vcode_feature_composer_input::suggestions::suggest_key(self, ev, tx)
     }
 
     pub fn history_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::suggestions::history_key(self, ev, tx)
+        vcode_feature_composer_input::suggestions::history_key(self, ev, tx)
     }
 
     pub fn open_commands(&mut self, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::open_commands(self, tx);
+        vcode_feature_composer_input::suggestions::open_commands(self, tx);
     }
 
     pub fn open_context(&mut self, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::open_context(self, tx);
+        vcode_feature_composer_input::suggestions::open_context(self, tx);
     }
 
     pub fn suggest_mode(&mut self) {
-        opencode_feature_composer_input::suggestions::suggest_mode(self);
+        vcode_feature_composer_input::suggestions::suggest_mode(self);
     }
 
     pub fn suggest_drop(&mut self) {
-        opencode_feature_composer_input::suggestions::suggest_drop(self);
+        vcode_feature_composer_input::suggestions::suggest_drop(self);
     }
 
     pub fn suggest_edited(&mut self) {
-        opencode_feature_composer_input::suggestions::suggest_edited(self);
+        vcode_feature_composer_input::suggestions::suggest_edited(self);
     }
 
     pub fn suggest_query(&mut self, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::suggest_query(self, tx);
+        vcode_feature_composer_input::suggestions::suggest_query(self, tx);
     }
 
     pub fn suggest_pointed(&mut self, id: &str, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::suggest_pointed(self, id, tx);
+        vcode_feature_composer_input::suggestions::suggest_pointed(self, id, tx);
     }
 
     pub fn suggest_pick(&mut self, id: &str, tx: &mut Tx) {
-        opencode_feature_composer_input::suggestions::suggest_pick(self, id, tx);
+        vcode_feature_composer_input::suggestions::suggest_pick(self, id, tx);
     }
 
     pub fn poll_suggestions(&mut self, tx: &mut Tx) -> bool {
-        opencode_feature_composer_input::suggestions::poll_suggestions(self, tx)
+        vcode_feature_composer_input::suggestions::poll_suggestions(self, tx)
     }
 
     pub fn history_rows(&self, query: &str) -> Vec<(String, String)> {
-        opencode_feature_composer_input::suggestions::history_rows(self, query)
+        vcode_feature_composer_input::suggestions::history_rows(self, query)
     }
 }

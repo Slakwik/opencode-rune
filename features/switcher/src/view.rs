@@ -4,17 +4,17 @@
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
-use opencode_search::fulltext::{Kind as FullTextKind, Snippet};
-use opencode_ui::focus::FocusExt as _;
-use opencode_ui::keymap::{LABEL as KEYMAP_LABEL, caps as keymap_caps, chips as keymap_chips};
-use opencode_ui::widgets::DialogSize;
+use vcode_i18n::t;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
+use vcode_search::fulltext::{Kind as FullTextKind, Snippet};
+use vcode_ui::focus::FocusExt as _;
+use vcode_ui::keymap::{LABEL as KEYMAP_LABEL, caps as keymap_caps, chips as keymap_chips};
+use vcode_ui::widgets::DialogSize;
 use rune::{Color, Cx, Direction, El, PointerEvent, Span, Spring, TextStyle, Transition, Tx, col, el, icon, row, text};
 use rune_theme_opencode::{file_icons, icons as ic};
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{UI, UI_SMALL, activity_ring, field, touch_controls};
+use vcode_ui::palette::{Elevate as _, Pal};
+use vcode_ui::style::{UI, UI_SMALL, activity_ring, field, touch_controls};
 
 use crate::entries::{Action, Entry, active, empty, entries};
 use crate::shown::Empty;
@@ -61,7 +61,7 @@ fn height(s: &dyn SwitcherHost, e: &Entry, q: &str, fulltext: &[FullTextRow]) ->
 fn snippet<'a>(e: &Entry, q: &str, fulltext: &'a [FullTextRow]) -> Option<&'a FullTextRow> {
     let Action::Session(id) = &e.action else { return None };
     let found = fulltext.iter().find(|r| r.session == *id)?;
-    let fold = opencode_search::SearchFold::for_query(q.trim());
+    let fold = vcode_search::SearchFold::for_query(q.trim());
     (!fold.fold(&e.title).contains(&fold.fold(q.trim()))).then_some(found)
 }
 
@@ -178,8 +178,8 @@ pub fn dialog<H: SwitcherHost + 'static>(s: &H, p: &Pal, w: f32, max_h: f32) -> 
     let header = HEAD_H + entry_height(false) - ROW_H;
     let scroll_h = content_h.min(max_h - header).max(0.0);
     // `MenuScroll`: the thumb shows while the list scrolls (`search-list.tsx:311`).
-    let scroll = opencode_ui::scroller::scroller("switcher-scroll")
-        .bar(opencode_ui::scroller::Bar::MenuScroll)
+    let scroll = vcode_ui::scroller::scroller("switcher-scroll")
+        .bar(vcode_ui::scroller::Bar::MenuScroll)
         .build::<H>(p, scroll_box(host, scroll_h), results);
     build_dialog_card(p, placeholder, w, header + scroll_h, search, scroll).modal(true, |s: &mut H| crate::close(s, true))
 }
@@ -344,13 +344,13 @@ fn memo_hash(s: &dyn SwitcherHost, p: &Pal, e: &Entry, lit: bool, q: &str, w: f3
     (e, w.to_bits(), lit, place, stacked(s, e), touch_controls()).hash(&mut v);
     let mark = |t: &str| match_span(t, q, Color::TRANSPARENT).map(|m| (m.start, m.end));
     match &e.action {
-        Action::File(path) => (mark(&format!("{}/", opencode_kit::path::parent(path))), mark(opencode_kit::path::basename(path))).hash(&mut v),
+        Action::File(path) => (mark(&format!("{}/", vcode_kit::path::parent(path))), mark(vcode_kit::path::basename(path))).hash(&mut v),
         _ => (mark(&e.title), mark(&e.description)).hash(&mut v),
     }
     let found_snippet = snippet(e, q, fulltext);
     found_snippet.is_some().hash(&mut v);
     let sw = s.switcher();
-    (sw.mode as u8, p.theme, p.generation, p.dark, p.forced, opencode_i18n::locale().id(), e.hint.map(|b| b.keycaps())).hash(&mut v);
+    (sw.mode as u8, p.theme, p.generation, p.dark, p.forced, vcode_i18n::locale().id(), e.hint.map(|b| b.keycaps())).hash(&mut v);
     let own = s.active_server();
     let session = match &e.action {
         Action::Session(id) => Some((&own, id, None)),
@@ -633,7 +633,7 @@ fn session_parts(s: &dyn SwitcherHost, p: &Pal, e: &Entry, id: &str, project: Op
         let ago = relative_time(s.now_ms(), at);
         let w = width_in(&ago, &[], META, ui_direction());
         // The full date shows on hover (`Tooltip` over `command-palette-meta`).
-        let full = opencode_i18n::date::format(opencode_i18n::date::Style::MonthDayYearTime, opencode_ui::style::moment(rune::LocalTime::at(at)));
+        let full = vcode_i18n::date::format(vcode_i18n::date::Style::MonthDayYearTime, vcode_ui::style::moment(rune::LocalTime::at(at)));
         (text(ago).key("meta").font(META).color(p.muted).help(full), w)
     });
     (Some(avatar), meta)
@@ -653,8 +653,8 @@ pub fn relative_time(now: i64, then: i64) -> String {
         _ if d < 7 => t!("common.time.daysAgo.short", count = d),
         _ => {
             let (at, today) = (rune::LocalTime::at(then), rune::LocalTime::at(now));
-            let style = if at.year == today.year { opencode_i18n::date::Style::MonthDay } else { opencode_i18n::date::Style::MonthDayYear };
-            opencode_i18n::date::format(style, opencode_ui::style::moment(at))
+            let style = if at.year == today.year { vcode_i18n::date::Style::MonthDay } else { vcode_i18n::date::Style::MonthDayYear };
+            vcode_i18n::date::format(style, vcode_ui::style::moment(at))
         }
     }
 }
@@ -663,11 +663,11 @@ pub fn relative_time(now: i64, then: i64) -> String {
 fn command_keys(p: &Pal, e: &Entry) -> Option<(El, f32)> {
     // A chord Settings › Shortcuts bound the command shows one keycap per stroke (opencode#64395).
     let chord = match e.action {
-        Action::Command(id) => opencode_ui::keymap::sequence::first(id),
+        Action::Command(id) => vcode_ui::keymap::sequence::first(id),
         _ => None,
     };
     let caps = match (chord, e.hint, e.chord) {
-        (Some(strokes), _, _) => opencode_ui::keymap::sequence::caps(&strokes),
+        (Some(strokes), _, _) => vcode_ui::keymap::sequence::caps(&strokes),
         (_, Some(bind), _) if !bind.keycaps().is_empty() => bind.keycaps(),
         (_, _, Some(chord)) => keymap_caps(chord),
         _ => return None,
@@ -680,7 +680,7 @@ fn command_keys(p: &Pal, e: &Entry) -> Option<(El, f32)> {
 /// A file's row: its coloured `FileIcon` badge, then its folder (`text-muted`, 440, cut first)
 /// and name (`text-base`, 440) as one path (`dialog.css:91-114`).
 fn file_main(p: &Pal, path: &str, q: &str) -> El {
-    let (dir, name) = (opencode_kit::path::parent(path), opencode_kit::path::basename(path));
+    let (dir, name) = (vcode_kit::path::parent(path), vcode_kit::path::basename(path));
     // `getDirectory`: the folder with its slash, a bare "/" for a file at the root.
     let dir = format!("{dir}/");
     row()

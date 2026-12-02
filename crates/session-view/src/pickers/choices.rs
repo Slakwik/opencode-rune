@@ -9,7 +9,7 @@
 //! of its own: an agent nobody picked a model for comes back to its own model, the config's, a
 //! recent one or the first, as they are then.
 
-use opencode_kit::model::ModelRef;
+use vcode_kit::model::ModelRef;
 use serde_json::{Map, Value, json};
 
 use super::{Effort, Pickers, Selection};

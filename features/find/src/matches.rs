@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 use rune::{TextHighlight, Tx};
 use session_view::palette::Pal;
 pub use session_view::style::{ACTIVE_KEY, markdown_mark, text_mark};
@@ -94,7 +94,7 @@ pub fn unfold_if_hidden(s: &mut dyn FindHost, sid: &str, row_key: &str, end_byte
         return false;
     };
     let shown = s.bubble_text(id, &body);
-    let quotes = !opencode_kit::model::user_comments(id).is_empty() && !body.trim().is_empty();
+    let quotes = !vcode_kit::model::user_comments(id).is_empty() && !body.trim().is_empty();
     let wrap_w = session_view::fold::text_width(session_view::fold::viewport_width(), quotes);
     if session_view::fold::lines(&shown, wrap_w) <= session_view::fold::OVER {
         return false;

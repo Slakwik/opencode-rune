@@ -4,8 +4,8 @@
 //! timeline's own surface: the run's state and duration, the agent, provider / model and variant,
 //! and the way back (`Main session` / `Esc`).
 
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{self, SessionInfo};
+use vcode_kit::client::{Prompt, Write};
+use vcode_kit::model::{self, SessionInfo};
 use rune::{El, Key, KeyEvent, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::focus::FocusExt;
@@ -64,7 +64,7 @@ fn build_back_shell(p: &Pal, show_esc: bool) -> El {
     row()
         .key("back")
         .role("button")
-        .label_static(opencode_i18n::t!("session.child.backToParent"))
+        .label_static(vcode_i18n::t!("session.child.backToParent"))
         .h(24.0)
         .px(6.0)
         .gap(6.0)
@@ -74,7 +74,7 @@ fn build_back_shell(p: &Pal, show_esc: bool) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .hover_motion(INSTANT, INSTANT)
-        .child(text(opencode_i18n::t!("session.child.backToParent")).font(BACK).color(p.faint))
+        .child(text(vcode_i18n::t!("session.child.backToParent")).font(BACK).color(p.faint))
         // The key shows only in a window at least 640 wide (`hidden sm:block`, `subagent-bar.tsx:110`).
         .children(show_esc.then(|| row().key("esc").h(14.0).min_w(14.0).px(4.0).center().radius(2.0).fill(p.layer3).child(text("ESC").font(KEY).color(p.muted))))
 }
@@ -99,13 +99,13 @@ fn build_status_line(host: &dyn SubagentsHost, p: &Pal, id: &str, back: El) -> O
     let info = host.session_info(id).filter(|i| i.parent.is_some())?;
     let running = subtree_running(host, id);
     let (glyph, status) = if running {
-        (None, Some(opencode_i18n::t!("session.child.status.running")))
+        (None, Some(vcode_i18n::t!("session.child.status.running")))
     } else {
         match info.outcome.as_deref() {
-            Some("succeeded") => (Some(&ic::CHECK), Some(opencode_i18n::t!("session.child.status.succeeded"))),
+            Some("succeeded") => (Some(&ic::CHECK), Some(vcode_i18n::t!("session.child.status.succeeded"))),
             // Official `subagent-bar.tsx:53-55` uses `close` for both failed and interrupted runs.
-            Some("failed") => (Some(&ic::OUTLINE_XMARK), Some(opencode_i18n::t!("session.child.status.failed"))),
-            Some("interrupted") => (Some(&ic::OUTLINE_XMARK), Some(opencode_i18n::t!("session.child.status.interrupted"))),
+            Some("failed") => (Some(&ic::OUTLINE_XMARK), Some(vcode_i18n::t!("session.child.status.failed"))),
+            Some("interrupted") => (Some(&ic::OUTLINE_XMARK), Some(vcode_i18n::t!("session.child.status.interrupted"))),
             _ => (None, None),
         }
     };

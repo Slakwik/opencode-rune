@@ -8,7 +8,7 @@ build = "build.rs"
 
 [dependencies]
 memchr = "2"
-opencode-kit = { path = "../opencode-kit" }
+vcode-kit = { path = "../vcode-kit" }
 parking_lot = "0.12"
 rune.workspace = true
 serde_json.workspace = true

@@ -6,14 +6,14 @@
 //! timeout gives the field back with the draft and says so; a save that lands after its timeout
 //! still closes the dialog if the draft asks for that title.
 
-use opencode_i18n::t;
-use opencode_kit::client::Write;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
+use vcode_i18n::t;
+use vcode_kit::client::Write;
+use vcode_kit::servers::ServerKey;
+use vcode_ui::widgets::{DialogSize, Fit, button, dialog_window, sized_modal};
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{Cx, El, TextEdit, Tx, col, row, spacer, text};
 use rune_kit::{ButtonVariant, TextInput};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::palette::{Elevate as _, Pal, kit};
 
 use crate::host::{Offered, SessionMenuHost, on_server};
 use crate::rename::Why;
@@ -237,7 +237,7 @@ pub fn view<H: SessionMenuHost + 'static>(s: &H, p: &Pal, cx: &Cx<H>) -> Vec<El>
         .build(k)
         .key("rename-dialog-cancel");
     let can_submit = !saving && !s.menus().dialog_edit.text.trim().is_empty();
-    let save_btn = opencode_ui::widgets::not_allowed(button(t!("common.save"), if saving { ButtonVariant::Loading } else { ButtonVariant::Contrast })
+    let save_btn = vcode_ui::widgets::not_allowed(button(t!("common.save"), if saving { ButtonVariant::Loading } else { ButtonVariant::Contrast })
         .disabled(!can_submit)
         .on_press_tx(|s: &mut H, tx: &mut Tx| submit_from_ui(s, tx))
         .build(k)

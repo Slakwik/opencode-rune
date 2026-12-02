@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-switcher` (`features/switcher`).
+//! Desktop host adapter for `vcode-feature-switcher` (`features/switcher`).
 
-pub use opencode_feature_switcher::*;
+pub use vcode_feature_switcher::*;
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use vcode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_kit::client::Server;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
 use rune::{El, KeyEvent, Tx, Waker};
 use session_view::palette::Pal;
 
@@ -129,7 +129,7 @@ impl SwitcherHost for App {
     }
 
     fn server_health_failed(&self, key: &ServerKey) -> bool {
-        opencode_servers::health::is_failed(crate::servers::health::get(key).as_ref())
+        vcode_servers::health::is_failed(crate::servers::health::get(key).as_ref())
     }
 
     fn remote_server_seeds(&mut self, _archived: bool) -> Vec<RemoteSeed> {
@@ -167,7 +167,7 @@ impl SwitcherHost for App {
     }
 
     fn unarchive_session(&mut self, id: String) -> bool {
-        self.write(opencode_kit::client::Write::Unarchive(id))
+        self.write(vcode_kit::client::Write::Unarchive(id))
     }
 
     fn unarchive_session_locally(&mut self, id: &str) {
@@ -434,7 +434,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "select-project",
-                opencode_i18n::key!("session.new.project.search"),
+                vcode_i18n::key!("session.new.project.search"),
                 crate::commands::order::SELECT_PROJECT,
                 |s, tx| s.toggle_project_switcher(tx),
             )
@@ -443,7 +443,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "sessions",
-                opencode_i18n::key!("command.session.search"),
+                vcode_i18n::key!("command.session.search"),
                 crate::commands::order::SESSIONS,
                 |s, tx| s.open_session_search(tx),
             )
@@ -453,7 +453,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "quick.open",
-                opencode_i18n::key!("command.quickOpen"),
+                vcode_i18n::key!("command.quickOpen"),
                 crate::commands::order::QUICK_OPEN,
                 |s, tx| s.open_quick_open(tx),
             )
@@ -462,7 +462,7 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 crate::commands::SEARCH,
-                opencode_i18n::key!("command.commands.search"),
+                vcode_i18n::key!("command.commands.search"),
                 crate::commands::order::COMMANDS,
                 |s, tx| s.open_command_search(tx),
             )
@@ -472,11 +472,11 @@ impl Feature<App> for SwitcherFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "file.open",
-                opencode_i18n::key!("command.file.open"),
+                vcode_i18n::key!("command.file.open"),
                 crate::commands::order::FILE_OPEN,
                 |s, tx| s.open_file_search(tx),
             )
-            .describe(opencode_i18n::key!("palette.search.placeholder"))
+            .describe(vcode_i18n::key!("palette.search.placeholder"))
             .bind_id(Bind::FileOpen.id())
             .slash("open")
             .when(App::in_root_session),

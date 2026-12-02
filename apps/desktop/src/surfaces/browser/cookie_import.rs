@@ -644,7 +644,7 @@ fn read_disk_count(profile: &std::path::Path) -> Option<usize> {
 
 /// The engine's persistence probe cookie (`apps/browser-engine/src/cookies.rs`), never counted.
 const PROBE_COOKIE_HOST: &str = "cookie-check.opencode.invalid";
-const PROBE_COOKIE_NAME: &str = "opencode_cookie_check";
+const PROBE_COOKIE_NAME: &str = "vcode_cookie_check";
 
 /// Whether no site keeps local storage in the shared profile after a clear: read up to three
 /// times, 1.5 s apart, as the storage service may still be writing its deletions or compacting

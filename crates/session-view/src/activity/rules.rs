@@ -3,7 +3,7 @@
 //! setting that places it), a mode (what the agent was doing, which names its group: Explored,
 //! Edited, Ran, Used) and a layout (a line of activity, a file, or work that runs on).
 
-use opencode_kit::model::ToolStatus;
+use vcode_kit::model::ToolStatus;
 use serde_json::Value;
 
 use crate::detail::Category;
@@ -86,7 +86,7 @@ pub fn stopped(status: &ToolStatus, metadata: &Value) -> bool {
     if *status != ToolStatus::Error {
         return false;
     }
-    let message = opencode_kit::model::tool_error(metadata).unwrap_or("");
+    let message = vcode_kit::model::tool_error(metadata).unwrap_or("");
     message == "Command cancelled" || crate::timeline::interrupted(message)
 }
 

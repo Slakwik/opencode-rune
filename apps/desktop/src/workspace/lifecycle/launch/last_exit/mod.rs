@@ -416,7 +416,7 @@ mod imp {
         if SKIPPED_HASH.load(Ordering::Acquire) == want {
             return true;
         }
-        if opencode_storage::holds_profile() == Some(false) {
+        if vcode_storage::holds_profile() == Some(false) {
             return false;
         }
         let Some(paths) = PATHS.get() else { return false };
@@ -442,7 +442,7 @@ mod imp {
     fn holds_profile_wait() -> bool {
         let until = std::time::Instant::now() + std::time::Duration::from_secs(60);
         loop {
-            match opencode_storage::holds_profile() {
+            match vcode_storage::holds_profile() {
                 Some(holds) => return holds,
                 None if std::time::Instant::now() >= until => return true,
                 None => std::thread::sleep(std::time::Duration::from_millis(20)),
@@ -563,7 +563,7 @@ mod imp {
 
         // A second copy's fault isn't the profile's record (`open_once`); nor one before the
         // storage has decided whose the profile is.
-        if opencode_storage::holds_profile() != Some(true) {
+        if vcode_storage::holds_profile() != Some(true) {
             return;
         }
         let mut fd = RECORD_FD.load(Ordering::Acquire);
@@ -643,7 +643,7 @@ mod imp {
             return;
         }
         #[allow(clippy::disallowed_methods)]
-        let Some(kind) = std::env::var("OPENCODE_RUNE_CRASH_DRILL").ok() else { return };
+        let Some(kind) = std::env::var("VCODE_CRASH_DRILL").ok() else { return };
         let Some(root) = std::env::var_os("RUNE_DIRS_ROOT").map(PathBuf::from) else { return };
         let stack_bytes = if kind == "stack-commit" { 8 << 20 } else { 1 << 20 };
         let go = root.join("drill.go");

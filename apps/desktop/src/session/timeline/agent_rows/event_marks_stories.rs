@@ -6,7 +6,7 @@
 //! instructions, a restart, a job and a plain notice beside the dividers they share a timeline
 //! with. Rows that open something take a rounded fill under the pointer; the rest take none.
 
-use opencode_kit::model::{Assistant, Finished, Message, ModelRef, Notice, NoticeKind, Outcome, Part, SessionInfo, ToolStatus, tool_error_metadata};
+use vcode_kit::model::{Assistant, Finished, Message, ModelRef, Notice, NoticeKind, Outcome, Part, SessionInfo, ToolStatus, tool_error_metadata};
 use rune::Play;
 use serde_json::{Value, json};
 
@@ -179,7 +179,7 @@ fn open(s: &mut App, _tx: &mut Play<App>) {
 /// round-trip cancelled switch -> zero separators, multi-model switch -> variant-only using `from`,
 /// and failed compaction -> ending divider + error card only (no "Compacting" start divider).
 fn switch_compaction_separators_scene(s: &mut App) {
-    use opencode_kit::model::{Compaction, CompactionStatus, ModelRef};
+    use vcode_kit::model::{Compaction, CompactionStatus, ModelRef};
     crate::scenes::open_scene(s);
     s.finish_stream();
     let sid = sid(s);

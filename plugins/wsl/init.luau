@@ -4,7 +4,7 @@
 -- Retry start (`server.row`) and the add dialog. The app half (`app.luau`) runs the servers and
 -- answers through the `wsl` contract.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local dialog = require("@self/dialog")
 local view = require("@self/view")
 local row = require("@self/row")

@@ -5,7 +5,7 @@ use super::header_fit::{HeaderFit, Measured};
 use super::narrow::text_w;
 use super::*;
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// A crumb's `/` (`Slash`): the neighbouring 13 pt text's size. Its `font-weight:
 /// var(--font-weight-normal)` names a variable Desktop never sets, so it inherits the page's 440.
@@ -45,11 +45,11 @@ pub(super) fn header(s: &App, p: &Pal, info: Option<&SessionInfo>, t: Option<&Tr
     let c = super::chrome::chrome();
     let inputs = (
         (p.theme, p.generation, p.dark),
-        opencode_i18n::locale().id(),
+        vcode_i18n::locale().id(),
         (c.sidebar_header(), c.lights_end.to_bits(), s.narrow()),
         session_view::style::touch_controls(),
         crate::icons::finish(s),
-        opencode_kit::model::project_sandboxes_version(),
+        vcode_kit::model::project_sandboxes_version(),
         s.kernel.slots.version(&crate::new_worktree::NEW_WORKTREE),
         crate::servers::version(),
         info.map(|i| {

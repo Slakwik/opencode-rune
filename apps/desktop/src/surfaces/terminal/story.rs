@@ -192,9 +192,9 @@ fn paste_script(s: &mut App, play: &mut Play<'_, App>) {
 
 /// A mismatched OSC 8 hyperlink clicked in the terminal (`osc8.rs`).
 fn spoofed_osc8_link(s: &mut App, play: &mut Play<'_, App>) {
-    opencode_feature_terminal_surface::osc8::ask(
+    vcode_feature_terminal_surface::osc8::ask(
         s,
-        opencode_feature_terminal_surface::osc8::Pending {
+        vcode_feature_terminal_surface::osc8::Pending {
             sid: "story".to_owned(),
             visible: "https://docs.example.com".to_owned(),
             url: "https://evil.example/phish?next=login".to_owned(),

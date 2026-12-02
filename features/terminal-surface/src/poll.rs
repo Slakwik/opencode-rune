@@ -4,7 +4,7 @@
 use std::cell::Cell;
 use std::sync::atomic::Ordering;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::Tx;
 use terminal::{SessionStatus, TerminalConfig, TerminalSession, VtEvent};
 
@@ -118,8 +118,8 @@ pub fn poll_terminal(host: &mut dyn TerminalSurfaceHost, tx: &mut Tx) -> bool {
         let dark = ops::terminal_dark(host);
         let painted = Some(PaintedTheme {
             dark,
-            theme: opencode_ui::themes::active(),
-            generation: opencode_ui::themes::generation(),
+            theme: vcode_ui::themes::active(),
+            generation: vcode_ui::themes::generation(),
         });
         if host.terminal().last_theme != painted {
             let theme = host.terminal_theme(dark);

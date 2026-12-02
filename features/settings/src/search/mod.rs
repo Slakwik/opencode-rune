@@ -6,9 +6,9 @@
 //! (`settings.search.focus`) focuses the field; Escape clears it, then leaves Settings. The same
 //! index answers the command palette's Settings results ([`palette`], [`reveal`]).
 
-use opencode_i18n::{key, t};
-use opencode_kit::servers::ServerKey;
-use opencode_ui::keymap::{self, Bind};
+use vcode_i18n::{key, t};
+use vcode_kit::servers::ServerKey;
+use vcode_ui::keymap::{self, Bind};
 use rune::{Icon, Key, KeyEvent, TextEdit, Tx};
 use rune_theme_opencode::icons as ic;
 
@@ -197,8 +197,8 @@ pub fn index(s: &dyn SettingsHost) -> Vec<Entry> {
         };
         out.push(entry(&page, &label, &label, None, keywords, "", true));
     }
-    let mut add = |page: Page, target: &str, title: opencode_i18n::Key, section: Option<opencode_i18n::Key>, description: Option<opencode_i18n::Key>, keywords: &str| {
-        let text = |key: opencode_i18n::Key| opencode_i18n::I18N.text(key);
+    let mut add = |page: Page, target: &str, title: vcode_i18n::Key, section: Option<vcode_i18n::Key>, description: Option<vcode_i18n::Key>, keywords: &str| {
+        let text = |key: vcode_i18n::Key| vcode_i18n::I18N.text(key);
         let where_ = match (&page, section) {
             (Page::General, s) => format!("{} / {}", Page::General.label(), s.map_or(t!("settings.general.section.general"), text)),
             (_, Some(s)) => text(s).to_owned(),
@@ -357,11 +357,11 @@ fn plugin_entries(s: &dyn SettingsHost, out: &mut Vec<Entry>) {
 }
 
 /// Desktop's rows, by page (`search-catalog.ts`).
-type Row = (Page, &'static str, opencode_i18n::Key, Option<opencode_i18n::Key>, Option<opencode_i18n::Key>, &'static str);
+type Row = (Page, &'static str, vcode_i18n::Key, Option<vcode_i18n::Key>, Option<vcode_i18n::Key>, &'static str);
 
-const TIMELINE: Option<opencode_i18n::Key> = Some(key!("settings.timeline.title"));
-const NOTIFICATIONS: Option<opencode_i18n::Key> = Some(key!("settings.general.section.notifications"));
-const SOUNDS: Option<opencode_i18n::Key> = Some(key!("settings.general.section.sounds"));
+const TIMELINE: Option<vcode_i18n::Key> = Some(key!("settings.timeline.title"));
+const NOTIFICATIONS: Option<vcode_i18n::Key> = Some(key!("settings.general.section.notifications"));
+const SOUNDS: Option<vcode_i18n::Key> = Some(key!("settings.general.section.sounds"));
 
 const ROWS: &[Row] = &[
     (Page::General, "settings-language", key!("settings.general.row.language.title"), None, None, ""),
@@ -456,7 +456,7 @@ pub fn rank(query: &str, items: Vec<Entry>) -> Vec<Entry> {
 /// A close fuzzy match on the title: its letters in order, mostly in runs (fuzzysort's 0.6).
 fn fuzzy(query: &str, title: &str) -> bool {
     let len = query.chars().filter(|c| !c.is_whitespace()).count() as i64;
-    opencode_search::model_search::score(query, &[title]).is_some_and(|s| s >= 18 * len)
+    vcode_search::model_search::score(query, &[title]).is_some_and(|s| s >= 18 * len)
 }
 
 fn normalize(value: &str) -> String {

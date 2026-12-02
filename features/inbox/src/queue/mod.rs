@@ -6,12 +6,12 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::client::{AgentInput, FileInput, PathAttachment, Prompt, SkillInput, Write};
-use opencode_kit::model::{self, Attachment, Delivery, Inbox, InboxChange, InboxItem, Message, PromptComment, Transcript};
-use opencode_kit::wire_error::WireError;
+use vcode_kit::client::{AgentInput, FileInput, PathAttachment, Prompt, SkillInput, Write};
+use vcode_kit::model::{self, Attachment, Delivery, Inbox, InboxChange, InboxItem, Message, PromptComment, Transcript};
+use vcode_kit::wire_error::WireError;
 use rune::machine::Attempt;
 use rune::{TextEdit, Tx};
-use opencode_ui::prompt_history::Entry;
+use vcode_ui::prompt_history::Entry;
 
 pub mod drag;
 pub mod edit;
@@ -55,7 +55,7 @@ pub enum Offered {
 /// Every state transition, timer poll, key handler, and inbox event handler operates on
 /// `&dyn QueueHost` / `&mut dyn QueueHost`. Generic `H: QueueHost + 'static` bounds appear
 /// strictly on `rune::El` view wrappers in [`view`].
-pub trait QueueHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait QueueHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     /// Per-session server inbox items and waiting notices.
     fn inboxes(&self) -> &HashMap<String, Inbox>;
     /// Mutable per-session inbox map.
@@ -367,18 +367,18 @@ pub fn step_queue(host: &mut dyn QueueHost, session: &str, event: Event) {
         match effect {
             Effect::Run { attempt, operation } => run::run_queue_op(host, session, attempt, operation),
             Effect::Abort { attempt } => host.queue_runs().abort(session, attempt),
-            Effect::Failed(Some(e)) => host.toast_failed_wire(opencode_i18n::t!("rune.queue.changeFailed"), &e),
+            Effect::Failed(Some(e)) => host.toast_failed_wire(vcode_i18n::t!("rune.queue.changeFailed"), &e),
             // Never sent: read-only keeps our read-only words; no writer says not connected.
             Effect::Failed(None) if host.is_read_only() => host.toast_fail(
-                opencode_i18n::t!("rune.send.nothingSent").into(),
-                opencode_i18n::t!("rune.jobs.readOnly").into(),
+                vcode_i18n::t!("rune.send.nothingSent").into(),
+                vcode_i18n::t!("rune.jobs.readOnly").into(),
             ),
             Effect::Failed(None) => host.toast_fail(
-                opencode_i18n::t!("rune.queue.changeFailed").into(),
-                opencode_i18n::t!("rune.send.disconnected").into(),
+                vcode_i18n::t!("rune.queue.changeFailed").into(),
+                vcode_i18n::t!("rune.send.disconnected").into(),
             ),
-            Effect::Reverted => host.toast_say(opencode_i18n::t!("session.queue.reverted").into(), String::new()),
-            Effect::UndoShell => host.toast_say(opencode_i18n::t!("session.queue.undoShell").into(), String::new()),
+            Effect::Reverted => host.toast_say(vcode_i18n::t!("session.queue.reverted").into(), String::new()),
+            Effect::UndoShell => host.toast_say(vcode_i18n::t!("session.queue.undoShell").into(), String::new()),
             Effect::Load(_) | Effect::Restore { .. } | Effect::Merge { .. } => {}
         }
     }

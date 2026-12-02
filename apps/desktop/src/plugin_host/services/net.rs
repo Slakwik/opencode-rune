@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use mlua::{FromLua, Function, Lua, MultiValue, Table, Value};
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune_luau::{Completer, Data, Host};
 
 use super::{async_method, json_to_data, map, method};
@@ -32,7 +32,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, name: &str, t: &Table) -> mlua::Result<()
                     None => Ok(Value::Nil),
                 }
             })?;
-            let wrap: Function = opencode_plugin_runtime::chunk::load(
+            let wrap: Function = vcode_plugin_runtime::chunk::load(
                 lua,
                 "local f, take = ... ; return function(_, req) local res = f(req); if type(res) == 'table' and res._bytesToken ~= nil then res.bytes = take(res._bytesToken); res._bytesToken = nil end; return res end",
             )
@@ -67,7 +67,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, name: &str, t: &Table) -> mlua::Result<()
                 let verified = super::with_app("Workspace:Relative", |app| {
                     #[cfg(not(target_arch = "wasm32"))]
                     if app.can_reveal_outside() && app.live() {
-                        let abs = opencode_kit::path::absolute(&directory, &rel);
+                        let abs = vcode_kit::path::absolute(&directory, &rel);
                         return Ok(browser_policy::verify_within_root(&abs, &directory, false).is_some());
                     }
                     let _ = app;
@@ -126,7 +126,7 @@ fn dispatch_server(
     app_half: bool,
     explicit_server: Option<String>,
     path: String,
-    work: impl FnOnce(&opencode_kit::client::Server, String) + Send + 'static,
+    work: impl FnOnce(&vcode_kit::client::Server, String) + Send + 'static,
     on_unavailable: impl FnOnce(String),
 ) -> mlua::Result<()> {
     let path = if explicit_server.is_none() && app_half && !path.starts_with("local:") {
@@ -255,7 +255,7 @@ fn normalize_method(method: &str) -> &'static str {
 }
 
 fn finish_server_request(
-    srv: &opencode_kit::client::Server,
+    srv: &vcode_kit::client::Server,
     method: &str,
     path: &str,
     body: Option<serde_json::Value>,
@@ -372,7 +372,7 @@ fn fetch(
     lua: &Lua,
     a: MultiValue,
     done: Completer,
-    stash: &opencode_plugin_runtime::bytes::ByteStash,
+    stash: &vcode_plugin_runtime::bytes::ByteStash,
 ) -> mlua::Result<()> {
     let (req_val,): (Value,) = args(lua, a)?;
     let req_bytes = match &req_val {
@@ -396,7 +396,7 @@ fn fetch(
 fn send(
     r: &spec::HttpRequest,
     req_bytes: Option<Vec<u8>>,
-    stash: &opencode_plugin_runtime::bytes::ByteStash,
+    stash: &vcode_plugin_runtime::bytes::ByteStash,
     vm: u64,
 ) -> Data {
     let timeout = Duration::from_secs_f64(r.timeout.unwrap_or(30.0).max(0.1));
@@ -496,7 +496,7 @@ fn save_download(lua: &Lua, a: MultiValue, done: Completer) -> mlua::Result<()> 
     let (name, content): (String, String) = args(lua, a)?;
     let persists = cx::with_app(App::persists).unwrap_or(false);
     let saved = if persists {
-        opencode_kit::client::save_download(&name, &content)
+        vcode_kit::client::save_download(&name, &content)
     } else {
         Err("This window doesn't save files".to_owned())
     };

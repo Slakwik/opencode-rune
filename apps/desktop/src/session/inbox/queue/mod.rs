@@ -1,16 +1,16 @@
-//! Desktop host adapter for `opencode-feature-inbox::queue` (`features/inbox`).
+//! Desktop host adapter for `vcode-feature-inbox::queue` (`features/inbox`).
 
-pub use opencode_feature_inbox::queue::*;
+pub use vcode_feature_inbox::queue::*;
 
 mod story;
 
 use std::collections::HashMap;
 
-use opencode_feature_inbox::send_failed::SendFailedHost;
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{PathAttachment, Prompt, Write};
-use opencode_kit::model::{Attachment, Delivery, Inbox, InboxItem, PromptComment, Transcript};
-use opencode_kit::wire_error::WireError;
+use vcode_feature_inbox::send_failed::SendFailedHost;
+use vcode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
+use vcode_kit::client::{PathAttachment, Prompt, Write};
+use vcode_kit::model::{Attachment, Delivery, Inbox, InboxItem, PromptComment, Transcript};
+use vcode_kit::wire_error::WireError;
 use rune::{KeyEvent, TextEdit, Tx};
 
 use crate::{App, Route, Source};
@@ -193,7 +193,7 @@ impl QueueHost for App {
     }
 
     fn offer_undo_removed(&mut self, session: &str, removed: Removed) {
-        crate::undo::offer(self, opencode_i18n::t!("rune.undo.queueRemoved"), crate::undo::Undoable::Unqueued { session: session.to_owned(), removed });
+        crate::undo::offer(self, vcode_i18n::t!("rune.undo.queueRemoved"), crate::undo::Undoable::Unqueued { session: session.to_owned(), removed });
     }
 
     fn queue_can_wait(&self, session: &str) -> bool {

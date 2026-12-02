@@ -1,10 +1,10 @@
-//! Desktop host adapter for `opencode_feature_switcher::project` (`features/switcher`).
+//! Desktop host adapter for `vcode_feature_switcher::project` (`features/switcher`).
 
-pub use opencode_feature_switcher::project::*;
+pub use vcode_feature_switcher::project::*;
 
-use opencode_kit::model::Project;
-use opencode_kit::servers::ServerKey;
-use opencode_servers::ServerConn;
+use vcode_kit::model::Project;
+use vcode_kit::servers::ServerKey;
+use vcode_servers::ServerConn;
 use rune::machine::Attempt;
 use rune::{El, KeyEvent, Tx};
 use session_view::palette::Pal;
@@ -12,7 +12,7 @@ use session_view::palette::Pal;
 use crate::pickers::PickerHost as _;
 use crate::{App, Route};
 
-pub(crate) static PROJECT_SWITCHER: opencode_kernel::Slot<ProjectSwitcher> = opencode_kernel::Slot::new();
+pub(crate) static PROJECT_SWITCHER: vcode_kernel::Slot<ProjectSwitcher> = vcode_kernel::Slot::new();
 
 impl ProjectSwitcherHost for App {
     fn project_switcher(&self) -> &ProjectSwitcher {
@@ -154,7 +154,7 @@ impl ProjectSwitcherHost for App {
         let mut out = Vec::new();
         for e in all.into_iter().filter(|e| e.conn.http().is_some()) {
             let key = e.key();
-            if opencode_servers::health::is_failed(crate::servers::health::get(&key).as_ref()) {
+            if vcode_servers::health::is_failed(crate::servers::health::get(&key).as_ref()) {
                 continue;
             }
             let kind = match &e.conn {
@@ -222,7 +222,7 @@ impl ProjectSwitcherHost for App {
     fn pick_remote_project_folder(&mut self, server: &ServerKey, title: String, tx: &mut Tx) {
         let key = server.clone();
         crate::projects::remote_picker::pick_with(self, server, title, tx, move |h, dir, tx| {
-            if matches!(h.current_route(), opencode_kit::servers::Route::Draft(_)) {
+            if matches!(h.current_route(), vcode_kit::servers::Route::Draft(_)) {
                 let _ = crate::projects::on_server(h, &key, |h| crate::projects::open_project_dir(h, &dir, false, tx));
                 h.open_draft_in(&key, &dir, tx);
                 return;

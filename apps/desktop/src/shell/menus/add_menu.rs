@@ -5,21 +5,21 @@
 //! A `/name` the server knows sends its arguments to `POST …/command`; shell mode sends the
 //! composer's text to `POST …/shell` and can't wait in the queue.
 
-use opencode_ui::focus::FocusExt;
+use vcode_ui::focus::FocusExt;
 use std::collections::HashMap;
 
 use rune::{Color, El, Key, KeyEvent, Tx, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 use session_view::composer::mode::{self, Effect, Event, Mode};
 
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::Delivery;
+use vcode_kit::client::{Prompt, Write};
+use vcode_kit::model::Delivery;
 
 use crate::palette::{Elevate as _, Pal};
 use crate::view::UI;
 use crate::slash::Slash;
 use crate::{App, Route, Source};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 const SHORTCUT: rune::TextStyle = rune::TextStyle::new(11.0, 530.0).lh(11.0);
 
@@ -130,7 +130,7 @@ pub struct AddMenu {
     pub slash: Slash,
 }
 
-pub(crate) static ADD_MENU: opencode_kernel::Slot<AddMenu> = opencode_kernel::Slot::new();
+pub(crate) static ADD_MENU: vcode_kernel::Slot<AddMenu> = vcode_kernel::Slot::new();
 
 impl AddMenu {
     pub fn open(&self) -> bool {
@@ -354,7 +354,7 @@ impl App {
             crate::status_toast::say(self, t!("rune.composer.shell.needsServer"), t!("rune.composer.needServer.description"));
             return;
         }
-        let w = Write::Shell { session: id, id: Some(opencode_kit::client::message_id()), command };
+        let w = Write::Shell { session: id, id: Some(vcode_kit::client::message_id()), command };
         if self.write(w) {
             tx.instant();
             self.composer.clear();

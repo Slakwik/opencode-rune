@@ -1,7 +1,7 @@
 //! OpenCode Go usage meter in the model picker's OpenCode header (`packages/app/src/usage/go-meter.tsx`,
 //! `go-meter.css`, `limits.ts`, `format.ts`, `opencode#66849`).
 
-use opencode_ui::focus::FocusExt as _;
+use vcode_ui::focus::FocusExt as _;
 use rune::{El, LocalTime, TextStyle, Transition, Tx, col, el, row, text};
 
 use super::PickerHost;
@@ -92,30 +92,30 @@ pub fn go_meter(go: &GoUsage) -> GoMeterStatus {
 pub fn format_duration(until_ms: i64, now_ms: i64) -> String {
     let minutes = ((until_ms - now_ms).div_euclid(60_000)).max(1);
     if minutes >= 1_440 {
-        return opencode_i18n::t!("usage.duration.days", days = minutes / 1_440, hours = (minutes % 1_440) / 60);
+        return vcode_i18n::t!("usage.duration.days", days = minutes / 1_440, hours = (minutes % 1_440) / 60);
     }
     if minutes >= 60 {
-        return opencode_i18n::t!("usage.duration.hours", hours = minutes / 60, minutes = minutes % 60);
+        return vcode_i18n::t!("usage.duration.hours", hours = minutes / 60, minutes = minutes % 60);
     }
-    opencode_i18n::t!("usage.duration.minutes", minutes = minutes)
+    vcode_i18n::t!("usage.duration.minutes", minutes = minutes)
 }
 
 /// A reset time within the next day as a time of day alone, else short month/day + time
 /// (`format.clock`, `usage/format.ts:55`).
 pub fn format_clock(at_ms: i64, now_ms: i64) -> String {
     let style = if at_ms - now_ms < 86_400_000 {
-        opencode_i18n::date::Style::Time
+        vcode_i18n::date::Style::Time
     } else {
-        opencode_i18n::date::Style::MonthDayTime
+        vcode_i18n::date::Style::MonthDayTime
     };
-    opencode_i18n::date::format(style, crate::turn_errors::moment(LocalTime::at(at_ms)))
+    vcode_i18n::date::format(style, crate::turn_errors::moment(LocalTime::at(at_ms)))
 }
 
 fn window_label(kind: GoWindowKind) -> &'static str {
     match kind {
-        GoWindowKind::Rolling => opencode_i18n::t!("usage.go.window.rolling"),
-        GoWindowKind::Weekly => opencode_i18n::t!("usage.go.window.weekly"),
-        GoWindowKind::Monthly => opencode_i18n::t!("usage.go.window.monthly"),
+        GoWindowKind::Rolling => vcode_i18n::t!("usage.go.window.rolling"),
+        GoWindowKind::Weekly => vcode_i18n::t!("usage.go.window.weekly"),
+        GoWindowKind::Monthly => vcode_i18n::t!("usage.go.window.monthly"),
     }
 }
 
@@ -126,14 +126,14 @@ pub(super) fn trigger<S: PickerHost>(p: &Pal, go: &GoUsage, now_ms: i64, open: b
     let (limited, status_text) = match status {
         GoMeterStatus::Limited { resets_at } => (
             true,
-            opencode_i18n::t!("usage.go.meter.resets", time = format_clock(resets_at, now_ms)),
+            vcode_i18n::t!("usage.go.meter.resets", time = format_clock(resets_at, now_ms)),
         ),
         GoMeterStatus::Used { percent } => (
             false,
-            opencode_i18n::t!("usage.go.used", percent = percent.round() as i64),
+            vcode_i18n::t!("usage.go.used", percent = percent.round() as i64),
         ),
     };
-    let aria = opencode_i18n::t!("usage.go.meter.label", status = status_text.as_str());
+    let aria = vcode_i18n::t!("usage.go.meter.label", status = status_text.as_str());
     let ink = if limited { p.v2.danger.fg } else { p.muted };
     let mut btn = row()
         .key("go-meter-trigger")
@@ -203,11 +203,11 @@ pub(super) fn popover<S: PickerHost>(p: &Pal, go: &GoUsage, now_ms: i64, view_al
     let mut body = col().key("go-meter-body").w_full().py(MENU.inset);
     body = body.child(
         row().key("go-label").h(20.0).w_full().px(12.0).center_y()
-            .child(text(opencode_i18n::t!("usage.section.go").to_owned()).font(pop::HEADER).color(p.faint)),
+            .child(text(vcode_i18n::t!("usage.section.go").to_owned()).font(pop::HEADER).color(p.faint)),
     );
     for r in rows {
-        let used = opencode_i18n::t!("usage.go.used", percent = r.meter.percent.round() as i64);
-        let resets = opencode_i18n::t!("usage.go.resetsIn", duration = format_duration(r.meter.resets_at, now_ms));
+        let used = vcode_i18n::t!("usage.go.used", percent = r.meter.percent.round() as i64);
+        let resets = vcode_i18n::t!("usage.go.resetsIn", duration = format_duration(r.meter.resets_at, now_ms));
         let pct_ink = if r.meter.limited { p.v2.danger.fg } else { p.faint };
         let key = match r.window {
             GoWindowKind::Rolling => "go-rolling",
@@ -234,7 +234,7 @@ pub(super) fn popover<S: PickerHost>(p: &Pal, go: &GoUsage, now_ms: i64, view_al
             pop::option::<S>(
                 p,
                 MENU,
-                pop::Opt::new("go-view-all", opencode_i18n::t!("usage.go.viewAll")).active(view_all_active),
+                pop::Opt::new("go-view-all", vcode_i18n::t!("usage.go.viewAll")).active(view_all_active),
                 |s: &mut S| s.pickers_mut().header_menu.hover(0),
                 |s: &mut S, tx: &mut Tx| {
                     tx.instant();
@@ -243,7 +243,7 @@ pub(super) fn popover<S: PickerHost>(p: &Pal, go: &GoUsage, now_ms: i64, view_al
                 },
             ),
         );
-    pop::surface::<S>(p, MENU, "go-meter-popover", opencode_i18n::t!("usage.section.go"))
+    pop::surface::<S>(p, MENU, "go-meter-popover", vcode_i18n::t!("usage.section.go"))
         .min_w(POPOVER_MIN_W)
         .px(MENU.inset)
         .child(body)

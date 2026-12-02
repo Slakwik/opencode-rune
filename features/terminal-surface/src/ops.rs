@@ -4,8 +4,8 @@ use std::cell::Cell;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
+use vcode_kit::client::Server;
+use vcode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
 use rune::{Tx, Waker};
 use terminal::{RestoreState, TerminalConfig, TerminalSession};
 

@@ -43,7 +43,7 @@ enum Kind {
 }
 
 /// Oldest server message position `(time.created, id)` in `stubs`, matching server pagination
-/// order (`opencode_kit::model::parse_messages`).
+/// order (`vcode_kit::model::parse_messages`).
 pub(crate) fn oldest_position(stubs: &[Stub]) -> Option<(i64, String)> {
     stubs
         .iter()

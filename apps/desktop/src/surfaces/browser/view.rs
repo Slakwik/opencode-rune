@@ -18,7 +18,7 @@ const INSTANT: Anim = Anim::INSTANT;
 /// and passes `external_url_allowed_for_tab`.
 fn open_external_btn(s: &App, p: &Pal, tab_id: u64) -> Option<El> {
     s.browser_tab_external_url(tab_id)?;
-    let label = opencode_i18n::t!("plugin.browser.external.open");
+    let label = vcode_i18n::t!("plugin.browser.external.open");
     Some(
         el().key("browser-open-external-btn")
             .role("button")
@@ -52,15 +52,15 @@ pub fn surface(s: &App, p: &Pal, tab_id: u64, scale: f32) -> Option<El> {
         // The background download, when the pane opens on it, shows here and goes on.
         EngineStatus::Downloading { downloaded_bytes, total_bytes } => {
             let frac = total_bytes.filter(|&t| t > 0).map_or(0.25, |t| (downloaded_bytes as f32 / t as f32).clamp(0.03, 1.0));
-            progress(p, opencode_i18n::t!("rune.browser.engine.downloading"), Some((downloaded_bytes, total_bytes)), frac, ext_btn)
+            progress(p, vcode_i18n::t!("rune.browser.engine.downloading"), Some((downloaded_bytes, total_bytes)), frac, ext_btn)
         }
-        EngineStatus::Verifying => progress(p, opencode_i18n::t!("rune.browser.engine.verifying"), None, 1.0, ext_btn),
+        EngineStatus::Verifying => progress(p, vcode_i18n::t!("rune.browser.engine.verifying"), None, 1.0, ext_btn),
         EngineStatus::Paused(reason) => progress(p, reason.describe(), None, 0.25, ext_btn),
         EngineStatus::NotInstalled => {
             let dl_btn = el()
                 .key("browser-download-btn")
                 .role("button")
-                .label_static(opencode_i18n::t!("rune.browser.engine.download"))
+                .label_static(vcode_i18n::t!("rune.browser.engine.download"))
                 .h(30.0)
                 .px(14.0)
                 .radius(6.0)
@@ -69,7 +69,7 @@ pub fn surface(s: &App, p: &Pal, tab_id: u64, scale: f32) -> Option<El> {
                 .box_shadow(Pal::ring_out(p.q.submit_ring))
                 .hover_motion(INSTANT, INSTANT)
                 .on_press(|s: &mut App| s.start_browser_install())
-                .child(text(opencode_i18n::t!("plugin.file.view.download")).font(UI_MED).color(p.q.submit_text));
+                .child(text(vcode_i18n::t!("plugin.file.view.download")).font(UI_MED).color(p.q.submit_text));
             col()
                 .key("browser-download-prompt")
                 .grow(1.0)
@@ -78,14 +78,14 @@ pub fn surface(s: &App, p: &Pal, tab_id: u64, scale: f32) -> Option<El> {
                 .padding(28.0)
                 .gap(14.0)
                 .child(icon(&ic::GLOBE, 22.0).color(p.icon_muted))
-                .child(text(opencode_i18n::t!("rune.browser.engine.needsDownload", size = ENGINE_DOWNLOAD_MB)).font(UI_MED).color(p.text).truncate_fade())
+                .child(text(vcode_i18n::t!("rune.browser.engine.needsDownload", size = ENGINE_DOWNLOAD_MB)).font(UI_MED).color(p.text).truncate_fade())
                 .child(row().gap(8.0).center_y().child(dl_btn).children(ext_btn))
         }
         EngineStatus::Failed(failure) => {
             let retry_btn = failure.fault.retryable().then(|| {
                 el().key("browser-retry-btn")
                     .role("button")
-                    .label_static(opencode_i18n::t!("rune.browser.engine.retryDownload"))
+                    .label_static(vcode_i18n::t!("rune.browser.engine.retryDownload"))
                     .h(30.0)
                     .px(14.0)
                     .radius(6.0)
@@ -95,7 +95,7 @@ pub fn surface(s: &App, p: &Pal, tab_id: u64, scale: f32) -> Option<El> {
                     .hover(p.hover)
                     .hover_motion(INSTANT, INSTANT)
                     .on_press(|s: &mut App| s.start_browser_install())
-                    .child(text(opencode_i18n::t!("rune.home.noServer.retryShort")).font(UI_MED).color(p.text))
+                    .child(text(vcode_i18n::t!("rune.home.noServer.retryShort")).font(UI_MED).color(p.text))
             });
             let actions = (retry_btn.is_some() || ext_btn.is_some())
                 .then(|| row().gap(8.0).center_y().children(retry_btn).children(ext_btn));
@@ -180,7 +180,7 @@ pub fn surface(s: &App, p: &Pal, tab_id: u64, scale: f32) -> Option<El> {
 
 /// What failed, why, and what to do, in the app's language.
 pub fn fault_text(fault: &Fault) -> String {
-    use opencode_i18n::t;
+    use vcode_i18n::t;
     let mb = |b: &u64| b.div_ceil(1_000_000);
     match fault {
         Fault::NotPublished => t!("rune.browser.engine.fault.notPublished").to_owned(),
@@ -256,8 +256,8 @@ fn unsupported(p: &Pal, url: Option<El>, ext_btn: Option<El>) -> El {
         .padding(28.0)
         .gap(8.0)
         .child(icon(&ic::GLOBE, 22.0).color(p.icon_muted))
-        .child(text(opencode_i18n::t!("rune.browser.unsupported.title")).font(UI_MED).color(p.text).truncate_fade())
-        .child(text(opencode_i18n::t!("rune.browser.unsupported.description")).font(UI_SMALL).color(p.muted).wrap().align(rune::Align::Center).max_w(320.0))
+        .child(text(vcode_i18n::t!("rune.browser.unsupported.title")).font(UI_MED).color(p.text).truncate_fade())
+        .child(text(vcode_i18n::t!("rune.browser.unsupported.description")).font(UI_SMALL).color(p.muted).wrap().align(rune::Align::Center).max_w(320.0))
         .children(url.map(|u| u.mt(6.0)))
         .children(ext_btn.map(|b| b.mt(6.0)))
 }

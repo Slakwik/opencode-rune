@@ -8,9 +8,9 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_kernel::Slot;
-use opencode_kit::model::{Message, Part, Transcript};
-use opencode_plugin_spec as spec;
+use vcode_kernel::Slot;
+use vcode_kit::model::{Message, Part, Transcript};
+use vcode_plugin_spec as spec;
 use rune::Tx;
 use rune_luau::Data;
 use session_view::timeline::RowContent;
@@ -277,7 +277,7 @@ pub fn collect_turns(app: &App, sid: &str) -> Vec<TurnSummary> {
                     break;
                 }
                 flush(&mut cur, &mut out, false);
-                let ts = opencode_kit::model::user_created(id).unwrap_or(0) as f64;
+                let ts = vcode_kit::model::user_created(id).unwrap_or(0) as f64;
                 out.push(TurnSummary {
                     id: id.clone(),
                     message_id: id.clone(),

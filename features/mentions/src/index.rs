@@ -10,8 +10,8 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::SessionInfo;
-use opencode_search::file_rank::file_tab_path;
+use vcode_kit::model::SessionInfo;
+use vcode_search::file_rank::file_tab_path;
 
 use crate::fuzzysort::{self, Target, rank_session_title};
 use crate::wire::session_id_ok;

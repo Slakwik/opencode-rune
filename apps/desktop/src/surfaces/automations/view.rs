@@ -2,9 +2,9 @@
 //! (`packages/app/src/automations/{route.tsx,automations.css}`, `opencode#67373`):
 //! sidebar with header, ghost search, and status-grouped rows on the left; inspector on the right.
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::widgets::button;
+use vcode_i18n::t;
+use vcode_ui::palette::{Pal, kit};
+use vcode_ui::widgets::button;
 use rune::{Align, Color, El, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{ButtonVariant, ControlSize, IconButton, IconButtonVariant, Loader, TextInput};
 use rune_theme_opencode::icons as ic;

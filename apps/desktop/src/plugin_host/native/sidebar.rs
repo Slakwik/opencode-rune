@@ -5,7 +5,7 @@
 //! sits on are one preference every panel shares, as Desktop's `PanelSidebar`
 //! (`createPanelSidebar`, `review-panel-v2`), which ⌘\ toggles.
 
-use opencode_i18n::t;
+use vcode_i18n::t;
 use rune::{Align, Cursor, Drag, El, KeyEvent, Phase, PointerPress, PopupAnchor, Tx, col, el, row};
 use rune_luau::NodeArgs;
 
@@ -93,7 +93,7 @@ impl PanelSidebar {
     /// The preference kept across launches (Desktop's `Persist.global("review-panel-v2")`:
     /// `sidebarOpened`, `sidebarWidth` within its bounds, and `sidebarSide`).
     pub fn load() -> Self {
-        let v = crate::storage::json("opencode.global.dat", "review-panel-v2").unwrap_or_default();
+        let v = crate::storage::json("vcode.global.dat", "review-panel-v2").unwrap_or_default();
         Self {
             opened: v["sidebarOpened"].as_bool().unwrap_or(true),
             width: v["sidebarWidth"].as_f64().map(|w| (w as f32).clamp(MIN_W, MAX_W)),
@@ -107,7 +107,7 @@ impl PanelSidebar {
         // As the app's other preferences: a person's run, or a harness run that may write
         // (`--harness-writes` in a root of its own).
         if crate::attended() {
-            crate::storage::set_json("opencode.global.dat", "review-panel-v2", &serde_json::json!({ "sidebarOpened": self.opened, "sidebarWidth": self.width.unwrap_or(DEFAULT_W), "sidebarSide": self.side.name() }));
+            crate::storage::set_json("vcode.global.dat", "review-panel-v2", &serde_json::json!({ "sidebarOpened": self.opened, "sidebarWidth": self.width.unwrap_or(DEFAULT_W), "sidebarSide": self.side.name() }));
         }
     }
 
@@ -220,7 +220,7 @@ fn open_side_menu(s: &mut App, at: PointerPress, tx: &mut Tx) {
 }
 
 fn open_side_menu_at(s: &mut App, anchor: PopupAnchor, tx: &mut Tx) {
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
     let right = (s.workspace_panes.panel_sidebar.side == Side::End) != rtl;
     let edges = Menu::new(t!("ui.sessionReviewV2.sidebarPosition"))
         .item(Item::new("left", t!("ui.sessionReviewV2.sidebarPosition.left")).radio(!right))
@@ -366,7 +366,7 @@ fn handle(p: &crate::palette::Pal, width: f32, min: f32, max: f32, dragging: boo
             tx.instant();
             // The pointer's travel towards the panel's middle widens it: left to right from the
             // start edge, and the other way from the end edge or in a right-to-left layout.
-            let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+            let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
             let dx = if (at == Side::End) != rtl { -d.dx } else { d.dx };
             let event = match d.phase {
                 Phase::Down => ResizeEvent::Down { width },

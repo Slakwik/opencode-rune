@@ -12,8 +12,8 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kit::model::SessionInfo;
-use opencode_search::SearchArena;
+use vcode_kit::model::SessionInfo;
+use vcode_search::SearchArena;
 use rune::time::Instant;
 use rune::{Latest, Tx, Waker};
 
@@ -358,7 +358,7 @@ fn session_snapshot(host: &dyn SwitcherHost) -> Snapshot {
             });
             (crate::project_label(host, s), project)
         });
-        let title = if s.title.is_empty() { opencode_i18n::t!("rune.session.untitled") } else { s.title.as_str() };
+        let title = if s.title.is_empty() { vcode_i18n::t!("rune.session.untitled") } else { s.title.as_str() };
         text.push_str(title);
         text.push('\0');
         text.push_str(label);

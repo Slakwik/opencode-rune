@@ -1,13 +1,13 @@
-//! Desktop host adapter for `opencode-feature-review` (`features/review`).
+//! Desktop host adapter for `vcode-feature-review` (`features/review`).
 
-pub use opencode_feature_review::*;
+pub use vcode_feature_review::*;
 
 mod stories;
 
-use opencode_code_view::ExpandMode;
-use opencode_kernel::{Feature, KernelBuilder, Slot};
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
+use vcode_code_view::ExpandMode;
+use vcode_kernel::{Feature, KernelBuilder, Slot};
+use vcode_kit::client::Server;
+use vcode_kit::wire_error::WireError;
 use rune::time::Instant;
 use rune::Tx;
 use rune_kit::diff::DiffMode;

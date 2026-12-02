@@ -18,19 +18,19 @@ pub mod go_meter;
 mod host;
 pub mod hover;
 pub mod manage;
-pub use opencode_ui::provider_mark as mark;
+pub use vcode_ui::provider_mark as mark;
 pub mod menu;
 pub mod prefs;
 pub mod speed;
-pub use opencode_search::model_search as search;
+pub use vcode_search::model_search as search;
 pub mod view;
 pub mod workspace;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-pub use opencode_kit::model::{AttachmentInput, Model};
-use opencode_kit::model::ModelRef;
+pub use vcode_kit::model::{AttachmentInput, Model};
+use vcode_kit::model::ModelRef;
 use rune::TextEdit;
 use serde_json::Value;
 
@@ -61,7 +61,7 @@ pub enum ModelAction {
 
 impl ModelAction {
     pub fn label(self) -> &'static str {
-        match self { Self::Connect => opencode_i18n::t!("command.provider.connect"), Self::Manage => opencode_i18n::t!("dialog.model.manage") }
+        match self { Self::Connect => vcode_i18n::t!("command.provider.connect"), Self::Manage => vcode_i18n::t!("dialog.model.manage") }
     }
 }
 
@@ -73,11 +73,11 @@ impl Kind {
     /// Its trigger's and menu's name: Choose model, Choose agent, Choose model variant, Choose model speed.
     pub fn choose_label(self) -> &'static str {
         match self {
-            Self::Agent => opencode_i18n::t!("ui.promptInput.chooseAgent"),
-            Self::Model => opencode_i18n::t!("ui.promptInput.chooseModel"),
-            Self::Effort => opencode_i18n::t!("ui.promptInput.chooseVariant"),
-            Self::Speed => opencode_i18n::t!("ui.promptInput.chooseSpeed"),
-            Self::Project => opencode_i18n::t!("session.new.project.trigger.tooltip"),
+            Self::Agent => vcode_i18n::t!("ui.promptInput.chooseAgent"),
+            Self::Model => vcode_i18n::t!("ui.promptInput.chooseModel"),
+            Self::Effort => vcode_i18n::t!("ui.promptInput.chooseVariant"),
+            Self::Speed => vcode_i18n::t!("ui.promptInput.chooseSpeed"),
+            Self::Project => vcode_i18n::t!("session.new.project.trigger.tooltip"),
         }
     }
 }
@@ -228,7 +228,7 @@ pub struct Pickers {
 }
 
 fn wall_ms() -> i64 {
-    // session-view does not depend on opencode-platform; rune::time::SystemTime is wasm32-safe for model release age checks.
+    // session-view does not depend on vcode-platform; rune::time::SystemTime is wasm32-safe for model release age checks.
     #[allow(clippy::disallowed_methods)]
     rune::time::SystemTime::now().duration_since(rune::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
 }

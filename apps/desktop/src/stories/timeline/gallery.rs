@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use opencode_kit::model::{Assistant, Attachment, Message, Part, ToolStatus};
+use vcode_kit::model::{Assistant, Attachment, Message, Part, ToolStatus};
 use rune::{El, Key, KeyEvent, Mods, Play};
 use serde_json::json;
 

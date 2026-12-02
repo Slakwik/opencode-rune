@@ -6,10 +6,10 @@
 
 use std::path::{Path, PathBuf};
 
-use opencode_i18n::t;
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::{Route, ServerKey};
-use opencode_kit::wire_error::WireError;
+use vcode_i18n::t;
+use vcode_kit::model::SessionInfo;
+use vcode_kit::servers::{Route, ServerKey};
+use vcode_kit::wire_error::WireError;
 use rune::machine::{Attempt, Effects, Seq};
 use rune::{FileDialogOptions, Tx};
 use serde_json::{Value, json};

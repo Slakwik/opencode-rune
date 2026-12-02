@@ -12,7 +12,7 @@ use std::ops::ControlFlow;
 use std::sync::OnceLock;
 use std::sync::mpsc::Sender;
 
-use opencode_code_view::{CodeDocState, TraceHooks};
+use vcode_code_view::{CodeDocState, TraceHooks};
 use rune::time::Instant;
 use serde_json::{Value, json};
 
@@ -83,7 +83,7 @@ pub fn row(key: &str, n: u32) {
     });
 }
 
-/// Frame-trace hooks wired into [`opencode_code_view::CodeViewer::trace`].
+/// Frame-trace hooks wired into [`vcode_code_view::CodeViewer::trace`].
 pub fn hooks() -> TraceHooks {
     TraceHooks { on, view, row }
 }

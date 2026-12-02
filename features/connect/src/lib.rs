@@ -23,7 +23,7 @@ pub mod welcome;
 use rune::machine::Effects;
 use rune::{Key, KeyEvent, TextEdit, Tx};
 use serde_json::Value;
-use opencode_kit::model::Model;
+use vcode_kit::model::Model;
 
 pub use catalog::{
     CatalogRead, Catalogs, ProviderInfo, SyncAfter, integration_of, integrations, provider_infos, seed_catalogs, sync_catalogs,
@@ -33,13 +33,13 @@ pub use run::{ConnectJob, ConnectReply, ConnectRequest, apply_reply, execute_req
 
 use dialog::{Accounts, Dialog, Event, Provider, Step};
 
-/// Overlay stack identifier for the Connect provider dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the Connect provider dialog (`vcode_kernel::OverlayStack`).
 pub const OVERLAY_ID: &str = "dialog.connect";
-/// Overlay stack identifier for the ChatGPT plan welcome dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the ChatGPT plan welcome dialog (`vcode_kernel::OverlayStack`).
 pub const WELCOME_OVERLAY_ID: &str = "dialog.connect.welcome";
-/// Overlay stack identifier for the ChatGPT usage limit dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the ChatGPT usage limit dialog (`vcode_kernel::OverlayStack`).
 pub const USAGE_LIMIT_OVERLAY_ID: &str = "dialog.connect.usage-limit";
-/// Overlay stack identifier for the unpaid free-model picker (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the unpaid free-model picker (`vcode_kernel::OverlayStack`).
 pub const UNPAID_OVERLAY_ID: &str = "dialog.connect.unpaid";
 
 /// `providers/connect/remote.tsx::authServerName`. An HTTP connection on *any* loopback
@@ -289,7 +289,7 @@ impl Connect {
 
 /// Object-safe host boundary for the Connect provider dialog, ChatGPT plan welcome, integration
 /// catalogs, and server-wide picker catalog reads.
-pub trait ConnectHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait ConnectHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_kernel::AppOverlays {
     fn connect(&self) -> &Connect;
     fn connect_mut(&mut self) -> &mut Connect;
     fn catalogs(&self) -> &Catalogs;
@@ -320,7 +320,7 @@ pub trait ConnectHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + 
         ""
     }
 
-    /// Whether this window may mutate server state (defaults to [`opencode_kernel::AppEnv::is_live`]).
+    /// Whether this window may mutate server state (defaults to [`vcode_kernel::AppEnv::is_live`]).
     fn can_write(&self) -> bool {
         self.is_live()
     }

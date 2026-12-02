@@ -100,7 +100,7 @@ pub fn split(body: &str, streaming: bool) -> Option<Vec<Seg>> {
 
 /// Case folding as the interface's language searches (Turkish dotless i).
 fn folded() -> Case {
-    Case::Folded(rune_kit::search::Fold::for_language(opencode_i18n::locale().tag()))
+    Case::Folded(rune_kit::search::Fold::for_language(vcode_i18n::locale().tag()))
 }
 
 /// Matches of `query` in a reply's text as drawn, folded as the interface's language searches:

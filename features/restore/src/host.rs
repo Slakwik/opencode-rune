@@ -1,4 +1,4 @@
-//! Object-safe host boundary for `opencode-feature-restore`.
+//! Object-safe host boundary for `vcode-feature-restore`.
 //!
 //! Every restoration, persistence, draft-swapping, preview, offline-copy, timeline-place, and
 //! draft-undo entrypoint in this crate operates on non-generic `&dyn RestoreHost` /
@@ -7,21 +7,21 @@
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
-use opencode_kit::client::PathAttachment;
-use opencode_kit::model::{Attachment, PromptComment, Transcript};
-use opencode_servers::tabs::ClosedTab;
-use opencode_kit::servers::{ServerKey, TabKey};
-use opencode_storage::{FlushReason, Lookup, Storage};
+use vcode_kit::client::PathAttachment;
+use vcode_kit::model::{Attachment, PromptComment, Transcript};
+use vcode_servers::tabs::ClosedTab;
+use vcode_kit::servers::{ServerKey, TabKey};
+use vcode_storage::{FlushReason, Lookup, Storage};
 use rune::{TextEdit, Tx};
 use serde_json::{Map, Value};
-use opencode_runtime::composer_mode::Mode;
-use opencode_ui::scroller::Place;
+use vcode_runtime::composer_mode::Mode;
+use vcode_ui::scroller::Place;
 
 use crate::{ContextFile, OrganizeState, Restore, RestoreRoute, RestoreTab, StorageNotice, places};
 
 /// Object-safe host boundary for window restoration, composer draft parking and blob persistence,
 /// timeline places, boot previews, offline transcript copies, and draft undo history.
-pub trait RestoreHost: opencode_kernel::AppEnv {
+pub trait RestoreHost: vcode_kernel::AppEnv {
     // ── Feature state ───────────────────────────────────────────────────────────────────────────
 
     /// Per-window restoration state (tracked read).
@@ -29,7 +29,7 @@ pub trait RestoreHost: opencode_kernel::AppEnv {
     /// Per-window restoration state (tracked write — callers only invoke when mutating).
     fn restore_mut(&mut self) -> &mut Restore;
 
-    /// Timeline places persistence state (stored in `opencode_kernel::StateSlots` in desktop).
+    /// Timeline places persistence state (stored in `vcode_kernel::StateSlots` in desktop).
     fn kept_places(&self) -> &places::Kept;
     /// Mutable timeline places persistence state.
     fn kept_places_mut(&mut self) -> &mut places::Kept;
@@ -295,7 +295,7 @@ pub trait RestoreHost: opencode_kernel::AppEnv {
     fn storage_delete(&mut self, _namespace: &str, _key: &str) {}
     /// Updates a shared JSON object `(namespace, key)` in place and persists only if changed.
     fn storage_update_json(&mut self, _namespace: &str, _key: &str, _edit: &mut dyn FnMut(&mut Map<String, Value>)) {}
-    /// Returns every row in window `window_id`'s namespace (`opencode.window.<id>.dat`).
+    /// Returns every row in window `window_id`'s namespace (`vcode.window.<id>.dat`).
     fn storage_window_rows(&self, _window_id: &str) -> BTreeMap<String, Arc<str>> { BTreeMap::new() }
     /// Looks up a document by key (drafts, undo histories).
     fn storage_doc(&self, _key: &str) -> Lookup { Lookup::Ready(None) }

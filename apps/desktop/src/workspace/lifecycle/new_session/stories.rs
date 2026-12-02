@@ -1,7 +1,7 @@
 //! Composer › New session: the new-session page with a prompt typed, sent 0.6 s in. The page
 //! switches at once to the new session, the prompt rising into place with Working under it,
 //! and the reply streams in. R replays, S sends now, F fails the start and goes back.
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 use rune::{El, Play, Tx};
 
 use crate::palette::Pal;
@@ -33,7 +33,7 @@ fn fail(s: &mut App, tx: &mut Tx) {
     let directory = s.draft_dir().to_owned();
     s.queue.starts.starts.insert(id.clone(), super::Start::Creating { directory, draft: None, created: false, held: Some(super::Held { id: prompt.clone() }), reconcile: super::Reconcile::Idle, due: f64::INFINITY });
     s.unsent.note(crate::send_failed::Sent::new(&id, &prompt, crate::prompt_history::Entry::of(&rune::TextEdit::new(&text)), vec![], vec![], false));
-    s.start_failed(&id, &prompt, &opencode_kit::wire_error::WireError::new("POST", "/api/session", opencode_kit::wire_error::WireKind::Unreachable("Connection refused".into())), tx);
+    s.start_failed(&id, &prompt, &vcode_kit::wire_error::WireError::new("POST", "/api/session", vcode_kit::wire_error::WireKind::Unreachable("Connection refused".into())), tx);
 }
 
 fn view(s: &App, p: &Pal) -> El {
@@ -57,8 +57,8 @@ fn start_scene(s: &mut App, worktree: bool) {
         _ => String::new(),
     };
     let (id, prompt) = ("ses_zzzzstartscene".to_owned(), "msg_zzzzstartscene".to_owned());
-    s.sessions.insert(0, opencode_kit::model::SessionInfo { id: id.clone(), directory: directory.clone(), ..Default::default() });
-    s.transcripts.insert(id.clone(), opencode_kit::model::Transcript { session: id.clone(), messages: vec![Message::User { id: prompt.clone(), text: TEXT.into() }] });
+    s.sessions.insert(0, vcode_kit::model::SessionInfo { id: id.clone(), directory: directory.clone(), ..Default::default() });
+    s.transcripts.insert(id.clone(), vcode_kit::model::Transcript { session: id.clone(), messages: vec![Message::User { id: prompt.clone(), text: TEXT.into() }] });
     *s.route = Route::here(id.clone());
     let start = if worktree {
         super::Start::Worktree { attempt: rune::machine::Attempt(1), draft: None, project_directory: directory, held: super::Held { id: prompt.clone() }, due: f64::INFINITY }

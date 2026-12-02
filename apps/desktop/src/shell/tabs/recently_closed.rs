@@ -22,7 +22,7 @@ pub fn open(s: &mut App, at: impl Into<PopupAnchor>, tx: &mut Tx) {
     tx.instant();
     popup::open_searchable(
         s,
-        opencode_i18n::t!("session.tabs.closed.search"),
+        vcode_i18n::t!("session.tabs.closed.search"),
         menu,
         at,
         tx,
@@ -74,15 +74,15 @@ fn menu(s: &App, query: &str) -> Menu {
     recent.sort_by(|a, b| s.recent_page.active_ms(b).cmp(&s.recent_page.active_ms(a)).then_with(|| a.id.cmp(&b.id)));
     let recent: Vec<Item> = recent.into_iter().take(LIMIT - closed.len()).map(|i| row("recent", &i.id, &i.title, &i.directory)).collect();
     let none = closed.is_empty() && recent.is_empty();
-    let mut menu = Menu::new(opencode_i18n::t!("home.recentlyClosed")).width(WIDTH).rows_before_scroll(13.5);
+    let mut menu = Menu::new(vcode_i18n::t!("home.recentlyClosed")).width(WIDTH).rows_before_scroll(13.5);
     if !closed.is_empty() {
-        menu = menu.group(opencode_i18n::t!("home.recentlyClosed")).items(closed);
+        menu = menu.group(vcode_i18n::t!("home.recentlyClosed")).items(closed);
     }
     if !recent.is_empty() {
-        menu = menu.group(opencode_i18n::t!("palette.group.recentSessions")).items(recent);
+        menu = menu.group(vcode_i18n::t!("palette.group.recentSessions")).items(recent);
     }
     if none {
-        let empty = if query.is_empty() { opencode_i18n::t!("session.tabs.closed.empty") } else { opencode_i18n::t!("session.search.noResults") };
+        let empty = if query.is_empty() { vcode_i18n::t!("session.tabs.closed.empty") } else { vcode_i18n::t!("session.search.noResults") };
         menu = menu.item(Item::new("empty", empty).enabled(false));
     }
     menu

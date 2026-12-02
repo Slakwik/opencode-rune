@@ -1,16 +1,16 @@
 [package]
-name = "opencode-feature-panels"
+name = "vcode-feature-panels"
 version = "0.0.1"
-description = "Session side, split, and bottom panel strip, drag/resize/closing state machines, launchers, menus, and persistence for OpenCode (Rune)"
+description = "Session side, split, and bottom panel strip, drag/resize/closing state machines, launchers, menus, and persistence for vcode"
 edition = "2024"
 license.workspace = true
 publish = false
 
 [dependencies]
-opencode-i18n = { path = "../../crates/opencode-i18n" }
-opencode-kernel = { path = "../../crates/opencode-kernel" }
-opencode-runtime = { path = "../../crates/opencode-runtime" }
-opencode-ui = { path = "../../crates/opencode-ui" }
+vcode-i18n = { path = "../../crates/vcode-i18n" }
+vcode-kernel = { path = "../../crates/vcode-kernel" }
+vcode-runtime = { path = "../../crates/vcode-runtime" }
+vcode-ui = { path = "../../crates/vcode-ui" }
 rune.workspace = true
 rune-knobs.workspace = true
 rune-theme-opencode.workspace = true

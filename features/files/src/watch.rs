@@ -10,7 +10,7 @@
 
 use std::collections::BTreeSet;
 
-use opencode_search::query::percent_encode;
+use vcode_search::query::percent_encode;
 use serde_json::json;
 
 use crate::{FilesHost, TreeLoadEvent, TreeRefresh, TreeRefreshEvent};
@@ -141,7 +141,7 @@ fn tool_may_mutate_files(data: &serde_json::Value) -> bool {
 }
 
 fn same_directory(a: &str, b: &str) -> bool {
-    opencode_kit::path::contains(a, b) && opencode_kit::path::contains(b, a)
+    vcode_kit::path::contains(a, b) && vcode_kit::path::contains(b, a)
 }
 
 /// Refreshes (if visible) or marks stale (if hidden) every ready workspace tree matching

@@ -1,3 +1,3 @@
-//! Re-export of `opencode_code_view::data::delimited`.
+//! Re-export of `vcode_code_view::data::delimited`.
 
-pub use opencode_code_view::data::delimited::*;
+pub use vcode_code_view::data::delimited::*;

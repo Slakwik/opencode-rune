@@ -2,7 +2,7 @@
 //! Desktop keeps them (`shell/tabs/schema.ts`): each tab carries its server, so a window mixes
 //! sessions of the app's own server, servers added by address and plugins' servers. The list,
 //! the saved titles and the closed tabs live in the window's own rows (`windows::store`,
-//! `opencode.window.<id>.dat`'s `tabs`, `tabs.info` and `tabs.closed`), never on a server.
+//! `vcode.window.<id>.dat`'s `tabs`, `tabs.info` and `tabs.closed`), never on a server.
 //!
 //! A fresh profile's first window reads Desktop's list after its first frame (read-only, in
 //! process) so the two show the same tabs; without Desktop it starts with none.
@@ -17,8 +17,8 @@ pub mod pins;
 pub mod recently_closed;
 pub mod sections;
 
-use opencode_servers::tabs as doc;
-use opencode_kit::servers::{ServerKey, TabKey};
+use vcode_servers::tabs as doc;
+use vcode_kit::servers::{ServerKey, TabKey};
 
 use crate::Route;
 
@@ -96,8 +96,8 @@ impl Tab {
     }
 
     /// Pure-data descriptor shared with feature crates (`projects`, `session-menu`).
-    pub fn summary(&self) -> opencode_runtime::TabSummary {
-        opencode_runtime::TabSummary {
+    pub fn summary(&self) -> vcode_runtime::TabSummary {
+        vcode_runtime::TabSummary {
             uid: self.uid(),
             id: self.id.clone(),
             directory: self.directory.clone(),
@@ -138,7 +138,7 @@ fn fnv(text: &str) -> u32 {
 /// a missing or timestamped fallback title does (`sessionTabTitle`).
 pub fn tab_title(title: &str) -> String {
     let fallback = ["New session - ", "Child session - "].iter().any(|p| title.strip_prefix(p).is_some_and(is_iso_stamp));
-    if title.is_empty() || fallback { opencode_i18n::t!("session.tab.session").into() } else { title.to_owned() }
+    if title.is_empty() || fallback { vcode_i18n::t!("session.tab.session").into() } else { title.to_owned() }
 }
 
 /// `2026-07-11T09:20:00.000Z`, as JavaScript's `toISOString` writes it.
@@ -157,7 +157,7 @@ fn is_iso_stamp(s: &str) -> bool {
 
 /// A fresh draft id, unique as a session id is (Desktop uses a UUID).
 pub fn draft_id() -> String {
-    let id = opencode_kit::client::session_id();
+    let id = vcode_kit::client::session_id();
     format!("draft_{}", id.strip_prefix("ses_").unwrap_or(&id))
 }
 
@@ -302,8 +302,8 @@ impl Closed {
     }
 }
 
-/// The app-wide keys (Desktop's `opencode.global.dat`).
-const GLOBAL: &str = "opencode.global.dat";
+/// The app-wide keys (Desktop's `vcode.global.dat`).
+const GLOBAL: &str = "vcode.global.dat";
 
 /// The saved UI zoom (1.0 is 100%), Desktop's global `zoom`.
 pub fn load_zoom() -> Option<f32> {
@@ -335,7 +335,7 @@ pub fn load_projects_for_key(key: &ServerKey, server_base: &str) -> Option<Vec<S
             }
             // Legacy address-keyed fallback for non-sidecar servers: never read sidecar's "local".
             let fallback = ServerKey::new(server_base).scope();
-            (fallback.as_str() != opencode_kit::servers::ServerScope::LOCAL && fallback != primary)
+            (fallback.as_str() != vcode_kit::servers::ServerScope::LOCAL && fallback != primary)
                 .then(|| v["usedProjectIDs"].get(fallback.as_str()))
                 .flatten()
         })?
@@ -346,18 +346,18 @@ pub fn load_projects_for_key(key: &ServerKey, server_base: &str) -> Option<Vec<S
 /// The scope Desktop keys a server's projects by (`ServerKey::scope`): the app's own server's
 /// is `local`.
 fn scope(server: &str) -> String {
-    let key = if crate::servers::runtime::own_server().is_some_and(|s| s.base == server) || server == opencode_kit::client::DEFAULT_SERVER { ServerKey::sidecar() } else { ServerKey::new(server) };
+    let key = if crate::servers::runtime::own_server().is_some_and(|s| s.base == server) || server == vcode_kit::client::DEFAULT_SERVER { ServerKey::sidecar() } else { ServerKey::new(server) };
     key.scope().to_string()
 }
 
 /// Desktop's tabs for its own sidecar server (the local `:4096` service) from the window it
 /// wrote last, read once into a fresh profile's first window after the first frame. Read-only
-/// and in process (`opencode_storage::native::seed`): the newest of Desktop's databases (its
+/// and in process (`vcode_storage::native::seed`): the newest of Desktop's databases (its
 /// production, Beta and Dev builds).
 pub fn from_beta() -> Option<Vec<Tab>> {
-    let (tabs, info) = opencode_storage::desktop_recent_tabs(&crate::dirs::official())?;
+    let (tabs, info) = vcode_storage::desktop_recent_tabs(&crate::dirs::official())?;
     // Desktop's rows are already in the mixed-server shape; its own sidecar's tabs are this app's.
-    let beta = opencode_servers::migration::window::from_beta(&tabs, &info);
+    let beta = vcode_servers::migration::window::from_beta(&tabs, &info);
     let list = beta.tabs.iter().flatten().filter(|t| matches!(t, doc::Tab::Session(s) if s.server.is_sidecar())).map(|t| Tab::from_doc(t, beta.info(&t.key()))).collect();
     Some(list)
 }

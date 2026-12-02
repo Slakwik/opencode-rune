@@ -1,4 +1,4 @@
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 
 use crate::{App, Route};
 
@@ -89,7 +89,7 @@ rune_register::register!(SCENE_LIST: Scene = [
         let dir = (*s.default_dir).clone();
         for (k, title) in [(1, "Audit timeline motion"), (2, "Check scroll anchoring")] {
             let id = format!("ses_busy_sub_{k}");
-            s.sessions.push(opencode_kit::model::SessionInfo {
+            s.sessions.push(vcode_kit::model::SessionInfo {
                 id: id.clone(),
                 title: title.into(),
                 directory: dir.clone(),
@@ -109,7 +109,7 @@ rune_register::register!(SCENE_LIST: Scene = [
         let dir = (*s.default_dir).clone();
         for (k, title) in [(1, "Audit timeline motion"), (2, "Check scroll anchoring")] {
             let id = format!("ses_waiting_sub_{k}");
-            s.sessions.push(opencode_kit::model::SessionInfo { id: id.clone(), title: title.into(), directory: dir.clone(), parent: Some(parent.clone()), updated: *s.now_ms - (k as i64) * 1000, ..Default::default() });
+            s.sessions.push(vcode_kit::model::SessionInfo { id: id.clone(), title: title.into(), directory: dir.clone(), parent: Some(parent.clone()), updated: *s.now_ms - (k as i64) * 1000, ..Default::default() });
             s.running.insert(id);
         }
     }),

@@ -14,9 +14,9 @@ pub struct StartInputs {
     pub harness_writes: bool,
     /// True when the run explicitly opts in to running the updater under a scratch root or
     /// harness window:
-    /// - Debug builds: `OPENCODE_RUNE_UPDATE_FEED` (or legacy `OPENCODE_RUNE_RELEASE_URL` on
+    /// - Debug builds: `VCODE_UPDATE_FEED` (or legacy `VCODE_RELEASE_URL` on
     ///   macOS/Linux), which updater loopback proofs already set;
-    /// - Any build (including signed release/dev builds): `OPENCODE_RUNE_ALLOW_HARNESS_UPDATES=1`.
+    /// - Any build (including signed release/dev builds): `VCODE_ALLOW_HARNESS_UPDATES=1`.
     pub opt_in: bool,
 }
 
@@ -71,9 +71,9 @@ fn non_empty(v: Option<&str>) -> Option<&str> {
 /// Pure helper evaluating whether the environment explicitly opts in to running the updater inside
 /// a scratch-root / harness window.
 ///
-/// - `OPENCODE_RUNE_ALLOW_HARNESS_UPDATES=1` opts in on any build (debug or signed release/dev),
+/// - `VCODE_ALLOW_HARNESS_UPDATES=1` opts in on any build (debug or signed release/dev),
 ///   without altering feed URLs or signature verification.
-/// - `OPENCODE_RUNE_UPDATE_FEED` (and `OPENCODE_RUNE_RELEASE_URL` on macOS/Linux) opt in only on
+/// - `VCODE_UPDATE_FEED` (and `VCODE_RELEASE_URL` on macOS/Linux) opt in only on
 ///   debug builds, matching `feed::debug_feed` / `feed::debug_release_url`.
 pub fn opt_in_active(
     debug_assertions: bool,

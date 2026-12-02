@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 use std::ops::Range;
 
-use opencode_kit::model::{self, InboxItem, Message, Transcript};
+use vcode_kit::model::{self, InboxItem, Message, Transcript};
 
 use super::{RowContent, RowSpec, delivery, dividers, entries, interrupted, prompt_images, prompts_join, rhythm, turn_rows};
 use crate::TimelineHost;
@@ -283,7 +283,7 @@ pub(super) fn project<S: TimelineHost>(s: &S, t: &Transcript, inp: &Inputs, rang
     let notices: Vec<RowSpec> = match s.inbox_for(&t.session) {
         Some(i) if inp.revert.is_none() => i.waiting_notices().filter(|n| notice_placement(n, detail) != Placement::Hidden)
             .map(|n| {
-                let subagent = matches!(n.kind, opencode_kit::model::NoticeKind::Finished(ref f) if f.subagent);
+                let subagent = matches!(n.kind, vcode_kit::model::NoticeKind::Finished(ref f) if f.subagent);
                 RowSpec { key: turns::notice_row_key(n, detail), content: RowContent::PendingNotice(n.id.clone(), subagent, rhythm::NOTICE_PT), streaming: false, under: 0.0, divider: None }
             })
             .collect(),

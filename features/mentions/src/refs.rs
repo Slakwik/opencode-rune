@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use opencode_kit::client::Request;
-use opencode_kit::mention::SessionRef;
+use vcode_kit::client::Request;
+use vcode_kit::mention::SessionRef;
 use rune::{Icon, PointerPress, Tx};
 
 use crate::{MentionsHost, title_of};
@@ -86,14 +86,14 @@ pub fn open_session_chip_menu(host: &mut dyn MentionsHost, id: &str, press: Poin
         .map(str::to_owned);
     let mut items = Vec::with_capacity(3);
     if !is_current {
-        items.push(ContextMenuItem { id: OPEN_SESSION, label: opencode_i18n::t!("session.reference.open"), icon: None });
+        items.push(ContextMenuItem { id: OPEN_SESSION, label: vcode_i18n::t!("session.reference.open"), icon: None });
     }
-    items.push(ContextMenuItem { id: COPY_ID, label: opencode_i18n::t!("command.session.copyID"), icon: None });
+    items.push(ContextMenuItem { id: COPY_ID, label: vcode_i18n::t!("command.session.copyID"), icon: None });
     if title.is_some() {
-        items.push(ContextMenuItem { id: COPY_TITLE, label: opencode_i18n::t!("session.reference.copyTitle"), icon: None });
+        items.push(ContextMenuItem { id: COPY_TITLE, label: vcode_i18n::t!("session.reference.copyTitle"), icon: None });
     }
     let spec = ContextMenuSpec {
-        label: opencode_i18n::t!("ui.message.moreActions"),
+        label: vcode_i18n::t!("ui.message.moreActions"),
         min_width: 160.0,
         items,
     };
@@ -107,12 +107,12 @@ pub fn open_session_chip_menu(host: &mut dyn MentionsHost, id: &str, press: Poin
             Some(OPEN_SESSION) => crate::open_mentioned(host, &id, tx),
             Some(COPY_ID) => {
                 tx.copy(id.clone());
-                host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), id);
+                host.toast_succeed(vcode_i18n::t!("common.copied").to_owned(), id);
             }
             Some(COPY_TITLE) => {
                 if let Some(title) = title {
                     tx.copy(title.clone());
-                    host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), title);
+                    host.toast_succeed(vcode_i18n::t!("common.copied").to_owned(), title);
                 }
             }
             _ => {}

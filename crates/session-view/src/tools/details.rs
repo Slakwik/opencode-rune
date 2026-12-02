@@ -2,7 +2,7 @@
 //! as JavaScript, over its result (coloured as JSON when it is JSON) or its error (numbered
 //! too, in the danger colour), each with a copy button. Escape or a click outside closes it.
 
-use opencode_kit::model::{Message, Part, ToolStatus};
+use vcode_kit::model::{Message, Part, ToolStatus};
 use rune::{Cx, El, Transition, Tx, col, el, icon, row, text};
 
 use super::Call;
@@ -56,13 +56,13 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
     };
     let digits = lines(&d.code).max(under).to_string().len();
     let mut sections = col().key("execute-details").w_full().gap(16.0).px(16.0).pb(16.0);
-    sections = sections.child(section(s, p, &d.id, "code", opencode_i18n::t!("ui.tool.execute.code"), &d.code, opencode_i18n::t!("ui.tool.execute.copyCode"), super::diff::code(p, &d.code, Some("js"), digits, None)));
+    sections = sections.child(section(s, p, &d.id, "code", vcode_i18n::t!("ui.tool.execute.code"), &d.code, vcode_i18n::t!("ui.tool.execute.copyCode"), super::diff::code(p, &d.code, Some("js"), digits, None)));
     match &d.error {
         Some(e) => {
             // The error is a numbered text file like the code, its lines in the danger colour
             // (`data-tone="danger"`, `--opencode-diffs-fg`; opencode#66295).
             let view = super::diff::code(p, e, None, digits, Some(p.danger));
-            sections = sections.child(section(s, p, &d.id, "error", opencode_i18n::t!("ui.tool.execute.error"), e, opencode_i18n::t!("ui.toolErrorCard.copyError"), view));
+            sections = sections.child(section(s, p, &d.id, "error", vcode_i18n::t!("ui.tool.execute.error"), e, vcode_i18n::t!("ui.toolErrorCard.copyError"), view));
         }
         None if !shown_out.is_empty() => {
             let view = if large_out {
@@ -70,14 +70,14 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
             } else {
                 super::diff::code(p, shown_out, out_is_json.then_some("json"), digits, None)
             };
-            sections = sections.child(section(s, p, &d.id, "output", opencode_i18n::t!("ui.tool.execute.output"), shown_out, opencode_i18n::t!("ui.tool.execute.copyOutput"), view));
+            sections = sections.child(section(s, p, &d.id, "output", vcode_i18n::t!("ui.tool.execute.output"), shown_out, vcode_i18n::t!("ui.tool.execute.copyOutput"), view));
         }
         None => {}
     }
     let status = match (&d.error, &d.status) {
-        (Some(_), _) => opencode_i18n::t!("ui.toolErrorCard.failed"),
-        (None, ToolStatus::Running | ToolStatus::Pending) => opencode_i18n::t!("ui.tool.execute.running"),
-        _ => opencode_i18n::t!("ui.tool.execute.completed"),
+        (Some(_), _) => vcode_i18n::t!("ui.toolErrorCard.failed"),
+        (None, ToolStatus::Running | ToolStatus::Pending) => vcode_i18n::t!("ui.tool.execute.running"),
+        _ => vcode_i18n::t!("ui.tool.execute.completed"),
     };
     let header = row()
         .key("header")
@@ -85,7 +85,7 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
         .padding(16.0)
         .gap(8.0)
         .center_y()
-        .child(text(opencode_i18n::t!("ui.tool.execute")).key("title").font(rune::TextStyle::new(15.0, 530.0).lh(20.0).tracking(-0.13)).color(p.text))
+        .child(text(vcode_i18n::t!("ui.tool.execute")).key("title").font(rune::TextStyle::new(15.0, 530.0).lh(20.0).tracking(-0.13)).color(p.text))
         // The status is a `Badge`, danger for a failed run; the call count is gone (opencode#66295).
         .child(crate::activity::tag(p, status, d.error.is_some()))
         .child(el().grow(1.0))
@@ -93,7 +93,7 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
             row()
                 .key("close")
                 .role("button")
-                .label_static(opencode_i18n::t!("ui.common.close"))
+                .label_static(vcode_i18n::t!("ui.common.close"))
                 .size(20.0, 20.0)
                 .center()
                 .radius(4.0)
@@ -108,7 +108,7 @@ pub fn overlay<S: TimelineHost>(s: &S, p: &Pal, cx: &Cx<S>) -> Vec<El> {
     let dialog = col()
         .key("execute-dialog")
         .role("dialog")
-        .label_static(opencode_i18n::t!("ui.tool.execute"))
+        .label_static(vcode_i18n::t!("ui.tool.execute"))
         .w(w)
         .max_h(size.height(win_h))
         // Large dialogs sit on bg-base with 12 pt corners (`dialog.css`).
@@ -153,7 +153,7 @@ fn format_execute_output(output: &str) -> (String, bool) {
 
 /// Whether parent `execute` call `id` has finished streaming non-empty code (`canViewExecuteCode`,
 /// `packages/session-ui/src/timeline-next/tools/script.tsx:52-56`, `opencode#67515`).
-pub(super) fn can_view_code(t: &opencode_kit::model::Transcript, id: &str) -> bool {
+pub(super) fn can_view_code(t: &vcode_kit::model::Transcript, id: &str) -> bool {
     t.messages.iter().any(|m| match m {
         Message::Assistant(a) => a.parts.iter().any(|part| match part {
             Part::Tool { id: i, name, status, input, .. } if i == id && name == "execute" => {
@@ -166,7 +166,7 @@ pub(super) fn can_view_code(t: &opencode_kit::model::Transcript, id: &str) -> bo
 }
 
 /// Call `id` of the transcript, as the dialog shows it.
-fn find(t: &opencode_kit::model::Transcript, id: &str) -> Option<Details> {
+fn find(t: &vcode_kit::model::Transcript, id: &str) -> Option<Details> {
     t.messages.iter().find_map(|m| match m {
         Message::Assistant(a) => a.parts.iter().find_map(|part| match part {
             Part::Tool { id: i, name, status, input, metadata, .. } if i == id => {
@@ -193,7 +193,7 @@ fn find(t: &opencode_kit::model::Transcript, id: &str) -> Option<Details> {
 fn section<S: TimelineHost>(s: &S, p: &Pal, id: &str, part: &str, label: &'static str, copy: &str, copy_label: &'static str, source: El) -> El {
     let copy_key = format!("copy-execute-{id}-{part}");
     let done = crate::copied::is_copied(s, &copy_key);
-    let tip = if done { opencode_i18n::t!("ui.message.copied") } else { copy_label };
+    let tip = if done { vcode_i18n::t!("ui.message.copied") } else { copy_label };
     let copied = copy.to_owned();
     let button = row()
         .key("copy")

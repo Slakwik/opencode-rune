@@ -259,7 +259,7 @@ pub(super) fn with_ui_trampoline<R>(
                     })
                 })?;
 
-                let wrapped_tbl: Table = opencode_plugin_runtime::chunk::load(lua, WRAP_UI_LUA)
+                let wrapped_tbl: Table = vcode_plugin_runtime::chunk::load(lua, WRAP_UI_LUA)
                     .set_name("=aux_windows.trampoline")
                     .call((ui.clone(), dispatch, wrap_row))?;
                 let mut built = Vec::new();

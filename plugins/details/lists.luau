@@ -3,7 +3,7 @@
 -- and switches, its plugins and its skills, each read from the server when the popover opens,
 -- and the footer under each: the setup row, the configuration file, Manage MCP servers.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local machine = require("./machine")
 local mcp = require("./mcp")
 

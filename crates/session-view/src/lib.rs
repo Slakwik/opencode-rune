@@ -1,15 +1,15 @@
 //! Shared OpenCode session timeline (`p255`).
 //!
-//! Renders an [`opencode_kit::model::Transcript`] in a virtualized, bottom-following timeline with
+//! Renders an [`vcode_kit::model::Transcript`] in a virtualized, bottom-following timeline with
 //! user bubbles (long-prompt folding, `@` mention badges, quote cards, images, hover copy),
 //! assistant turns (Markdown, `genui`, Mermaid diagrams, reasoning, folded tool groups, subagent
 //! cards, question rows, inline images, turn errors/retries, compactions, notices, streamed line
 //! reveal, Working/Copy/Interrupted tail), linear bottom fade, two-layer live overlay scroll bar,
-//! and "Jump to latest", with no OpenCode (Rune)-only shell or side-panel assumptions inside.
+//! and "Jump to latest", with no vcode-only shell or side-panel assumptions inside.
 
-pub use opencode_runtime::detail;
-pub use opencode_ui::keymap::base as keymap;
-pub use opencode_ui::{dialog, focus, odometer, palette, scroller, sheet, themes};
+pub use vcode_runtime::detail;
+pub use vcode_ui::keymap::base as keymap;
+pub use vcode_ui::{dialog, focus, odometer, palette, scroller, sheet, themes};
 
 pub mod activity;
 pub mod agent_start;
@@ -54,8 +54,8 @@ pub mod working;
 
 use std::ops::Range;
 
-use opencode_kit::client::Request;
-use opencode_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
+use vcode_kit::client::Request;
+use vcode_kit::model::{Inbox, InboxItem, ModelRef, ToolStatus, Transcript};
 use rune::{Cx, El, ScrollPos, SelectionChange, TextHighlight, Tx, Waker};
 use rune_knobs::Knobs;
 
@@ -156,7 +156,7 @@ pub trait TimelineHost: Sized + 'static {
         let Some(raw) = tools::raw_output(self, session, id) else { return };
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let options = rune::FileDialogOptions { title: opencode_i18n::t!("rune.scale.save").into(), file_name: Some("output.txt".into()), ..Default::default() };
+            let options = rune::FileDialogOptions { title: vcode_i18n::t!("rune.scale.save").into(), file_name: Some("output.txt".into()), ..Default::default() };
             tx.save_file(options, move |s: &mut Self, answer, _| match answer {
                 Ok(Some(path)) => {
                     let report = s.output_save_reporter();
@@ -180,7 +180,7 @@ pub trait TimelineHost: Sized + 'static {
         #[cfg(target_arch = "wasm32")]
         {
             let _ = tx;
-            if let Err(e) = opencode_kit::client::save_download("output.txt", &raw) { self.output_save_failed(e); }
+            if let Err(e) = vcode_kit::client::save_download("output.txt", &raw) { self.output_save_failed(e); }
         }
     }
 
@@ -190,7 +190,7 @@ pub trait TimelineHost: Sized + 'static {
         None
     }
     /// Hosts with a local outbox can exclude undelivered bubbles from run status.
-    fn timeline_busy(&self, transcript: &opencode_kit::model::Transcript) -> bool { transcript.busy() }
+    fn timeline_busy(&self, transcript: &vcode_kit::model::Transcript) -> bool { transcript.busy() }
 
     fn is_session_live(&self, session: &str) -> bool {
         Self::with_transcript(self, session, Transcript::busy).unwrap_or(false)
@@ -471,7 +471,7 @@ pub trait TimelineHost: Sized + 'static {
         item.text.clone()
     }
     /// What sits beside the status line in a turn's lane, 8 after its words and centred on it
-    /// (OpenCode (Rune)'s "Move to background" hint).
+    /// (vcode's "Move to background" hint).
     fn turn_tail_extra(&self, _p: &palette::Pal, _session: &str, _lane: bool) -> Option<El> {
         None
     }

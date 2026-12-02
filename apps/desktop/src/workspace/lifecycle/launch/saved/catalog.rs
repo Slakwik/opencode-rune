@@ -20,13 +20,13 @@
 //! Written with the saved session list (`saved_list`): when the first reads land and as a
 //! window hides, closes or quits.
 
-use opencode_kit::model::ModelRef;
+use vcode_kit::model::ModelRef;
 use serde_json::{Value, json};
 
 use crate::App;
 
 /// Desktop's global storage name: what every window shares, all of it in the boot record.
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "rune.launch.catalog";
 const VERSION: u64 = 1;
 /// More models than a window's tabs run with.
@@ -74,7 +74,7 @@ pub(crate) fn save(s: &App) {
     let mut agents: Vec<&String> = pickers.agent_models.keys().collect();
     agents.sort();
     agents.into_iter().filter_map(|a| pickers.agent_models.get(a)).cloned().for_each(&mut want);
-    let paid = |m: &opencode_kit::model::Model| pickers.paid.contains(&m.key);
+    let paid = |m: &vcode_kit::model::Model| pickers.paid.contains(&m.key);
     let models: Vec<Value> = wanted
         .iter()
         .take(MODELS)

@@ -8,9 +8,9 @@
 
 use std::sync::mpsc::Receiver;
 
-use opencode_kernel::Slot;
-use opencode_kit::browser_rpc::CONTROL_EVENT;
-use opencode_kit::client::Incoming;
+use vcode_kernel::Slot;
+use vcode_kit::browser_rpc::CONTROL_EVENT;
+use vcode_kit::client::Incoming;
 
 use crate::App;
 use crate::windows::peer;

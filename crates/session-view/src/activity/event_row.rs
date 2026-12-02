@@ -35,7 +35,7 @@ pub fn view<S: TimelineHost>(
         if k > 0 {
             words = words.child(text("\u{00b7}").key(format!("sep-{k}")).font(UI).color(p.muted));
         }
-        let detail = opencode_i18n::plural!("ui.timeline.event.shells", b.count);
+        let detail = vcode_i18n::plural!("ui.timeline.event.shells", b.count);
         let verb = events::verb_word(b.verb);
         label.push(format!("{verb} {detail}"));
         // A bucket whose every shell failed takes the cross, so "Ran 2 shells" never ticks.
@@ -48,10 +48,10 @@ pub fn view<S: TimelineHost>(
     // Failures keep their count in words, in the danger colour; where every one failed it says
     // so without counting them again.
     if failed > 0 {
-        let words_failed = if failed == events.len() { opencode_i18n::t!("ui.timeline.event.allFailed").to_owned() } else { opencode_i18n::t!("ui.timeline.event.failed", count = failed) };
+        let words_failed = if failed == events.len() { vcode_i18n::t!("ui.timeline.event.allFailed").to_owned() } else { vcode_i18n::t!("ui.timeline.event.failed", count = failed) };
         label.push(words_failed.clone());
         words = words.child(row().key("failed").gap(5.0).ml(4.0).center_y()
-            .child(mark(p, Mark::Failed, opencode_i18n::t!("ui.toolErrorCard.failed")))
+            .child(mark(p, Mark::Failed, vcode_i18n::t!("ui.toolErrorCard.failed")))
             .child(text(words_failed).key("count").font(UI).color(p.danger)));
     }
     // `self_start`: its hover fill hugs its words rather than the timeline's width.
@@ -84,9 +84,9 @@ pub fn view<S: TimelineHost>(
 /// Shell call's row shows it, and a cross when it failed. A command over several lines keeps
 /// all of them in its tooltip and accessible name.
 fn item<S: TimelineHost>(_s: &S, p: &Pal, _session: &str, k: usize, e: &Event) -> El {
-    let shell = opencode_i18n::t!("ui.tool.shell");
+    let shell = vcode_i18n::t!("ui.tool.shell");
     let command = e.title.clone().unwrap_or_default();
-    let failed = opencode_i18n::t!("ui.toolErrorCard.failed");
+    let failed = vcode_i18n::t!("ui.toolErrorCard.failed");
     let said = if e.failed { format!("{shell} {command}, {failed}") } else { format!("{shell} {command}") };
     let code_font = TOOL_CODE.lh(16.0);
     let line = text(crate::tools::plain::one_line(&command)).key("title").dir(rune::Direction::Ltr).font(code_font).color(p.text).truncate_fade();
@@ -207,8 +207,8 @@ fn state_ink(p: &Pal, m: Mark) -> Color {
 /// the timeline's other rows; no hover fill or title underline, keeping focus ring and click-to-open.
 pub fn subagent<S: TimelineHost>(s: &S, p: &Pal, session: &str, e: &Event) -> El {
     let name = match e.agent.as_deref().filter(|a| !a.is_empty()) {
-        Some(agent) => opencode_i18n::t!("ui.timeline.subagent.name", name = opencode_kit::model::capitalize(agent)),
-        None => opencode_i18n::t!("ui.tool.agent.default").to_owned(),
+        Some(agent) => vcode_i18n::t!("ui.timeline.subagent.name", name = vcode_kit::model::capitalize(agent)),
+        None => vcode_i18n::t!("ui.tool.agent.default").to_owned(),
     };
     let status = events::subagent_status(e);
     let ink = state_ink(p, Mark::of(e));

@@ -5,8 +5,8 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use mlua::{FromLua, Lua, Table, Value};
-use opencode_kit::servers::ServerKey;
-use opencode_plugin_spec as spec;
+use vcode_kit::servers::ServerKey;
+use vcode_plugin_spec as spec;
 use rune::Tx;
 use rune_luau::Data;
 

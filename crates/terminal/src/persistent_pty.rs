@@ -18,10 +18,10 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError};
 use rune::time::Instant;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::PersistentPtySnapshot;
+use vcode_kit::client::Server;
+use vcode_kit::persistent_pty::PersistentPtySnapshot;
 #[cfg(not(target_arch = "wasm32"))]
-use opencode_kit::persistent_pty::attachment_id;
+use vcode_kit::persistent_pty::attachment_id;
 use rune::Waker;
 use rune::machine::Effects;
 use serde_json::Value;
@@ -117,7 +117,7 @@ pub(crate) fn run_persistent_worker(
     waker();
 
     // A terminal on a Windows server is a pseudoconsole (opencode-pty asks for win32 input).
-    let console = opencode_kit::path::windows(&snapshot.info.cwd);
+    let console = vcode_kit::path::windows(&snapshot.info.cwd);
     let mut worker = Worker { conn: &mut conn, sizing: &mut sizing, grid: &mut grid, screen: &mut screen, shared: &shared, waker: &waker, id: &id, console, unflushed: false };
     let end = loop {
         let (flow, more) = worker.step(&cmd_rx, &mut ws);
@@ -421,7 +421,7 @@ fn message(msg: &Value, id: &str) -> Option<Event> {
         },
         "resized" => Event::Resized {
             size: size_of(msg)?,
-            checkpoint: msg["checkpoint"].as_str().and_then(opencode_kit::model::base64_decode),
+            checkpoint: msg["checkpoint"].as_str().and_then(vcode_kit::model::base64_decode),
         },
         "replay_complete" => Event::ReplayComplete,
         "controller_changed" => Event::ControllerChanged { ours: msg["attachmentID"].as_str() == Some(id) },
@@ -458,7 +458,7 @@ fn size_of(v: &Value) -> Option<Size> {
     Some((dim("cols")?, dim("rows")?))
 }
 
-fn gone(err: &opencode_kit::wire_error::WireError) -> SessionStatus {
+fn gone(err: &vcode_kit::wire_error::WireError) -> SessionStatus {
     if err.status() == Some(404) {
         SessionStatus::Exited { code: None }
     } else {

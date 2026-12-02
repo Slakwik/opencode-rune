@@ -1,11 +1,11 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::home_search`
+//! Desktop host adapter for `vcode-feature-workspace-tools::home_search`
 //! (`features/workspace-tools`).
 
-pub use opencode_feature_workspace_tools::home_search::*;
+pub use vcode_feature_workspace_tools::home_search::*;
 
-use opencode_kit::client::Server;
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::client::Server;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_kit::servers::ServerKey;
 use rune::{El, Key, KeyEvent, Play, TextEdit, Tx, col};
 use session_view::palette::Pal;
 
@@ -13,7 +13,7 @@ use crate::pickers::PickerHost as _;
 use crate::stories::{Story, Trigger, replay, stage};
 use crate::{App, Route, Source};
 
-pub(crate) static HOME_SEARCH: opencode_kernel::Slot<HomeSearch> = opencode_kernel::Slot::new();
+pub(crate) static HOME_SEARCH: vcode_kernel::Slot<HomeSearch> = vcode_kernel::Slot::new();
 
 impl HomeSearchHost for App {
     fn home_search(&self) -> &HomeSearch {
@@ -89,9 +89,9 @@ impl HomeSearchHost for App {
     }
 
     fn session_in_project(&self, session: &SessionInfo, project: &Project) -> bool {
-        let dir = opencode_kit::path::trim(session.directory.trim());
-        let root = opencode_kit::path::trim(project.directory.trim());
-        if (!dir.is_empty() && opencode_kit::path::same(dir, root)) || self.has_worktree_at(project, dir) {
+        let dir = vcode_kit::path::trim(session.directory.trim());
+        let root = vcode_kit::path::trim(project.directory.trim());
+        if (!dir.is_empty() && vcode_kit::path::same(dir, root)) || self.has_worktree_at(project, dir) {
             return true;
         }
         // Worktree inventories load on demand (`packages/app/src/home/sessions/records.ts:48-58`);
@@ -153,47 +153,47 @@ impl HomeSearchHost for App {
 
 impl App {
     pub fn focus_home_search(&mut self, tx: &mut Tx) {
-        opencode_feature_workspace_tools::home_search::focus_home_search(self, tx);
+        vcode_feature_workspace_tools::home_search::focus_home_search(self, tx);
     }
 
     pub fn clear_home_search(&mut self, keep_focus: bool, tx: &mut Tx) {
-        opencode_feature_workspace_tools::home_search::clear_home_search(self, keep_focus, tx);
+        vcode_feature_workspace_tools::home_search::clear_home_search(self, keep_focus, tx);
     }
 
     pub fn home_sessions<'a>(&'a self, selected: Option<&Project>) -> Vec<&'a SessionInfo> {
-        opencode_feature_workspace_tools::home_search::home_sessions(self, selected)
+        vcode_feature_workspace_tools::home_search::home_sessions(self, selected)
     }
 
     pub fn home_search_results<'a>(&'a self, selected: Option<&Project>) -> Vec<&'a SessionInfo> {
-        opencode_feature_workspace_tools::home_search::home_search_results(self, selected)
+        vcode_feature_workspace_tools::home_search::home_search_results(self, selected)
     }
 
     pub(crate) fn home_roots<'a>(&'a self, selected: Option<&Project>) -> impl Iterator<Item = &'a SessionInfo> {
-        opencode_feature_workspace_tools::home_search::home_roots(self, selected)
+        vcode_feature_workspace_tools::home_search::home_roots(self, selected)
     }
 
     pub fn open_home_result(&mut self, id: &str, tx: &mut Tx) {
-        opencode_feature_workspace_tools::home_search::open_home_result(self, id, tx);
+        vcode_feature_workspace_tools::home_search::open_home_result(self, id, tx);
     }
 
     pub fn home_search_open(&self) -> bool {
-        opencode_feature_workspace_tools::home_search::home_search_open(self)
+        vcode_feature_workspace_tools::home_search::home_search_open(self)
     }
 
     pub fn home_search_loading(&self) -> bool {
-        opencode_feature_workspace_tools::home_search::home_search_loading(self)
+        vcode_feature_workspace_tools::home_search::home_search_loading(self)
     }
 
     pub fn home_search_active(&self, ids: &[String]) -> Option<String> {
-        opencode_feature_workspace_tools::home_search::home_search_active(self, ids)
+        vcode_feature_workspace_tools::home_search::home_search_active(self, ids)
     }
 
     pub fn home_search_key(&mut self, ev: &KeyEvent, tx: &mut Tx) -> bool {
-        opencode_feature_workspace_tools::home_search::home_search_key(self, ev, tx)
+        vcode_feature_workspace_tools::home_search::home_search_key(self, ev, tx)
     }
 
     pub fn poll_home_search(&mut self, tx: &mut Tx) -> bool {
-        opencode_feature_workspace_tools::home_search::poll_home_search(self, tx)
+        vcode_feature_workspace_tools::home_search::poll_home_search(self, tx)
     }
 
     /// Removes `ids` locally from Home's selected-project cache and exact-id lookup for `server`

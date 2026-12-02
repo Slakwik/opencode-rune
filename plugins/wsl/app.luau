@@ -6,7 +6,7 @@
 -- `wsl` contract. A window asks with `request`, which returns a call id; the call's outcome
 -- shows in the contract's `results` once it settles.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local machine = require("./machine")
 local runtime = require("./runtime")
 local decode = require("./decode")

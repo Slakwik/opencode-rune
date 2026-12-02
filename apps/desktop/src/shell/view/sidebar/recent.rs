@@ -20,7 +20,7 @@ use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::session_menu::preferences::{self, Kind};
 use crate::session_menu::{Spot, Target};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// `RECENT_WINDOW_MS` and `RECENT_VISIBLE_LIMIT`.
 const WINDOW_MS: i64 = 7 * 24 * 60 * 60 * 1000;
@@ -102,7 +102,7 @@ pub(crate) fn recent(s: &App, p: &Pal) -> El {
 
 /// The Recent group header button currently under the pointer (not its Group and sort button),
 /// so only hovering the heading button brightens the label (`recent-sessions.tsx:1201`, `opencode#66265`).
-pub(crate) static HOVERED_HEADER: opencode_kernel::Slot<Option<String>> = opencode_kernel::Slot::new();
+pub(crate) static HOVERED_HEADER: vcode_kernel::Slot<Option<String>> = vcode_kernel::Slot::new();
 
 /// Visible session UIDs for Consolidated List (`nav_order()`).
 pub(crate) fn consolidated_visible_uids(s: &App) -> Vec<String> {
@@ -118,7 +118,7 @@ pub(crate) fn consolidated_visible_uids(s: &App) -> Vec<String> {
     out
 }
 
-fn recent_status(s: &App, here: &opencode_kit::servers::ServerKey, id: &str) -> RecentStatus {
+fn recent_status(s: &App, here: &vcode_kit::servers::ServerKey, id: &str) -> RecentStatus {
     let muted = preferences::muted(here, id);
     match s.tab_status(id) {
         Some(crate::TabStatus::Attention) => RecentStatus::Attention,
@@ -458,7 +458,7 @@ fn status(s: &App, id: &str, muted: bool) -> Option<TabItemStatus> {
 /// A row's menu (`RecentSessionTab`'s `menu`).
 fn open_menu(
     s: &mut App,
-    server: &opencode_kit::servers::ServerKey,
+    server: &vcode_kit::servers::ServerKey,
     id: &str,
     pinned: Option<(usize, usize)>,
     consolidated: bool,

@@ -4,7 +4,7 @@
 -- passphrase, a host's fingerprint to trust), until the server is up. The dialog follows the app
 -- half's state for its server; closing it while its attempt runs cancels it.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local command = require("./command")
 
 local dialog = {}

@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kit::model::{Message, Transcript};
+use vcode_kit::model::{Message, Transcript};
 use rune::{KeyEvent, LiveRegion, ScrollPos, Tx};
 use session_view::timeline::{Projection, RowContent, turn_of, turn_words};
 
@@ -23,14 +23,14 @@ const LINE: f32 = 100.0;
 
 /// Object-safe host boundary for session timeline message navigation (Previous/Next message
 /// and the Jump to message dialog).
-pub trait MessageNavHost: opencode_kernel::AppEnv + opencode_kernel::AppOverlays {
+pub trait MessageNavHost: vcode_kernel::AppEnv + vcode_kernel::AppOverlays {
     fn message_nav(&self) -> &MessageNav;
     fn message_nav_mut(&mut self) -> &mut MessageNav;
     fn jump(&self) -> &JumpState;
     fn jump_mut(&mut self) -> &mut JumpState;
 
     /// Session ID whose timeline is currently displayed (may differ while opening a target
-    /// session; defaults to [`opencode_kernel::AppEnv::active_session_id`]).
+    /// session; defaults to [`vcode_kernel::AppEnv::active_session_id`]).
     fn displayed_session_id(&self) -> Option<&str> {
         self.active_session_id()
     }

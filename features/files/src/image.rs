@@ -1,4 +1,4 @@
-//! An image file open in the Files panel: Desktop's `ImageStage` (`@opencode/plugin` file
+//! An image file open in the Files panel: Desktop's `ImageStage` (`@vcode/plugin` file
 //! `artifact-view.tsx:281-506`), fitted with room to spare, zoomed with a click, a pinch or its
 //! `PreviewControls`, and panned once zoomed (rune-kit's `Stage`). An SVG previews this way too
 //! and switches to its source, as Markdown does.
@@ -6,7 +6,7 @@
 use rune::{El, Image, ImageCache, SurfaceFit, el};
 use rune_kit::{Stage, StageZoom};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::palette::{Pal, kit};
 
 use crate::{FilesHost, FilesPane, SessionFiles};
 
@@ -104,7 +104,7 @@ pub fn is_svg(path: &str) -> bool {
 }
 
 fn extension(path: &str) -> Option<String> {
-    let name = opencode_kit::path::basename(path);
+    let name = vcode_kit::path::basename(path);
     name.rsplit_once('.')
         .filter(|(stem, _)| !stem.is_empty())
         .map(|(_, e)| e.to_ascii_lowercase())
@@ -151,7 +151,7 @@ impl FileImage {
             .natural()
             .filter(|[w, h]| *w > 0.0 && *h > 0.0)
             .map(|[w, h]| format!("{} x {}", w.round(), h.round()));
-        dimensions.into_iter().chain([opencode_i18n::bytes(self.bytes)]).collect()
+        dimensions.into_iter().chain([vcode_i18n::bytes(self.bytes)]).collect()
     }
 
     /// Whether `landed` would report the picture decoded: polls write the files only then.
@@ -194,10 +194,10 @@ pub fn stage<H: FilesHost + 'static>(s: &H, p: &Pal, img: &FileImage) -> El {
         .grows(img.svg)
         .icons(&ic::OUTLINE_MAGNIFIER_PLUS, &ic::OUTLINE_MAGNIFIER_MINUS, &ic::OUTLINE_EXPAND)
         .labels(
-            opencode_i18n::t!("ui.preview.zoomIn"),
-            opencode_i18n::t!("ui.preview.zoomOut"),
-            opencode_i18n::t!("ui.preview.fit"),
-            opencode_i18n::t!("ui.preview.controls"),
+            vcode_i18n::t!("ui.preview.zoomIn"),
+            vcode_i18n::t!("ui.preview.zoomOut"),
+            vcode_i18n::t!("ui.preview.fit"),
+            vcode_i18n::t!("ui.preview.controls"),
         )
         .build(&img.zoom, k, size);
     let sizer = s.files().stage_size.clone();

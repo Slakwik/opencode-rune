@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-subagents` (`features/subagents`).
+//! Desktop host adapter for `vcode-feature-subagents` (`features/subagents`).
 
-pub use opencode_feature_subagents::*;
+pub use vcode_feature_subagents::*;
 
 use std::collections::HashSet;
 
-use opencode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::client::{Prompt, Write};
-use opencode_kit::model::{SessionInfo, Transcript};
+use vcode_kernel::{CommandEntry, EscapeLayer, Feature, KernelBuilder, Slot};
+use vcode_kit::client::{Prompt, Write};
+use vcode_kit::model::{SessionInfo, Transcript};
 use rune::Tx;
 use rune_knobs::Knobs;
 
@@ -76,7 +76,7 @@ impl SubagentsHost for App {
             // Fall back to the last assistant message's model (`region.tsx:565-568`).
             let t = rune::Tracked::untracked(&self.transcripts).get(id)?;
             t.messages.iter().rev().find_map(|msg| match msg {
-                opencode_kit::model::Message::Assistant(a) => a.model.as_ref().filter(|m| !m.id.is_empty()).cloned(),
+                vcode_kit::model::Message::Assistant(a) => a.model.as_ref().filter(|m| !m.id.is_empty()).cloned(),
                 _ => None,
             })?
         };
@@ -211,7 +211,7 @@ impl Feature<App> for SubagentsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "background",
-                opencode_i18n::key!("command.session.background"),
+                vcode_i18n::key!("command.session.background"),
                 crate::commands::order::BACKGROUND,
                 |s, tx| {
                     s.move_to_background(tx);
@@ -234,7 +234,7 @@ impl Feature<App> for SubagentsFeature {
         builder.register_slot(&SHELLS);
         builder.register_slot(&ACTIVITY_CLOCK);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.subagents")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.subagents")
                 .with_render(crate::overlays::layer::SURFACE_POPOVER, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     if let crate::Route::Session { id, .. } = &*s.route

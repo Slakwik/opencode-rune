@@ -6,8 +6,8 @@
 -- code and a link, replaced as it expires. Remote access and the display setting go through the
 -- app half (`app.luau`) and its `pairing` contract; codes come from the local server itself.
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 local machine = require("@self/machine")
 local copy = require("@self/copy")
 

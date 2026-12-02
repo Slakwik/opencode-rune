@@ -8,7 +8,7 @@ use rune_kit::shell::{TabOrientation, TabOverflow, WindowTitlebar};
 
 use super::*;
 use crate::layout_state::TabLayout;
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// The tab strip's key, whose width at the last layout the tabs share.
 const STRIP: &str = "tab-strip";

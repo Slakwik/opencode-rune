@@ -9,7 +9,7 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::{Mutex, OnceLock};
 
 use mlua::{IntoLua, Lua, Table, Value};
-use opencode_kit::model::Message;
+use vcode_kit::model::Message;
 use rune_luau::Data;
 use url::Url;
 

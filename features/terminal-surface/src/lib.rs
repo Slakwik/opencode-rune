@@ -30,13 +30,13 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
+use vcode_kit::client::Server;
+use vcode_kit::persistent_pty::{PersistentPtyInfo, TerminalCreate};
 use rune::machine::{Attempt, Effects};
 use rune::{Drag, KeyEvent, PointerPress, TextEdit, TextStyle, Tx};
 use rune_knobs::{Group, Knob, Knobs};
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 use terminal::{StreamHandle, TerminalSession, TerminalTheme};
 
 pub use grid::set_custom_font;
@@ -64,7 +64,7 @@ pub const MAX_TERMINAL_WORKSPACES: usize = 20;
 pub const STORY_WORKSPACE_KEY: &str = "story\0/workspace/lumen";
 
 /// Tab title style matching Desktop's tabular panel strip (`tabs.css:313`).
-pub const TAB_UI: TextStyle = opencode_ui::style::UI.features("\"tnum\"");
+pub const TAB_UI: TextStyle = vcode_ui::style::UI.features("\"tnum\"");
 
 pub const TERM_FONT: Knob = Knob::choice(
     "Terminal font",
@@ -404,7 +404,7 @@ impl TerminalTab {
         if !self.title.trim().is_empty() {
             self.title.clone()
         } else {
-            opencode_i18n::t!("plugin.terminal.title.numbered", number = self.title_number.max(1))
+            vcode_i18n::t!("plugin.terminal.title.numbered", number = self.title_number.max(1))
         }
     }
 
@@ -544,7 +544,7 @@ impl TerminalPane {
 
 /// Object-safe host boundary for the terminal surface, workspace tabs, persistence,
 /// inline tab rename, hyperlinks, context menus, paste guard, and narrow mobile view.
-pub trait TerminalSurfaceHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback + opencode_kernel::AppOverlays {
+pub trait TerminalSurfaceHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_kernel::AppOverlays {
     /// Terminal pane state (tracked read).
     fn terminal(&self) -> &TerminalPane;
     /// Terminal pane state (tracked write — callers only invoke when mutating).
@@ -601,7 +601,7 @@ pub trait TerminalSurfaceHost: opencode_kernel::AppEnv + opencode_kernel::AppFee
     }
     /// Resolves the [`TerminalTheme`] for `dark` appearance.
     fn terminal_theme(&self, dark: bool) -> TerminalTheme {
-        theme_from_pal(opencode_ui::palette::pal(dark))
+        theme_from_pal(vcode_ui::palette::pal(dark))
     }
     /// macOS: treat Option as Meta (`Esc` + key) inside the terminal.
     fn terminal_option_meta(&self) -> bool {
@@ -762,9 +762,9 @@ pub trait TerminalSurfaceHost: opencode_kernel::AppEnv + opencode_kernel::AppFee
 
 pub fn theme_from_pal(p: &Pal) -> TerminalTheme {
     let base = if p.dark {
-        TerminalTheme::opencode_dark()
+        TerminalTheme::vcode_dark()
     } else {
-        TerminalTheme::opencode_light()
+        TerminalTheme::vcode_light()
     };
     let fg = terminal::Rgb::from_rune(p.term_fg);
     let bg = terminal::Rgb::from_rune(p.bg_base);
@@ -790,5 +790,5 @@ pub fn panel_key(id: &str) -> String {
 
 /// The last path segment of a Windows or POSIX directory.
 pub fn dir_name(directory: &str) -> &str {
-    Some(opencode_kit::path::basename(directory)).filter(|d| !d.is_empty()).unwrap_or("workspace")
+    Some(vcode_kit::path::basename(directory)).filter(|d| !d.is_empty()).unwrap_or("workspace")
 }

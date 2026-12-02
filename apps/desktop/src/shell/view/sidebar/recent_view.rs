@@ -1,12 +1,12 @@
 //! Group-and-sort model and menu for Consolidated navigation's List view
 //! (`packages/app/src/shell/titlebar/recent-view.ts`, `recent-view-menu.tsx`, #64668).
 //!
-//! Persisted globally in `opencode.global.dat` under `"navigation.recent-view"` in Desktop's shape.
+//! Persisted globally in `vcode.global.dat` under `"navigation.recent-view"` in Desktop's shape.
 
 use std::collections::{BTreeMap, HashMap};
 
-use opencode_i18n::t;
-use opencode_kernel::Slot;
+use vcode_i18n::t;
+use vcode_kernel::Slot;
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -15,7 +15,7 @@ use crate::popup::{self, Item, Menu};
 
 pub static RECENT_VIEW: Slot<RecentViewState> = Slot::new();
 
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "navigation.recent-view";
 pub const NO_PROJECT: &str = "none";
 

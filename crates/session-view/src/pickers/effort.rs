@@ -9,7 +9,7 @@
 //! saved under another of its speeds is passed over when one is named. An open session asks by
 //! the model itself and reads every speed's saved effort.
 
-use opencode_kit::model::ModelRef;
+use vcode_kit::model::ModelRef;
 
 use super::Pickers;
 

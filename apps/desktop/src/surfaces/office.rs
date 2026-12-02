@@ -1,18 +1,18 @@
-//! Desktop host adapter for `opencode-feature-office` (`features/office`).
+//! Desktop host adapter for `vcode-feature-office` (`features/office`).
 
-pub use opencode_feature_office::{
+pub use vcode_feature_office::{
     Kind, MAX_BYTES, OfficeCompositor, OfficeEnv, configure, engine, pages, poll, quit, sheet, status,
 };
 
-use opencode_kernel::{Feature, KernelBuilder};
+use vcode_kernel::{Feature, KernelBuilder};
 
 use crate::App;
 
-/// Desktop adapter around `opencode_feature_office::registry` that bridges `open` to
-/// `rune_luau::{Completer, Data}` so `opencode-feature-office` stays free of `rune-luau`.
+/// Desktop adapter around `vcode_feature_office::registry` that bridges `open` to
+/// `rune_luau::{Completer, Data}` so `vcode-feature-office` stays free of `rune-luau`.
 pub mod registry {
-    use opencode_feature_office::Kind;
-    pub use opencode_feature_office::registry::*;
+    use vcode_feature_office::Kind;
+    pub use vcode_feature_office::registry::*;
     use rune_luau::{Completer, Data};
 
     fn map(fields: impl IntoIterator<Item = (&'static str, Data)>) -> Data {
@@ -40,7 +40,7 @@ pub mod registry {
     }
 
     pub fn open(kind: Kind, bytes: Vec<u8>, size: usize, waker: Option<rune::Waker>, done: Completer) {
-        opencode_feature_office::registry::open(kind, bytes, size, waker, move |ans| {
+        vcode_feature_office::registry::open(kind, bytes, size, waker, move |ans| {
             done.complete(map([
                 ("size", Data::Integer(ans.size as i64)),
                 ("signature", Data::String("zip".into())),
@@ -51,7 +51,7 @@ pub mod registry {
     }
 }
 
-impl opencode_feature_office::OfficeHost for App {}
+impl vcode_feature_office::OfficeHost for App {}
 
 /// Wires desktop's cache directory and wall clock into the Office feature crate once at startup.
 pub fn init() {
@@ -61,7 +61,7 @@ pub fn init() {
     });
 }
 
-/// `opencode-desktop --office-check [file]`: checks the lazy office-engine configuration (or
+/// `vcode-desktop --office-check [file]`: checks the lazy office-engine configuration (or
 /// verifies an installed sidecar handshake) and, with a file argument, opens it via the sidecar.
 #[cfg(not(target_arch = "wasm32"))]
 #[allow(clippy::disallowed_methods)]
@@ -91,9 +91,9 @@ pub fn check_if_asked() {
     let answer = std::rc::Rc::new(std::cell::RefCell::new(None));
     let slot = answer.clone();
     let size = bytes.len();
-    opencode_feature_office::registry::open(kind, bytes, size, None, move |a| *slot.borrow_mut() = Some(a));
+    vcode_feature_office::registry::open(kind, bytes, size, None, move |a| *slot.borrow_mut() = Some(a));
     let answer = loop {
-        opencode_feature_office::registry::poll();
+        vcode_feature_office::registry::poll();
         if let Some(answer) = answer.borrow_mut().take() {
             break answer;
         }
@@ -107,15 +107,15 @@ pub fn check_if_asked() {
         (Some(document), _) => {
             // If engine was downloading, wait until the document actually finishes opening.
             loop {
-                opencode_feature_office::registry::poll();
-                if let Some(snap) = opencode_feature_office::registry::snapshot(document.id) {
+                vcode_feature_office::registry::poll();
+                if let Some(snap) = vcode_feature_office::registry::snapshot(document.id) {
                     if snap.engine_status.is_none() {
                         if let Some(err) = snap.render_error {
                             println!("office: {path} failed: {err} ({:.1} ms)", ms(opening));
                             std::process::exit(1);
                         }
                         println!("office: {path} opened: {} pages, {} sheets ({:.1} ms)", snap.pages.len(), snap.sheets.len(), ms(opening));
-                        opencode_feature_office::quit();
+                        vcode_feature_office::quit();
                         std::process::exit(0);
                     }
                     if let Some(engine::EngineStatus::Failed(fault)) = snap.engine_status {

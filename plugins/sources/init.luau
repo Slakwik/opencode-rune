@@ -5,7 +5,7 @@
 -- (`opencode-sources:<message id>`). Turning the experiment off stops listing the tabs, which
 -- closes them.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local panel = require("@self/panel")
 
 -- The links the timeline's chip opens: the turn's user message id after it.

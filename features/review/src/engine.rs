@@ -1,13 +1,13 @@
 //! Non-generic changes engine entrypoints operating over `&mut dyn ReviewHost`: polling in-flight
 //! diff/file fetches, debounced event invalidation, mode/style/expand switches, and job execution.
 
-use opencode_code_view::data::review::{
+use vcode_code_view::data::review::{
     FetchedDiffs, FetchedVcs, ReviewFetchSpec, collapsed_folders, fetch_live_diff_only, fetch_live_file_text,
     fetch_live_vcs, load_fixture_diffs,
 };
-use opencode_code_view::{ExpandMode, FoldEvent};
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireKind;
+use vcode_code_view::{ExpandMode, FoldEvent};
+use vcode_kit::client::Server;
+use vcode_kit::wire_error::WireKind;
 use rune::Tx;
 use rune::time::Instant;
 use rune_kit::diff::{DiffMode, Side};
@@ -454,7 +454,7 @@ fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDiffs) -> Opti
     let stale_server = !fetched.server_base.is_empty() && host.live_server().is_none_or(|s| s.base != fetched.server_base);
     if stale_server {
         if let Ok(prepared) = fetched.changes {
-            opencode_code_view::prepared::drop_off_ui(prepared);
+            vcode_code_view::prepared::drop_off_ui(prepared);
         }
         return None;
     }
@@ -464,7 +464,7 @@ fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDiffs) -> Opti
         && host.session_directory(&fetched.session_id).is_none_or(|d| dir_key(d) != dir_key(&fetched.directory));
     if other_folder {
         if let Ok(prepared) = fetched.changes {
-            opencode_code_view::prepared::drop_off_ui(prepared);
+            vcode_code_view::prepared::drop_off_ui(prepared);
         }
         let review = host.review_mut();
         if review.asked.as_ref().is_some_and(|(sid, ..)| *sid == fetched.session_id) {
@@ -479,7 +479,7 @@ fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDiffs) -> Opti
     let prepared = match fetched.changes {
         Ok(prepared) => prepared,
         Err(e) => {
-            let what = opencode_i18n::t!("rune.review.readFailed").to_owned();
+            let what = vcode_i18n::t!("rune.review.readFailed").to_owned();
             let offline = matches!(e.kind, WireKind::Unreachable(_) | WireKind::TimedOut);
             let why = host.format_wire_error(&what, &e);
             let changed = {
@@ -508,7 +508,7 @@ fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDiffs) -> Opti
         let no_git = fetched.no_git || (vcs.as_ref().is_some_and(|v| v.lacks_provider) && prepared.count == 0);
         let sr = review.sessions.entry(fetched.session_id.clone()).or_default();
         if sr.mode != fetched.mode {
-            opencode_code_view::prepared::drop_off_ui(prepared);
+            vcode_code_view::prepared::drop_off_ui(prepared);
             return None;
         }
         sr.branch_current = branch_current.clone();
@@ -551,7 +551,7 @@ fn apply_fetched_diffs(host: &mut dyn ReviewHost, fetched: FetchedDiffs) -> Opti
         if !old_diffs.files().is_empty() || !old_meta.is_empty() {
             let old_diffs = old_diffs.into_prepared();
             let old_narrow = old_narrow.into_prepared();
-            opencode_code_view::prepared::drop_off_ui((old_diffs, old_meta, old_listed, old_tree, old_folders, old_narrow));
+            vcode_code_view::prepared::drop_off_ui((old_diffs, old_meta, old_listed, old_tree, old_folders, old_narrow));
         }
         let load_focus = sr.load.landed(fetched.mode, fetched.revision, no_git);
         let focus = sr.pending_focus.take().or(load_focus);
@@ -751,5 +751,5 @@ pub fn sync_narrow_wrap(host: &mut dyn ReviewHost) {
 }
 
 fn same_directory(a: &str, b: &str) -> bool {
-    opencode_kit::path::contains(a, b) && opencode_kit::path::contains(b, a)
+    vcode_kit::path::contains(a, b) && vcode_kit::path::contains(b, a)
 }

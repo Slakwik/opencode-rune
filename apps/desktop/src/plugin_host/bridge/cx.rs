@@ -12,7 +12,7 @@ use std::rc::Rc;
 
 use crate::App;
 
-pub use opencode_plugin_runtime::ui_nodes::{rendering, rendering_as};
+pub use vcode_plugin_runtime::ui_nodes::{rendering, rendering_as};
 
 thread_local! {
     static APP: Cell<*const App> = const { Cell::new(std::ptr::null()) };
@@ -58,7 +58,7 @@ pub enum Request {
         session: Option<String>,
         instance: Option<String>,
         background: bool,
-        mode: Option<opencode_plugin_spec::OpenPanelMode>,
+        mode: Option<vcode_plugin_spec::OpenPanelMode>,
         instant: bool,
     },
     TogglePanel { panel: String, session: Option<String>, instance: Option<String>, instant: bool },
@@ -116,7 +116,7 @@ pub enum Request {
     /// Replaces this plugin's OpenCode Go usage meter in the model picker (`Models:SetGoUsage`).
     SetGoUsage { vm: u64, go: Option<session_view::pickers::GoUsage> },
     /// Opens or focuses a session or draft tab on any connected server (`Tabs:Open`).
-    OpenTab { server: opencode_kit::servers::ServerKey, session_id: Option<String>, draft_id: Option<String>, directory: Option<String>, focus: bool },
+    OpenTab { server: vcode_kit::servers::ServerKey, session_id: Option<String>, draft_id: Option<String>, directory: Option<String>, focus: bool },
     /// Focuses a tab by id (`Tabs:Focus`).
     FocusTab(String),
     /// Closes a tab by id (`Tabs:Close`).
@@ -134,7 +134,7 @@ pub enum Request {
     /// Announces status text to assistive technology (`App:Announce`).
     Announce { message: String, assertive: bool },
     /// Sets or clears a plugin's inline composer ghost text (`Composer:SetGhostText` / `ClearGhostText`).
-    ComposerGhostText { vm: u64, text: Option<String>, kind: opencode_plugin_spec::GhostTextKind },
+    ComposerGhostText { vm: u64, text: Option<String>, kind: vcode_plugin_spec::GhostTextKind },
     /// Attaches a file/line-range card to the active composer (`Composer:AttachFile`).
     ComposerAttachFile { id: String, spec: crate::plugin_host::services::composer_state::ComposerFileAttachmentSpec },
     /// Attaches a structured note card to the active composer (`Composer:AttachNote`).
@@ -294,7 +294,7 @@ pub enum Dep {
     /// The window's open tabs list, order, metadata, and active tab (`Tabs`).
     Tabs,
     /// Known sessions on a specific non-active connected server (`Sessions:Get`/`List`).
-    PeerSessions(opencode_kit::servers::ServerKey),
+    PeerSessions(vcode_kit::servers::ServerKey),
     /// Known sessions across all connected servers (`Sessions:List({ server = "*" })`).
     AllSessions,
     /// Ordered turns of session `String` (`Timeline:Turns`).

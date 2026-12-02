@@ -6,7 +6,7 @@
 -- rules never match (the class lands on the dialog's content, not its root), so neither changes
 -- the frame or the header and footer padding.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local view = {}
 

@@ -1,7 +1,7 @@
 //! Project icons (`project-icon`) in this app's palette: Desktop's image or letter tile,
 //! lit in the finish the Project icons knob picks.
 
-use opencode_kit::model::Project;
+use vcode_kit::model::Project;
 use project_icon::{Finish, Look, Palette, Style};
 use rune::{Cx, El, el};
 use rune_knobs::{Group, Knob};

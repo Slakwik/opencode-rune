@@ -9,7 +9,7 @@ pub mod model;
 
 use rune::TextEdit;
 
-/// Per-window tab groups state, stored in `opencode_kernel::StateSlots`.
+/// Per-window tab groups state, stored in `vcode_kernel::StateSlots`.
 #[derive(Default)]
 pub struct TabGroupsState {
     /// Window's saved `tabs.groups` document.

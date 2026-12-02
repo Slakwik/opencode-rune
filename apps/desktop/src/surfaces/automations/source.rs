@@ -4,9 +4,9 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use opencode_kit::client::{AutomationEndpoint, Server};
-use opencode_kit::model::{AutomationAction, AutomationInfo, AutomationStatus};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::client::{AutomationEndpoint, Server};
+use vcode_kit::model::{AutomationAction, AutomationInfo, AutomationStatus};
+use vcode_kit::servers::ServerKey;
 use rune::Tx;
 
 use crate::{App, Route};
@@ -148,7 +148,7 @@ pub fn entries(s: &App) -> Vec<Entry> {
             });
             let creator = row.session_id.as_deref().and_then(|id| session_title(s, srv_key, id));
             let recipient = match &row.action {
-                AutomationAction::Prompt { to: opencode_kit::model::AutomationTarget::Session(id), .. } => session_title(s, srv_key, id),
+                AutomationAction::Prompt { to: vcode_kit::model::AutomationTarget::Session(id), .. } => session_title(s, srv_key, id),
                 _ => None,
             };
             out.push(Entry {
@@ -188,8 +188,8 @@ pub fn filtered_entries(s: &App, all: &[Entry]) -> Vec<Entry> {
             if let Some(c) = &e.creator { push(c); }
             if let Some(r) = &e.recipient { push(r); }
             if let Some(id) = &e.row.session_id { push(id); }
-            if let AutomationAction::Prompt { to: opencode_kit::model::AutomationTarget::Session(id), .. } = &e.row.action { push(id); }
-            if let opencode_kit::model::AutomationTrigger::Event { server, .. } = &e.row.trigger {
+            if let AutomationAction::Prompt { to: vcode_kit::model::AutomationTarget::Session(id), .. } = &e.row.action { push(id); }
+            if let vcode_kit::model::AutomationTrigger::Event { server, .. } = &e.row.trigger {
                 push(server);
             }
             match &e.row.action {
@@ -386,7 +386,7 @@ pub fn poll(s: &mut App, now: f64, tx: &mut Tx) -> bool {
                         }
                     }
                     Err(err) => {
-                        crate::status_toast::fail(s, opencode_i18n::t!("common.requestFailed"), &err);
+                        crate::status_toast::fail(s, vcode_i18n::t!("common.requestFailed"), &err);
                     }
                 }
             }

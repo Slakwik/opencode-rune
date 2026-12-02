@@ -20,14 +20,14 @@ pub mod shortcuts;
 pub mod timeline;
 pub mod worktrees;
 
-use opencode_i18n::t;
-use opencode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
+use vcode_i18n::t;
+use vcode_ui::popup::{self, Menu, MenuButton as _, PopupHost};
 use rune::{El, Icon, Key, KeyEvent, TextEdit, TextStyle, Tx, col, el, icon, row, rule, text};
 use rune_kit::{Select, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
-use opencode_ui::style::{UI, UI_MED};
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::{Pal, kit};
+use vcode_ui::style::{UI, UI_MED};
 
 use crate::host::SettingsHost;
 
@@ -547,7 +547,7 @@ pub fn filter_field<H: SettingsHost + 'static>(
         .hover(p.layer2)
         .child(el().pl(16.0).child(icon(&ic::MAGNIFYING_GLASS, 16.0).color(p.icon_muted)))
         .child(
-            opencode_ui::style::field(edit, NAME_REGULAR)
+            vcode_ui::style::field(edit, NAME_REGULAR)
                 .key(format!("{key}-input"))
                 .single_line()
                 .grow(1.0)
@@ -673,10 +673,10 @@ pub fn tab_no_results(p: &Pal, key: &str, query: &str) -> El {
 /// `settings.search.empty`'s words, muted, around the query in quotes, which truncates.
 pub fn no_results_words(p: &Pal, query: &str) -> Vec<El> {
     let quoted = t!("settings.search.empty.query", query = query.trim());
-    opencode_i18n::parts(t!("settings.search.empty"))
+    vcode_i18n::parts(t!("settings.search.empty"))
         .filter_map(|part| match part {
-            opencode_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim().to_owned()).font(NAME_REGULAR).color(p.muted)),
-            opencode_i18n::Part::Arg(_) => Some(text(quoted.clone()).font(NAME_REGULAR).color(p.text).truncate()),
+            vcode_i18n::Part::Text(words) => (!words.trim().is_empty()).then(|| text(words.trim().to_owned()).font(NAME_REGULAR).color(p.muted)),
+            vcode_i18n::Part::Arg(_) => Some(text(quoted.clone()).font(NAME_REGULAR).color(p.text).truncate()),
         })
         .collect()
 }

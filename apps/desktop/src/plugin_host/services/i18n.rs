@@ -1,4 +1,4 @@
-//! Desktop `I18n` service adapter over `opencode_plugin_runtime::i18n`.
+//! Desktop `I18n` service adapter over `vcode_plugin_runtime::i18n`.
 
 use std::rc::Rc;
 
@@ -10,7 +10,7 @@ use crate::plugin_host::plugin::Kind;
 use crate::plugin_host::vm::Vmx;
 
 pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
-    opencode_plugin_runtime::i18n::build(
+    vcode_plugin_runtime::i18n::build(
         lua,
         t,
         vmx.half.catalogs.clone(),
@@ -25,7 +25,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
 pub fn locale_changed(app: &crate::App) {
     for (_, p) in app.plugins.running() {
         if let Some(script) = p.script() {
-            opencode_plugin_runtime::i18n::clear_vm(script);
+            vcode_plugin_runtime::i18n::clear_vm(script);
         }
     }
     crate::plugin_host::bump();

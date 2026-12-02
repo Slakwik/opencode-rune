@@ -24,7 +24,7 @@ fn hash(v: impl Hash) -> u64 {
 /// as well as version: checking out a server swaps its cells into the window.
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct SessionInputs {
-    server: opencode_kit::servers::ServerKey,
+    server: vcode_kit::servers::ServerKey,
     shared: [Stamp; 8],
     transcript: Stamp,
 }
@@ -244,7 +244,7 @@ fn observe(app: &App, plugin: &str, name: &str) -> Option<(u64, Data)> {
             let p = crate::palette::pal(app.plugins.dark.get());
             Some((hash((p.theme, p.generation, p.dark)), map([("scheme", Data::String(if p.dark { "dark" } else { "light" }.into()))])))
         }
-        "I18n.Changed" | "App.LocaleChanged" => Some((hash(opencode_i18n::locale().id()), Data::String(opencode_i18n::locale().id().to_owned()))),
+        "I18n.Changed" | "App.LocaleChanged" => Some((hash(vcode_i18n::locale().id()), Data::String(vcode_i18n::locale().id().to_owned()))),
         "App.ReducedMotionChanged" => {
             let on = *app.appearance_state.reduced_motion;
             Some((u64::from(on), Data::Bool(on)))

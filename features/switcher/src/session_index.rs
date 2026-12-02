@@ -1,5 +1,5 @@
-use opencode_kit::model::SessionInfo;
-use opencode_search::SearchArena;
+use vcode_kit::model::SessionInfo;
+use vcode_search::SearchArena;
 
 use crate::entries::{Action, Entry, Listed, MATCHES, RECENT, RECENT_SESSIONS, project_label};
 use crate::search_index::{self, Scope};

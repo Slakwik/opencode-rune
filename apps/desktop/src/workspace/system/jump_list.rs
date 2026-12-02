@@ -31,7 +31,7 @@ mod native {
     #[derive(Default)]
     struct JumpListClock(f64);
 
-    static JUMP_LIST_CLOCK: opencode_kernel::Slot<JumpListClock> = opencode_kernel::Slot::new();
+    static JUMP_LIST_CLOCK: vcode_kernel::Slot<JumpListClock> = vcode_kernel::Slot::new();
 
     pub(super) fn poll(s: &mut App) {
         let last = s.kernel.slots.try_untracked(&JUMP_LIST_CLOCK).map_or(0.0, |c| c.0);
@@ -65,8 +65,8 @@ mod native {
         let scheme = crate::launch::product().scheme().to_owned();
         let link = |path: &str| format!("{scheme}://{path}");
         let list = JumpList::new()
-            .task(JumpItem::new(opencode_i18n::t!("desktop.menu.newSession"), link("new-session")))
-            .task(JumpItem::new(opencode_i18n::t!("desktop.menu.newWindow"), link("new-window")));
+            .task(JumpItem::new(vcode_i18n::t!("desktop.menu.newSession"), link("new-session")))
+            .task(JumpItem::new(vcode_i18n::t!("desktop.menu.newWindow"), link("new-window")));
         // Only the app's own server's: a link opens there.
         if !crate::servers::runtime::active(s).is_sidecar() {
             return list;
@@ -80,7 +80,7 @@ mod native {
         let mut sessions: Vec<_> = s.sessions.iter().filter(|i| i.parent.is_none() && i.archived.is_none() && !i.title.is_empty()).collect();
         sessions.sort_by_key(|i| std::cmp::Reverse(s.recent_page.active_ms(i)));
         let sessions = sessions.into_iter().take(RECENT).map(|i| JumpItem::new(i.title.clone(), link(&format!("session?id={}", percent(&i.id)))).description(i.directory.clone())).collect();
-        list.category(opencode_i18n::t!("home.projects"), projects).category(opencode_i18n::t!("sidebar.project.recentSessions"), sessions)
+        list.category(vcode_i18n::t!("home.projects"), projects).category(vcode_i18n::t!("sidebar.project.recentSessions"), sessions)
     }
 
     fn percent(s: &str) -> String {

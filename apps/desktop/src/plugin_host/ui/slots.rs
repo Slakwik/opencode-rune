@@ -7,7 +7,7 @@
 use std::hash::{Hash, Hasher};
 
 use mlua::Function;
-use opencode_plugin_spec::{SlotName, SlotSpec};
+use vcode_plugin_spec::{SlotName, SlotSpec};
 use rune::{El, el};
 use rune_luau::Data;
 

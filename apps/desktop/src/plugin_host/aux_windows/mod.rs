@@ -11,7 +11,7 @@ use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use mlua::{FromLua, Function, Lua, Table, Value};
-use opencode_plugin_spec as spec;
+use vcode_plugin_spec as spec;
 use rune::{AppHandle, Tx, WindowHandle};
 use rune_luau::Data;
 
@@ -60,7 +60,7 @@ pub struct AuxWindowManager {
 }
 
 /// Per-parent-window kernel state slot for auxiliary plugin windows.
-pub static AUX_MANAGER: opencode_kernel::Slot<AuxWindowManager> = opencode_kernel::Slot::new();
+pub static AUX_MANAGER: vcode_kernel::Slot<AuxWindowManager> = vcode_kernel::Slot::new();
 
 /// Builds the `Windows` Luau service table for VM `vmx`.
 pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {

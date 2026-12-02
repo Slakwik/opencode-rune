@@ -7,7 +7,7 @@
 //! pill widens and fading before the closing edge reaches it. Each hover drops a fresh arrow in
 //! from above as the last one falls out the bottom. Reduce Motion lands all of it at once.
 
-use opencode_ui::focus::FocusExt;
+use vcode_ui::focus::FocusExt;
 use rune::{Curve, Easing, El, MotionIntent, Spring, SpringPair, Transition, Tx, el, row, text};
 use rune_knobs::{Group, Knob};
 
@@ -67,7 +67,7 @@ pub fn view(app: &App, p: &Pal, vertical: bool, pill: Pill, press: Option<impl F
     let tint = if p.dark { p.v2.icon_accent } else { p.bg_accent };
     let rest_fill = mix_srgb(tint, p.bg_deep, if p.dark { 0.20 } else { 0.10 });
     let hover_fill = mix_srgb(tint, p.bg_deep, if p.dark { 0.25 } else { 0.14 });
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
     let closed_x = if vertical == rtl { 8.0 } else { -8.0 };
     let key = pill.key;
     let hovered = app.plugins.titlebar_hover == Some(key);

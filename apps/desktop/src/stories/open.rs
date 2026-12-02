@@ -1,6 +1,6 @@
 //! The actual session page and opening path, with deterministic page and image delivery.
 use std::sync::{Arc, mpsc::Sender};
-use opencode_kit::model::{self, Message, Transcript};
+use vcode_kit::model::{self, Message, Transcript};
 use rune::{El, Play, col, text};
 use serde_json::json;
 use crate::{App, Route, palette::Pal, session_pages::{Key, Page, PageResult, Pages}};

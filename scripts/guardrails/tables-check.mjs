@@ -1,8 +1,8 @@
 // Checks hand-maintained tables and generated bindings for drift:
 //   1. apps/desktop/src/stories/order.rs <-> STORY_LIST story registrations
 //   2. apps/desktop/src/shell/commands/order.rs <-> built-in CommandEntry registrations
-//   3. crates/opencode-i18n/locales/rune/*.json coverage + unknown keys vs rune/en.json
-//   4. crates/opencode-plugin-spec generated files <-> contract.json (`--check`)
+//   3. crates/vcode-i18n/locales/rune/*.json coverage + unknown keys vs rune/en.json
+//   4. crates/vcode-plugin-spec generated files <-> contract.json (`--check`)
 // Runs on Bun or Node >= 18. Usage: scripts/tables-check.sh
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -209,10 +209,10 @@ const desktopRs = gitLsFiles(root, "apps/desktop/src/*.rs");
   summaries.push(`commands: ${registeredCmds} registered, ${consts.size} unique order slots`);
 }
 
-// ── 3. i18n: crates/opencode-i18n/locales/rune/*.json coverage + extra keys ───
+// ── 3. i18n: crates/vcode-i18n/locales/rune/*.json coverage + extra keys ───
 
 {
-  const runeDirRel = "crates/opencode-i18n/locales/rune";
+  const runeDirRel = "crates/vcode-i18n/locales/rune";
   const runeDir = join(root, runeDirRel);
   const enPath = join(runeDir, "en.json");
   if (!existsSync(enPath)) {
@@ -292,26 +292,26 @@ const desktopRs = gitLsFiles(root, "apps/desktop/src/*.rs");
   }
 }
 
-// ── 4. Plugin contract bindings: opencode-plugin-spec -- --check ──────────────
+// ── 4. Plugin contract bindings: vcode-plugin-spec -- --check ──────────────
 
 // The one step here that starts cargo, and so a compiler whenever the spec crate or its contract
-// changed since its last run. OPENCODE_GUARDRAILS_NO_CARGO=1 skips it on a machine that must not
+// changed since its last run. VCODE_GUARDRAILS_NO_CARGO=1 skips it on a machine that must not
 // compile; CI never sets it, so the check on a pull request's head always runs.
-const skipCargo = process.env.OPENCODE_GUARDRAILS_NO_CARGO === "1";
+const skipCargo = process.env.VCODE_GUARDRAILS_NO_CARGO === "1";
 
 if (skipCargo) {
   console.log("  SKIP   step 4 skipped locally (plugin-spec check runs in CI)");
 } else {
-  const res = spawnSync("cargo", ["run", "-q", "-p", "opencode-plugin-spec", "--", "--check"], {
+  const res = spawnSync("cargo", ["run", "-q", "-p", "vcode-plugin-spec", "--", "--check"], {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 16 * 1024 * 1024,
   });
   if (res.error) {
-    errors.push(`opencode-plugin-spec --check: failed to run cargo (${res.error.message})`);
+    errors.push(`vcode-plugin-spec --check: failed to run cargo (${res.error.message})`);
   } else if (res.status !== 0) {
     const detail = (res.stderr || res.stdout || "").trim().replace(/\r?\n/g, " | ");
-    errors.push(`opencode-plugin-spec --check failed (exit ${res.status}): ${detail}`);
+    errors.push(`vcode-plugin-spec --check failed (exit ${res.status}): ${detail}`);
   } else {
     const out = (res.stdout || "").trim();
     summaries.push(`plugin spec: ${out || "ok"}`);

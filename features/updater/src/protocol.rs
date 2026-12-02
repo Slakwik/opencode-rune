@@ -4,10 +4,24 @@
 
 use serde_json::Value;
 
+/// The release service a packaged build updates from: `VCODE_UPDATE_SERVICE_URL` at build time,
+/// such as `https://velis.itbg.ru/release`. Empty (the default) means no feed: a vcode build never
+/// checks for updates until its own feed exists, so it can never be replaced by an OpenCode build.
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
-pub const DEFAULT_SERVICE_URL: &str = "https://anoma.ly/release";
-pub const APP_NAME: &str = "opencode";
-pub const ARTIFACT_NAME: &str = "desktop-rune";
+pub const DEFAULT_SERVICE_URL: &str = match option_env!("VCODE_UPDATE_SERVICE_URL") {
+    Some(url) => url,
+    None => "",
+};
+/// The feed's app and artifact folders (`{service}/{app}/{artifact}/{channel}.json`), from
+/// `VCODE_UPDATE_APP_NAME` and `VCODE_UPDATE_ARTIFACT` at build time.
+pub const APP_NAME: &str = match option_env!("VCODE_UPDATE_APP_NAME") {
+    Some(name) => name,
+    None => "vcode",
+};
+pub const ARTIFACT_NAME: &str = match option_env!("VCODE_UPDATE_ARTIFACT") {
+    Some(name) => name,
+    None => "vcode",
+};
 pub const TARGET_MACOS_ARM64: &str = "macos-arm64";
 pub const PATCH_FORMAT_OCPATCH_V1: &str = "ocpatch-v1";
 

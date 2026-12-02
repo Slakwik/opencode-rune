@@ -12,12 +12,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use opencode_kit::client::{PathAttachment, Server, UploadError};
-use opencode_kit::model::Attachment;
+use vcode_kit::client::{PathAttachment, Server, UploadError};
+use vcode_kit::model::Attachment;
 use rune::Tx;
 use rune::machine::{Attempt, Effects, Seq};
 
-pub use opencode_runtime::ContextFile;
+pub use vcode_runtime::ContextFile;
 pub use reply_image::add_reply_image;
 pub use session_view::composer::attachments::{
     MAX_BYTES, from_path, head, inputs, mime_for, name_of, native_mime, native_mime_for,
@@ -51,8 +51,8 @@ impl Default for UploadRunner {
 /// Composer attachment queue, remote upload runner, file dropzone state, optimistic prompt echoes,
 /// and shared [`MediaStore`].
 ///
-/// Defaults `C` to the canonical [`ContextFile`] (`opencode_runtime::ContextFile`) shared with
-/// `opencode-feature-restore`.
+/// Defaults `C` to the canonical [`ContextFile`] (`vcode_runtime::ContextFile`) shared with
+/// `vcode-feature-restore`.
 pub struct Attach<C = ContextFile> {
     /// Waiting in the composer for the next send, inline.
     pub files: Vec<Attachment>,
@@ -195,7 +195,7 @@ pub struct Failed {
 
 /// Object-safe host boundary for attaching files from disk, running/polling/cancelling remote
 /// uploads, the upload progress toast, and the system file picker.
-pub trait AttachmentsHost: opencode_kernel::AppFeedback {
+pub trait AttachmentsHost: vcode_kernel::AppFeedback {
     /// Read-only projection of the window's [`Attach`] state (must not dirty `Tracked` cells).
     fn attach_ref(&self) -> AttachRef<'_>;
     /// Mutable projection of the window's [`Attach`] state.
@@ -224,7 +224,7 @@ pub trait AttachmentsHost: opencode_kernel::AppFeedback {
     fn land_upload(&mut self, draft: Option<&str>, attachment: PathAttachment) {
         let _ = draft;
         if !self.attach_mut().add_path(attachment) {
-            self.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+            self.toast_say(vcode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
         }
     }
 
@@ -245,15 +245,15 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
         Ok(m) if m.is_file() => m.len() as usize,
         Ok(_) => {
             host.toast_say(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                opencode_i18n::t!("rune.attach.folder", name = name),
+                vcode_i18n::t!("rune.attach.failed").into(),
+                vcode_i18n::t!("rune.attach.folder", name = name),
             );
             return;
         }
         Err(e) => {
             host.toast_fail(
-                opencode_i18n::t!("rune.attach.failed").into(),
-                format!("{name}: {}", opencode_ui::toast::plain(&e.to_string())),
+                vcode_i18n::t!("rune.attach.failed").into(),
+                format!("{name}: {}", vcode_ui::toast::plain(&e.to_string())),
             );
             return;
         }
@@ -262,17 +262,17 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
         match from_path(path) {
             Ok(a) => {
                 if !host.attach_mut().add(a) {
-                    host.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+                    host.toast_say(vcode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
                 }
             }
-            Err(e) => host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_ui::toast::plain(&e)),
+            Err(e) => host.toast_fail(vcode_i18n::t!("rune.attach.failed").into(), vcode_ui::toast::plain(&e)),
         }
         return;
     }
     let mime = match head(path) {
         Ok(h) => mime_for(path, &h).to_owned(),
         Err(e) => {
-            host.toast_fail(opencode_i18n::t!("rune.attach.failed").into(), opencode_ui::toast::plain(&e));
+            host.toast_fail(vcode_i18n::t!("rune.attach.failed").into(), vcode_ui::toast::plain(&e));
             return;
         }
     };
@@ -282,13 +282,13 @@ pub fn attach_path(host: &mut dyn AttachmentsHost, path: &Path) {
             mime,
             path: path.to_string_lossy().into_owned(),
         }) {
-            host.toast_say(opencode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
+            host.toast_say(vcode_i18n::t!("prompt.toast.attachmentDuplicate.title").into(), String::new());
         }
         return;
     };
     // Each upload is its own (`attachments.ts:132`, a fresh id), so the same file twice
     // copies twice and lands once (`add_path` keeps one per path).
-    let id = opencode_kit::client::message_id();
+    let id = vcode_kit::client::message_id();
     let size = size as u64;
     let attempt = {
         let a = host.attach_mut();
@@ -425,11 +425,11 @@ fn upload_effects(
                     _ => None,
                 };
                 let line = match (why, &failed) {
-                    (uploads::Reject::Failed, Some(f)) => opencode_ui::toast::plain(&f.error),
-                    _ => opencode_i18n::t!("common.requestFailed").to_owned(),
+                    (uploads::Reject::Failed, Some(f)) => vcode_ui::toast::plain(&f.error),
+                    _ => vcode_i18n::t!("common.requestFailed").to_owned(),
                 };
                 // Desktop's `onUploadError` toast: no action, gone after the region's 5 s.
-                host.toast_say(opencode_i18n::t!("prompt.toast.uploadFailed.title").into(), line);
+                host.toast_say(vcode_i18n::t!("prompt.toast.uploadFailed.title").into(), line);
             }
         }
     }
@@ -454,7 +454,7 @@ pub fn cancel_upload(host: &mut dyn AttachmentsHost, id: &str) {
 /// Builds the system file picker options for attaching a file to the composer.
 pub fn pick_attachment_options(host: &dyn AttachmentsHost) -> rune::FileDialogOptions {
     rune::FileDialogOptions {
-        title: opencode_i18n::t!("rune.attach.pickerTitle").into(),
+        title: vcode_i18n::t!("rune.attach.pickerTitle").into(),
         directory: Some(host.composer_directory().into()),
         ..Default::default()
     }
@@ -471,7 +471,7 @@ pub fn handle_picked_attachment(host: &mut dyn AttachmentsHost, result: Result<O
             }
         }
         Ok(None) => {}
-        Err(e) => host.toast_fail(opencode_i18n::t!("rune.status.filePickerFailed").into(), e),
+        Err(e) => host.toast_fail(vcode_i18n::t!("rune.status.filePickerFailed").into(), e),
     }
 }
 

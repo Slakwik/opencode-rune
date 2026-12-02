@@ -1,8 +1,8 @@
 use super::*;
 use crate::popup::MenuButton as _;
 use crate::popup::{self, Item, Menu};
-use opencode_kit::servers::ServerKey;
-use opencode_i18n::t;
+use vcode_kit::servers::ServerKey;
+use vcode_i18n::t;
 
 // ---------------------------------------------------------------------------------------------
 // Home's projects (`home/projects/view.tsx`, `view.css`, `menu.tsx`): the column beside the
@@ -50,7 +50,7 @@ pub(super) fn column(s: &App, p: &Pal, selected: Option<&model::Project>, wide: 
         });
     } else {
         for proj in used {
-            let active = selected.is_some_and(|sel| opencode_servers::home::same_directory_key(&sel.directory) == opencode_servers::home::same_directory_key(&proj.directory));
+            let active = selected.is_some_and(|sel| vcode_servers::home::same_directory_key(&sel.directory) == vcode_servers::home::same_directory_key(&proj.directory));
             rows = rows.child(project_row(s, p, server, proj, active, row_w));
         }
     }
@@ -228,8 +228,8 @@ pub(crate) fn open_project_menu(s: &mut App, id: &str, anchor: String, tx: &mut 
 fn open_project_menu_in(s: &mut App, id: &str, dir: Option<&str>, anchor: String, tx: &mut Tx) {
     let proj = dir
         .and_then(|d| {
-            let key = opencode_servers::home::same_directory_key(d);
-            s.projects.iter().find(|p| p.id == id && opencode_servers::home::same_directory_key(&p.directory) == key)
+            let key = vcode_servers::home::same_directory_key(d);
+            s.projects.iter().find(|p| p.id == id && vcode_servers::home::same_directory_key(&p.directory) == key)
         })
         .or_else(|| s.project(id))
         .cloned();
@@ -273,11 +273,11 @@ fn open_project_menu_in(s: &mut App, id: &str, dir: Option<&str>, anchor: String
                         let name = super::super::project_or_dir(Some(&proj), &proj.directory);
                         crate::status_toast::fail(
                             s,
-                            opencode_i18n::t!("home.project.missing.title"),
-                            opencode_i18n::t!("home.project.missing.description", name = name),
+                            vcode_i18n::t!("home.project.missing.title"),
+                            vcode_i18n::t!("home.project.missing.description", name = name),
                         );
                     } else {
-                        crate::status_toast::fail(s, opencode_i18n::t!("common.requestFailed"), e);
+                        crate::status_toast::fail(s, vcode_i18n::t!("common.requestFailed"), e);
                     }
                 }
             }
@@ -434,7 +434,7 @@ pub(crate) fn home_projects_popover(s: &App, p: &Pal) -> Option<[El; 2]> {
     if s.route != Route::Home || !s.project_state.home_menu_open {
         return None;
     }
-    let selected_dir = s.home_selected().map(|p| opencode_servers::home::same_directory_key(&p.directory));
+    let selected_dir = s.home_selected().map(|p| vcode_servers::home::same_directory_key(&p.directory));
     let scope = super::scoped(s);
     let width = if scope { 280.0 } else { s.project_state.trigger_w.max(160.0) };
     let server = crate::servers::runtime::active(s);
@@ -459,7 +459,7 @@ pub(crate) fn home_projects_popover(s: &App, p: &Pal) -> Option<[El; 2]> {
         }
         let mut list = col().key("home-projects-options").w_full().gap(4.0);
         for proj in s.used_projects() {
-            let active = selected_dir.as_deref() == Some(opencode_servers::home::same_directory_key(&proj.directory).as_str());
+            let active = selected_dir.as_deref() == Some(vcode_servers::home::same_directory_key(&proj.directory).as_str());
             list = list.child(project_row(s, p, server, proj, active, row_w));
         }
         let add = nav_row(p, "hpm-add", &ic::FOLDER_ADD_LEFT, t!("home.project.add")).w_full().mt(4.0);

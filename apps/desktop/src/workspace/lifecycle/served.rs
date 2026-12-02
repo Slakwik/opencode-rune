@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use opencode_kit::model::{Message, Part, Transcript};
+use vcode_kit::model::{Message, Part, Transcript};
 use serde_json::{Value, json};
 
 /// How long after a step starts its page refresh lands.

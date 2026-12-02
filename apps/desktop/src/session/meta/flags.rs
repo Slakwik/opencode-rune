@@ -11,13 +11,13 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use opencode_kit::client::{FlagsOutcome, Request};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::client::{FlagsOutcome, Request};
+use vcode_kit::servers::ServerKey;
 
 use crate::{App, Route, Source};
 
-/// Per-window resolved server UI feature flags, stored in `opencode_kernel::StateSlots`.
-pub(crate) static FLAGS: opencode_kernel::Slot<LocationFlags> = opencode_kernel::Slot::new();
+/// Per-window resolved server UI feature flags, stored in `vcode_kernel::StateSlots`.
+pub(crate) static FLAGS: vcode_kernel::Slot<LocationFlags> = vcode_kernel::Slot::new();
 
 /// Backoff bounds, in seconds of the app clock.
 const BASE_RETRY: f64 = 2.0;

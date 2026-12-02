@@ -1,12 +1,12 @@
 //! The `ctx` a plugin half's setup receives: `GetService`, `CreateSignal`, `CreateEditor`,
 //! `BindHotState`, the `Add*` contribution methods of its half, and its `Disposing` signal.
-//! Spec decoding and contribution storage delegate to `opencode_plugin_runtime::contribs`.
+//! Spec decoding and contribution storage delegate to `vcode_plugin_runtime::contribs`.
 
 use std::rc::Rc;
 
 use mlua::{FromLua, Function, Lua, Table, Value};
-use opencode_plugin_runtime::contribs::allowed;
-use opencode_plugin_spec::{self as spec, ContributionKind};
+use vcode_plugin_runtime::contribs::allowed;
+use vcode_plugin_spec::{self as spec, ContributionKind};
 use rune_luau::Data;
 
 use crate::plugin_host::icons::intern;
@@ -32,7 +32,7 @@ pub fn build(lua: &Lua, vmx: &Rc<Vmx>, hot: &Table) -> mlua::Result<Table> {
             if let Some(half) = owner.upgrade() { half.epoch.set(half.epoch.get().wrapping_add(1)); }
             Ok(())
         })?;
-        let new: Function = opencode_plugin_runtime::chunk::load(lua, "local new, redraw = ...; return function() local s = new(); s:Connect(redraw); return s end").set_name("=ctx.CreateSignal").call((signal, redraw))?;
+        let new: Function = vcode_plugin_runtime::chunk::load(lua, "local new, redraw = ...; return function() local s = new(); s:Connect(redraw); return s end").set_name("=ctx.CreateSignal").call((signal, redraw))?;
         ctx.raw_set("CreateSignal", new)?;
     } else {
         ctx.raw_set("CreateSignal", lua.create_function(move |_, _: Value| signal.call::<Value>(()))?)?;

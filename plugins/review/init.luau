@@ -5,7 +5,7 @@
 -- tool, and the `review.changes` and `review.details` contracts the Files tree and the session
 -- details read. The changes themselves come from the host's diff engine (`Diff`).
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local kinds = require("@self/kinds")
 local panel = require("@self/panel")
 
@@ -132,7 +132,7 @@ return plugin.defineWindow(function(ctx)
 
     ctx:AddMcpTool({
         name = "open_diff",
-        description = "Open the Changes diff view in the OpenCode (Rune) side panel, optionally scoped to a mode and file.",
+        description = "Open the Changes diff view in the vcode side panel, optionally scoped to a mode and file.",
         inputSchema = {
             type = "object",
             properties = {
@@ -173,7 +173,7 @@ return plugin.defineWindow(function(ctx)
         end,
     })
 
-    -- `Changes` (`@opencode/plugin/gui/review`): the routed session's changes as the panel shows
+    -- `Changes` (`@vcode/plugin/gui/review`): the routed session's changes as the panel shows
     -- them, for the Files tree's change letters and the session details.
     Contracts:Provide("review.changes", {
         diffs = function(sid: string): { DiffFile }

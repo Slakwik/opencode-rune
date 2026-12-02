@@ -21,7 +21,7 @@ mod view;
 pub use codemode::{script_output_for_blocks, script_output_for_steps};
 pub use view::{block_row, calls, events as events_row, file_run_head_is_card, group, subagent as subagent_row, thoughts};
 
-use opencode_kit::model::{Assistant, Attachment, Notice, Part, ToolStatus};
+use vcode_kit::model::{Assistant, Attachment, Notice, Part, ToolStatus};
 
 use crate::activity::{events, rules};
 use crate::detail::{Category, Detail, Placement};
@@ -110,8 +110,8 @@ pub struct Loc {
 }
 
 impl Loc {
-    pub fn step<'a>(self, messages: &'a [opencode_kit::model::Message], script_diffs: bool) -> Option<Step<'a>> {
-        use opencode_kit::model::Message;
+    pub fn step<'a>(self, messages: &'a [vcode_kit::model::Message], script_diffs: bool) -> Option<Step<'a>> {
+        use vcode_kit::model::Message;
         let m = messages.get(self.entry as usize)?;
         if self.kind == LocKind::Notice {
             return match m {
@@ -222,8 +222,8 @@ pub fn live_thinking_shows(detail: &Detail) -> bool {
 /// Whether the turn `messages` end on ends in thoughts: its last part that shows is a thought,
 /// with only empty words, hidden calls or a run's end after it. A read of the last parts, not
 /// a fold of the turn, for the status line each poll asks about (`working::thinking`).
-pub fn ends_in_thought(messages: &[opencode_kit::model::Message]) -> bool {
-    use opencode_kit::model::{Message, NoticeKind};
+pub fn ends_in_thought(messages: &[vcode_kit::model::Message]) -> bool {
+    use vcode_kit::model::{Message, NoticeKind};
     for m in messages.iter().rev() {
         let a = match m {
             Message::Assistant(a) => a,
@@ -615,7 +615,7 @@ fn commentary(entries: &[Entry], settled: bool) -> Vec<(usize, usize)> {
 /// commentary keeps its last as the answer, so an interrupted or tool-ending run still leaves
 /// something to read.
 fn run_commentary(entries: &[Entry], run: std::ops::Range<usize>, settled: bool, out: &mut Vec<(usize, usize)>) {
-    use opencode_kit::model::TextPhase;
+    use vcode_kit::model::TextPhase;
     let parts = || entries[run.clone()].iter().zip(run.clone()).flat_map(|(e, mi)| {
         let step = match e {
             Entry::Step(a) => Some(*a),
@@ -654,7 +654,7 @@ fn run_commentary(entries: &[Entry], run: std::ops::Range<usize>, settled: bool,
 
 /// A tool's name in a group's label (`toolTitle`).
 pub fn tool_title(name: &str) -> &str {
-    use opencode_i18n::t;
+    use vcode_i18n::t;
     match name {
         "read" => t!("ui.tool.read"),
         "list" => t!("ui.tool.list"),
@@ -698,7 +698,7 @@ impl Label {
 
     /// `ui.messagePart.tools.used` for `count` and `title`, cut where its count and title stand.
     fn used(count: usize, title: String) -> Label {
-        let text = opencode_i18n::plural!("ui.messagePart.tools.used", count, tools = title);
+        let text = vcode_i18n::plural!("ui.messagePart.tools.used", count, tools = title);
         let at = text.find(&title).unwrap_or(text.len());
         let before = text[..at].trim();
         let after = text.get(at + title.len()..).unwrap_or("").trim().to_owned();
@@ -716,16 +716,16 @@ pub fn label(steps: &[Step]) -> Label {
     let is_thought = |s: &Step| matches!(s, Step::Thought { .. });
     let thoughts = steps.iter().enumerate().filter(|(i, s)| is_thought(s) && !(*i > 0 && is_thought(&steps[i - 1]))).count();
     if thoughts == 0 {
-        let updates = opencode_i18n::t!("ui.messagePart.context.updates");
+        let updates = vcode_i18n::t!("ui.messagePart.context.updates");
         return Label { count: None, title: String::new(), before: updates.into(), between: String::new(), after: String::new(), text: updates.into() };
     }
-    Label::used(thoughts, opencode_i18n::plural!("ui.messagePart.context.thought", thoughts))
+    Label::used(thoughts, vcode_i18n::plural!("ui.messagePart.context.thought", thoughts))
 }
 
 /// How long something took, as Desktop counts it (`ui.message.duration.*`): "3s",
 /// "1m 5s", "1h 2m".
 pub fn elapsed(ms: i64) -> String {
-    use opencode_i18n::{integer, t};
+    use vcode_i18n::{integer, t};
     let total = (ms / 1000).max(0);
     if total < 60 {
         return t!("ui.message.duration.seconds", count = integer(total));

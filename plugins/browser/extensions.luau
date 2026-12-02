@@ -4,7 +4,7 @@
 -- settings-view.ts,choices.tsx}` (`b9a60d9d07`; the Add dialog as of `5050225a09`, opencode#66355)
 -- and `proof/reference/e51247f626/ws9/`.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local extensions = {}
 

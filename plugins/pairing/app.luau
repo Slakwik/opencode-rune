@@ -6,7 +6,7 @@
 -- is on. Windows reach it through the `pairing` contract: a request returns a call id, and its
 -- outcome lands in `results` under it.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local service = require("./service")
 
 local RESULTS_KEPT = 64

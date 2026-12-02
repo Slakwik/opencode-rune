@@ -4,7 +4,7 @@
 //! review's `SessionReview`): lines selected in a file's code or diff open a comment box under
 //! them; a comment goes to the composer as a card (`composer.attach`), shows under its lines in
 //! every view of that file, and can be edited or deleted there. The prompt that sends it carries
-//! it as a file of those lines and a line of its text (`opencode_kit::model::FileComment`), and
+//! it as a file of those lines and a line of its text (`vcode_kit::model::FileComment`), and
 //! clears the session's comments (`submit.ts:413-417`).
 //!
 //! A session's comments (`comments.tsx`) and its comment focus hand-off (`focus`) are the app's;
@@ -20,8 +20,8 @@ pub mod view;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use opencode_kit::model::{CommentOrigin, FileComment, PromptComment};
-use opencode_ui::popup::Menu;
+use vcode_kit::model::{CommentOrigin, FileComment, PromptComment};
+use vcode_ui::popup::Menu;
 use rune::machine::{Attempt, Seq};
 use rune::{El, TextEdit, Tx, Waker};
 use rune_kit::diff::Side;
@@ -45,7 +45,7 @@ pub type SavedCommentsLoaded = Box<dyn FnOnce(Vec<(String, String)>) + Send>;
 ///
 /// Extends [`QuoteHost`] because line comments share the composer's pending comment cards
 /// ([`crate::quote::Quotes`]), composer focus, spellcheck setting, and `@` file path search.
-pub trait LineCommentsHost: QuoteHost + opencode_kernel::AppEnv {
+pub trait LineCommentsHost: QuoteHost + vcode_kernel::AppEnv {
     /// Line-comments state (tracked read).
     fn line_comments(&self) -> &LineComments;
     /// Line-comments state (tracked write — callers only invoke when mutating).
@@ -94,7 +94,7 @@ pub trait LineCommentsHost: QuoteHost + opencode_kernel::AppEnv {
     /// `anchor` that opens `menu` and forwards the picked item id (`Some("edit")`,
     /// `Some("delete")`, or `None`) to `on_pick`.
     ///
-    /// Hosts implementing [`opencode_ui::popup::PopupHost`] can delegate in one line to
+    /// Hosts implementing [`vcode_ui::popup::PopupHost`] can delegate in one line to
     /// [`view::popup_menu_button`].
     fn wrap_comment_menu_button(
         &self,
@@ -333,7 +333,7 @@ pub fn line_comment(host: &mut dyn LineCommentsHost, spot: &Spot, event: machine
             machine::Effect::Delete { id } => remove_line_comment(host, &spot.session, &id),
             machine::Effect::Discarded { comment, selection, edit } => {
                 let discarded = Discarded { spot: spot.clone(), selection, comment, edit };
-                host.offer_discarded_comment(opencode_i18n::t!("rune.undo.commentDiscarded"), discarded);
+                host.offer_discarded_comment(vcode_i18n::t!("rune.undo.commentDiscarded"), discarded);
             }
         }
     }

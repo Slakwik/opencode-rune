@@ -1,12 +1,12 @@
-//! Desktop host adapter for `opencode-feature-annotations::line_comments` (`features/annotations`).
+//! Desktop host adapter for `vcode-feature-annotations::line_comments` (`features/annotations`).
 
-pub use opencode_feature_annotations::line_comments::*;
+pub use vcode_feature_annotations::line_comments::*;
 
 use std::rc::Rc;
 
-use opencode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
-use opencode_kit::model::CommentOrigin;
-use opencode_ui::popup::Menu;
+use vcode_kernel::{EscapeLayer, Feature, KernelBuilder, Slot};
+use vcode_kit::model::CommentOrigin;
+use vcode_ui::popup::Menu;
 use rune::{El, Tx};
 use serde_json::Value;
 
@@ -245,14 +245,14 @@ impl Feature<App> for AnnotationsFeature {
             .register_slot(&crate::quote::QUOTE)
             .register_slot(&LINE_COMMENTS);
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.quote_editor")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.quote_editor")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     crate::quote::editor::view(s, p, cx).into_iter().collect()
                 }),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.quote_toolbar")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.quote_toolbar")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     crate::quote::toolbar(s, p, cx).into_iter().collect()
@@ -260,7 +260,7 @@ impl Feature<App> for AnnotationsFeature {
                 .above("overlay.quote_editor"),
         );
         builder.register_overlay(
-            opencode_kernel::OverlayRegistration::<App>::new("overlay.line_comment_toolbar")
+            vcode_kernel::OverlayRegistration::<App>::new("overlay.line_comment_toolbar")
                 .with_render(crate::overlays::layer::FLOATING_CHROME, |s, cx| {
                     let p = crate::palette::pal(s.dark(cx));
                     selection::toolbar(s, p, cx).into_iter().collect()

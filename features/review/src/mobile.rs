@@ -5,15 +5,15 @@
 
 use std::rc::Rc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_code_view::{DiffDocState, DiffViewer, PreparedDiffDoc, scroll_bar, scroll_gutter};
-use opencode_i18n::t;
+use vcode_code_view::notes::LineNotes;
+use vcode_code_view::{DiffDocState, DiffViewer, PreparedDiffDoc, scroll_bar, scroll_gutter};
+use vcode_i18n::t;
 use rune::{Color, Direction, El, Icon, ScrollSpec, Shadow, TextStyle, Tx, col, el, icon, row, text};
 use rune_kit::ScrollBar;
 use rune_kit::diff::{FileDiff, FileStatus};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::{Elevate as _, Pal};
-use opencode_ui::style::{HOVER_FADE, INSTANT, UI};
+use vcode_ui::palette::{Elevate as _, Pal};
+use vcode_ui::style::{HOVER_FADE, INSTANT, UI};
 
 use crate::data::{ReviewFileMeta, prepare_narrow_paths};
 use crate::{ReviewHost, SessionReview};
@@ -304,7 +304,7 @@ fn list<H: ReviewHost + 'static>(
 }
 
 fn trigger_shell(p: &Pal, m: &ReviewFileMeta, open: bool, last: bool) -> El {
-    let (dir, name) = opencode_kit::path::split(&m.path);
+    let (dir, name) = vcode_kit::path::split(&m.path);
     let can = m.additions + m.deletions > 0;
     let r = row()
         .key("trigger")

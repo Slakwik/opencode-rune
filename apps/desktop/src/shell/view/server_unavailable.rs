@@ -3,8 +3,8 @@
 //! incompatible version) and `ServerSignedOutPanel` (the server refused our credentials). A
 //! plugin server's own cover (`PluginServerCover`) is the plugin host's.
 
-use opencode_kit::servers::ServerKey;
-use opencode_servers::health::{self, Health};
+use vcode_kit::servers::ServerKey;
+use vcode_servers::health::{self, Health};
 use rune::{El, Tx, col, icon, text};
 use rune_theme_opencode::icons as ic;
 
@@ -73,7 +73,7 @@ fn heading(p: &Pal, title: String, description: String) -> El {
 
 fn close_tab(p: &Pal, tab: &str) -> El {
     let tab = tab.to_owned();
-    crate::widgets::button(opencode_i18n::t!("session.error.notFound.closeTab"), rune_kit::ButtonVariant::Neutral)
+    crate::widgets::button(vcode_i18n::t!("session.error.notFound.closeTab"), rune_kit::ButtonVariant::Neutral)
         .icon(&ic::XMARK_SMALL)
         .on_press_tx(move |s: &mut App, tx: &mut Tx| s.close_tab(&tab, tx))
         .build(crate::palette::kit(p))
@@ -84,10 +84,10 @@ fn close_tab(p: &Pal, tab: &str) -> El {
 pub fn unavailable(p: &Pal, reason: Reason, server: &ServerKey, close: Option<&str>) -> El {
     let name = crate::servers::runtime::label(server);
     let (key, title, description) = match reason {
-        Reason::Unreachable => ("session-unreachable", opencode_i18n::t!("session.error.unreachable"), opencode_i18n::t!("session.error.unreachable.description", server = name).to_owned()),
+        Reason::Unreachable => ("session-unreachable", vcode_i18n::t!("session.error.unreachable"), vcode_i18n::t!("session.error.unreachable.description", server = name).to_owned()),
         Reason::Incompatible => {
             let version = health::version(crate::servers::runtime::health(server).as_ref()).unwrap_or("1").to_owned();
-            ("session-incompatible", opencode_i18n::t!("session.error.incompatible"), opencode_i18n::t!("session.error.incompatible.description", server = name, version = version).to_owned())
+            ("session-incompatible", vcode_i18n::t!("session.error.incompatible"), vcode_i18n::t!("session.error.incompatible.description", server = name, version = version).to_owned())
         }
     };
     let mut children = vec![icon(&ic::OUTLINE_HEXAGONAL_WARNING, 20.0).color(p.danger), heading(p, title.to_owned(), description)];
@@ -101,11 +101,11 @@ pub fn signed_out(p: &Pal, server: &ServerKey) -> El {
     let name = crate::servers::runtime::label(server);
     let mut children = vec![
         icon(&ic::LOCK, 20.0).color(p.icon_muted),
-        heading(p, opencode_i18n::t!("session.error.signedOut").to_owned(), opencode_i18n::t!("session.error.signedOut.description", server = name).to_owned()),
+        heading(p, vcode_i18n::t!("session.error.signedOut").to_owned(), vcode_i18n::t!("session.error.signedOut.description", server = name).to_owned()),
     ];
     if let Some(url) = saved_url(server) {
         children.push(
-            crate::widgets::button(opencode_i18n::t!("session.error.signedOut.signIn"), rune_kit::ButtonVariant::Neutral)
+            crate::widgets::button(vcode_i18n::t!("session.error.signedOut.signIn"), rune_kit::ButtonVariant::Neutral)
                 .on_press_tx(move |s: &mut App, tx: &mut Tx| crate::servers::dialog::open(s, Some(&url), tx))
                 .build(crate::palette::kit(p))
                 .key("session-signed-out-sign-in"),
@@ -117,9 +117,9 @@ pub fn signed_out(p: &Pal, server: &ServerKey) -> El {
 /// The session header's word for a signed-out server whose session stays on screen: what
 /// [`signed_out`] says, in one line, with its Sign in again as a link.
 pub fn signed_out_status(p: &Pal, server: &ServerKey) -> El {
-    let label = text(opencode_i18n::t!("session.error.signedOut").to_owned()).font(crate::view::UI_SMALL).color(p.faint);
+    let label = text(vcode_i18n::t!("session.error.signedOut").to_owned()).font(crate::view::UI_SMALL).color(p.faint);
     let link = saved_url(server).map(|url| {
-        text(opencode_i18n::t!("session.error.signedOut.signIn").to_owned())
+        text(vcode_i18n::t!("session.error.signedOut.signIn").to_owned())
             .key("connection-sign-in")
             .font(crate::view::UI_SMALL)
             .color(p.text)
@@ -130,7 +130,7 @@ pub fn signed_out_status(p: &Pal, server: &ServerKey) -> El {
 
 /// The `servers.json` address of server `key`, when it was added by address.
 fn saved_url(key: &ServerKey) -> Option<String> {
-    crate::servers::list().into_iter().find(|x| opencode_servers::ServerConn::http_server(&x.url).is_some_and(|c| c.key() == *key)).map(|x| x.url)
+    crate::servers::list().into_iter().find(|x| vcode_servers::ServerConn::http_server(&x.url).is_some_and(|c| c.key() == *key)).map(|x| x.url)
 }
 
 /// `SessionNotFoundPanel`: the server's name and the session's id, and Close tab.
@@ -141,7 +141,7 @@ pub fn not_found(p: &Pal, server: &ServerKey, id: &str, close: &str) -> El {
         .child(text(crate::servers::runtime::label(server)).font(BODY).color(p.text))
         .child(text(id.to_owned()).font(ID).color(p.v1_text_base).fill(p.text.alpha(0.08)).radius(4.0).px(4.0).py(2.0));
     frame("session-not-found", vec![
-        heading(p, opencode_i18n::t!("session.error.notFound").to_owned(), opencode_i18n::t!("session.error.notFound.description").to_owned()),
+        heading(p, vcode_i18n::t!("session.error.notFound").to_owned(), vcode_i18n::t!("session.error.notFound.description").to_owned()),
         ident,
         close_tab(p, close),
     ])

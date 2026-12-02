@@ -10,7 +10,7 @@ use std::time::Duration;
 #[cfg(not(target_arch = "wasm32"))]
 use base64::Engine as _;
 use mlua::{Lua, MultiValue, Value};
-use opencode_plugin_spec::ColorSpec;
+use vcode_plugin_spec::ColorSpec;
 #[cfg(not(target_arch = "wasm32"))]
 use rune::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
@@ -311,7 +311,7 @@ pub fn build_message_signal(lua: &Lua, vmx: &std::rc::Rc<crate::plugin_host::vm:
         Ok(())
     })?;
     let raw_msg_sig = crate::plugin_host::services::signal(lua, vmx, "Embeds.Message")?;
-    opencode_plugin_runtime::chunk::load(
+    vcode_plugin_runtime::chunk::load(
         lua,
         "local sig, delta = ...
         local proxy = {}

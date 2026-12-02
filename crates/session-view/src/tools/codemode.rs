@@ -10,7 +10,7 @@
 
 
 
-use opencode_kit::model::ToolStatus;
+use vcode_kit::model::ToolStatus;
 use rune::{El, TextStyle, Tx, col, el, row, text};
 use serde_json::Value;
 
@@ -33,7 +33,7 @@ const PILL_FONT: TextStyle = TextStyle::new(11.0, 440.0).mono().lh(16.0);
 /// (`RepeatBadge`, `codemode-tools.tsx:12-22`).
 pub fn repeat_badge(p: &Pal, count: Option<u64>) -> Option<El> {
     let n = count.filter(|&n| n > 1)?;
-    let label = opencode_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
+    let label = vcode_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
     Some(
         row()
             .key("codemode-repeat-badge")
@@ -73,13 +73,13 @@ pub fn script_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let summary = script_summary(c.metadata, c.status);
     let failed = script_runtime_error(c.status, c.metadata).is_some();
-    let tag = failed.then(|| (opencode_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
+    let tag = failed.then(|| (vcode_i18n::t!("ui.toolErrorCard.failed").to_owned(), true));
     let code = field(c.input, "code").map(str::trim_end).filter(|x| !x.is_empty());
     let view_code = code
         .filter(|_| *c.status != ToolStatus::Pending)
         .map(|_| super::execute::view_code_button::<S>(p, cx.session, c.id).ml(4.0));
     let t = Trigger {
-        title: opencode_i18n::t!("ui.timeline.script.title").into(),
+        title: vcode_i18n::t!("ui.timeline.script.title").into(),
         compact: true,
         subtitle: summary,
         tag,
@@ -92,7 +92,7 @@ fn script_summary(metadata: &Value, status: &ToolStatus) -> Option<String> {
     if metadata.get("jobID").is_some_and(|v| !v.is_null())
         || (*status == ToolStatus::Completed && metadata["background"].as_bool() == Some(true))
     {
-        return Some(opencode_i18n::t!("ui.timeline.script.backgrounded").to_owned());
+        return Some(vcode_i18n::t!("ui.timeline.script.backgrounded").to_owned());
     }
     let raw = metadata["toolCalls"].as_array()?;
     let total = raw.len();
@@ -124,32 +124,32 @@ fn script_summary(metadata: &Value, status: &ToolStatus) -> Option<String> {
         }
     }
     if valid == 0 {
-        return Some(opencode_i18n::plural!("ui.tool.execute.calls", total));
+        return Some(vcode_i18n::plural!("ui.tool.execute.calls", total));
     }
     let mut parts: Vec<String> = Vec::new();
     if reads > 0 {
-        parts.push(opencode_i18n::plural!("ui.timeline.activity.reads", reads));
+        parts.push(vcode_i18n::plural!("ui.timeline.activity.reads", reads));
     }
     if searches > 0 {
-        parts.push(opencode_i18n::plural!("ui.timeline.activity.searches", searches));
+        parts.push(vcode_i18n::plural!("ui.timeline.activity.searches", searches));
     }
     if commands > 0 {
-        parts.push(opencode_i18n::plural!("ui.timeline.activity.commands", commands));
+        parts.push(vcode_i18n::plural!("ui.timeline.activity.commands", commands));
     }
     if model_calls > 0 {
-        parts.push(opencode_i18n::plural!("ui.timeline.activity.modelCalls", model_calls));
+        parts.push(vcode_i18n::plural!("ui.timeline.activity.modelCalls", model_calls));
     }
     if subagents > 0 {
-        parts.push(opencode_i18n::plural!("ui.timeline.activity.subagents", subagents));
+        parts.push(vcode_i18n::plural!("ui.timeline.activity.subagents", subagents));
     }
     if edits > 0 {
-        parts.push(opencode_i18n::plural!("ui.timeline.activity.editedFiles", edits));
+        parts.push(vcode_i18n::plural!("ui.timeline.activity.editedFiles", edits));
     }
     for ns in namespaces {
         parts.push(ns);
     }
     if parts.is_empty() {
-        Some(opencode_i18n::plural!("ui.tool.execute.calls", total))
+        Some(vcode_i18n::plural!("ui.tool.execute.calls", total))
     } else {
         Some(parts.join(", "))
     }
@@ -166,14 +166,14 @@ pub fn mcp_expandable_in(input: &Value, tool_name: &str, repeat: Option<u64>, av
     if obj.len() > 3 || obj.values().any(|v| inline_value_preview(v).1) {
         return true;
     }
-    let called_w = rune::text::measure(opencode_i18n::t!("ui.timeline.codemode.called"), &[], UI, None).0;
+    let called_w = rune::text::measure(vcode_i18n::t!("ui.timeline.codemode.called"), &[], UI, None).0;
     let chip_w = if split_tool_namespace(tool_name).is_some() {
         rune::text::measure(tool_name, &[], CHIP_FONT, None).0 + 12.0 + 6.0
     } else {
         0.0
     };
     let badge_w = repeat.filter(|&n| n > 1).map_or(0.0, |n| {
-        let lbl = opencode_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
+        let lbl = vcode_i18n::t!("ui.timeline.codemode.repeatCount", count = n.to_string());
         rune::text::measure(&lbl, &[], BADGE_FONT, None).0 + 10.0 + 6.0
     });
     let mut inline = String::from("(");
@@ -262,7 +262,7 @@ pub fn mcp_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let expandable = mcp_expandable_in(c.input, c.name, repeat, super::lists::column(cx.session));
     let d = Display::of(s, cx, c, expandable);
     let id = format!("tool-{}", c.id);
-    let called = opencode_i18n::t!("ui.timeline.codemode.called");
+    let called = vcode_i18n::t!("ui.timeline.codemode.called");
     let title = if d.busy() {
         crate::working::shimmer(s, p, called, UI, 0.0).key("title")
     } else {
@@ -352,7 +352,7 @@ pub fn mcp_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
         let raw_json = serde_json::to_string_pretty(c.input).unwrap_or_else(|_| "{}".into());
         let copy_id = format!("codemode-params-{}", c.id);
         let done = crate::copied::is_copied(s, &copy_id);
-        let copy_label = if done { opencode_i18n::t!("ui.message.copied") } else { opencode_i18n::t!("ui.message.copy") };
+        let copy_label = if done { vcode_i18n::t!("ui.message.copied") } else { vcode_i18n::t!("ui.message.copy") };
         let copy_btn = row()
             .key("copy-btn")
             .role("button")
@@ -464,7 +464,7 @@ pub fn codemode_search_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) 
     let code_act = super::source_execute_code_action(s, p, cx.session, c);
     if let Some(ns) = field(c.input, "namespace").map(str::trim).filter(|s| !s.is_empty()) {
         let marker = "__OPENCODE_LOADED_TOOLS__";
-        let template = opencode_i18n::t!("ui.timeline.codemode.loadedTools", name = marker);
+        let template = vcode_i18n::t!("ui.timeline.codemode.loadedTools", name = marker);
         let (before, after) = template.split_once(marker).unwrap_or(("Loaded", "tools"));
         let item = loaded_item(s, p, before.trim(), &[(ns.to_owned(), d.busy())], Some(after.trim()).filter(|a| !a.is_empty()));
         let row_el = if repeat.is_some() || code_act.is_some() {
@@ -482,7 +482,7 @@ pub fn codemode_search_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) 
         return still(row_el);
     }
     let query = field(c.input, "query").map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
-    let label = opencode_i18n::t!("ui.timeline.codemode.searchedTools");
+    let label = vcode_i18n::t!("ui.timeline.codemode.searchedTools");
     let title = if d.busy() {
         crate::working::shimmer(s, p, label, UI, 0.0).key("title")
     } else {
@@ -524,7 +524,7 @@ pub fn codemode_llm_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> 
             })
         });
     let t = Trigger {
-        title: opencode_i18n::t!("ui.timeline.codemode.modelCall").into(),
+        title: vcode_i18n::t!("ui.timeline.codemode.modelCall").into(),
         compact: true,
         subtitle,
         ..Default::default()
@@ -537,7 +537,7 @@ pub fn codemode_llm_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> 
 pub fn repeated_read_tool<S: TimelineHost>(s: &S, p: &Pal, cx: Ctx, c: &Call) -> El {
     let d = Display::of(s, cx, c, false);
     let t = Trigger {
-        title: opencode_i18n::t!("ui.tool.read").into(),
+        title: vcode_i18n::t!("ui.tool.read").into(),
         compact: true,
         subtitle: path(c.input).map(|x| file_name(x).to_owned()),
         args: read_args(c.input),

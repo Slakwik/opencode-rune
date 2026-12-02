@@ -79,7 +79,7 @@ mod working {
 }
 
 #[allow(unused_imports)]
-pub(crate) use opencode_platform::{askpass, telemetry, wall, wall_ms, web_fetch};
+pub(crate) use vcode_platform::{askpass, telemetry, wall, wall_ms, web_fetch};
 
 mod app;
 mod dialogs;
@@ -112,13 +112,13 @@ pub use workspace::lifecycle::launch::last_exit::{OomGuard, alloc_failed};
 pub(crate) fn init_features() {
     static INIT: std::sync::Once = std::sync::Once::new();
     INIT.call_once(|| {
-        fn doc_lookup(key: &str) -> opencode_platform::DocLookup {
+        fn doc_lookup(key: &str) -> vcode_platform::DocLookup {
             match storage::doc(key) {
-                opencode_storage::Lookup::Ready(v) => opencode_platform::DocLookup::Ready(v),
-                opencode_storage::Lookup::Pending => opencode_platform::DocLookup::Pending,
+                vcode_storage::Lookup::Ready(v) => vcode_platform::DocLookup::Ready(v),
+                vcode_storage::Lookup::Pending => vcode_platform::DocLookup::Pending,
             }
         }
-        opencode_platform::storage::configure(opencode_platform::StoragePort {
+        vcode_platform::storage::configure(vcode_platform::StoragePort {
             is_ready: storage::is_ready,
             attended,
             read_json: storage::json,
@@ -129,7 +129,7 @@ pub(crate) fn init_features() {
             set_doc: storage::set_doc,
             hand_off_doc: storage::hand_off_doc,
         });
-        opencode_storage::configure_runner(|op| storage::with_storage(op));
+        vcode_storage::configure_runner(|op| storage::with_storage(op));
         keymap::init();
         rune_mcp::init();
         updater::init();
@@ -398,7 +398,7 @@ pub fn run_native() {
             }
         })
         .ok();
-    opencode_kit::client::set_download_dir(dirs::downloads());
+    vcode_kit::client::set_download_dir(dirs::downloads());
     // With `HARNESS_OPEN_EXTERNAL_LOG` set, a debug build or a headless run records every external
     // open instead of making it; a window does so only in a harness run rooted in its own folders,
     // to a log inside that root.
@@ -487,7 +487,7 @@ pub fn run_native() {
         })
         .on_close(|s, _| {
             plugin_host::on_app_before_quit(Some(s));
-            plugin_host::dispose_window(s, opencode_plugin_spec::DisposeReason::Quit);
+            plugin_host::dispose_window(s, vcode_plugin_spec::DisposeReason::Quit);
             plugin_host::aux_windows::close_all(s);
             plugin_host::native::embeds::close_all(s);
             let scheduler = s.kernel.scheduler.clone();
@@ -550,7 +550,7 @@ pub mod web_api {
         crate::storage::presented();
     }
 
-    pub fn storage_flush(reason: opencode_storage::FlushReason, wait: bool) {
+    pub fn storage_flush(reason: vcode_storage::FlushReason, wait: bool) {
         crate::storage::flush(reason, wait);
     }
 

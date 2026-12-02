@@ -9,7 +9,7 @@
 //! A press claims the request: its buttons go off until the server takes the reply, then the dock
 //! goes and the composer comes back with its draft (`permission-machine.ts`).
 
-use opencode_kit::model::Pending;
+use vcode_kit::model::Pending;
 use rune::{El, TextStyle, Tx, col, el, icon, row, spacer, text};
 use rune_theme_opencode::icons as ic;
 
@@ -33,20 +33,20 @@ const INPUT_MAX_H: f32 = 160.0;
 /// Desktop has none for `shell` (its key is still `bash`), so a command shows the tool's name.
 pub fn description(action: &str) -> Option<&'static str> {
     Some(match action {
-        "read" => opencode_i18n::t!("settings.permissions.tool.read.description"),
-        "edit" => opencode_i18n::t!("settings.permissions.tool.edit.description"),
-        "glob" => opencode_i18n::t!("settings.permissions.tool.glob.description"),
-        "grep" => opencode_i18n::t!("settings.permissions.tool.grep.description"),
-        "list" => opencode_i18n::t!("settings.permissions.tool.list.description"),
-        "bash" => opencode_i18n::t!("settings.permissions.tool.bash.description"),
-        "task" => opencode_i18n::t!("settings.permissions.tool.task.description"),
-        "skill" => opencode_i18n::t!("settings.permissions.tool.skill.description"),
-        "lsp" => opencode_i18n::t!("settings.permissions.tool.lsp.description"),
-        "todowrite" => opencode_i18n::t!("settings.permissions.tool.todowrite.description"),
-        "webfetch" => opencode_i18n::t!("settings.permissions.tool.webfetch.description"),
-        "websearch" => opencode_i18n::t!("settings.permissions.tool.websearch.description"),
-        "external_directory" => opencode_i18n::t!("settings.permissions.tool.external_directory.description"),
-        "doom_loop" => opencode_i18n::t!("settings.permissions.tool.doom_loop.description"),
+        "read" => vcode_i18n::t!("settings.permissions.tool.read.description"),
+        "edit" => vcode_i18n::t!("settings.permissions.tool.edit.description"),
+        "glob" => vcode_i18n::t!("settings.permissions.tool.glob.description"),
+        "grep" => vcode_i18n::t!("settings.permissions.tool.grep.description"),
+        "list" => vcode_i18n::t!("settings.permissions.tool.list.description"),
+        "bash" => vcode_i18n::t!("settings.permissions.tool.bash.description"),
+        "task" => vcode_i18n::t!("settings.permissions.tool.task.description"),
+        "skill" => vcode_i18n::t!("settings.permissions.tool.skill.description"),
+        "lsp" => vcode_i18n::t!("settings.permissions.tool.lsp.description"),
+        "todowrite" => vcode_i18n::t!("settings.permissions.tool.todowrite.description"),
+        "webfetch" => vcode_i18n::t!("settings.permissions.tool.webfetch.description"),
+        "websearch" => vcode_i18n::t!("settings.permissions.tool.websearch.description"),
+        "external_directory" => vcode_i18n::t!("settings.permissions.tool.external_directory.description"),
+        "doom_loop" => vcode_i18n::t!("settings.permissions.tool.doom_loop.description"),
         _ => return None,
     })
 }
@@ -106,7 +106,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
         .gap(8.0)
         .center_y()
         .child(el().key("permission-icon").size(ICON_W, 20.0).center().child(icon(&ic::WARNING, 16.0).color(p.v1_icon_warning)))
-        .child(text(opencode_i18n::t!("notification.permission.title")).key("permission-title").font(TITLE).color(p.text).shrink());
+        .child(text(vcode_i18n::t!("notification.permission.title")).key("permission-title").font(TITLE).color(p.text).shrink());
     // What the tool does, else its name in code.
     let what = match description(&action) {
         Some(d) => text(d).key("permission-hint").font(HINT).color(p.muted).wrap(),
@@ -153,9 +153,9 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
             row()
                 .key("permission-actions")
                 .gap(8.0)
-                .child(answer("perm-deny", opencode_i18n::t!("ui.permission.deny"), Variant::Ghost, "reject"))
-                .child(answer("perm-always", opencode_i18n::t!("ui.permission.allowAlways"), Variant::Neutral, "always"))
-                .child(answer("perm-once", opencode_i18n::t!("ui.permission.allowOnce"), Variant::Submit, "once")),
+                .child(answer("perm-deny", vcode_i18n::t!("ui.permission.deny"), Variant::Ghost, "reject"))
+                .child(answer("perm-always", vcode_i18n::t!("ui.permission.allowAlways"), Variant::Neutral, "always"))
+                .child(answer("perm-once", vcode_i18n::t!("ui.permission.allowOnce"), Variant::Submit, "once")),
         );
     // Its own card (`dock-prompt[data-kind="permission"]`): mask the tray edge behind the card
     // with an opaque `bg-base` 0.5 pt ring underneath `--v2-elevation-raised` (`composer/mod.rs:473`),

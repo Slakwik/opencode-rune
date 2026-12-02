@@ -1,6 +1,6 @@
 //! Files panel (`packages/gui-extensions/src/file/`): workspace tree, file loading,
 //! live watching, Markdown / HTML / table / Mermaid / image / video previews, inline-code path
-//! resolution, and [`CodeViewer`](opencode_code_view::CodeViewer) integration.
+//! resolution, and [`CodeViewer`](vcode_code_view::CodeViewer) integration.
 
 #![forbid(unsafe_code)]
 
@@ -31,7 +31,7 @@ pub mod watch;
 use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 
-use opencode_code_view::CodeDocState;
+use vcode_code_view::CodeDocState;
 use rune::time::Instant;
 use rune::{Latest, TextEdit, Waker};
 use rune_kit::{FileNode, TreeModel};

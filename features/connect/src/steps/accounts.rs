@@ -3,12 +3,12 @@
 
 use std::time::Duration;
 
-use opencode_kit::integration::Connection;
+use vcode_kit::integration::Connection;
 use rune::{El, Key, KeyEvent, TextEdit, Tx, col, el, icon, row, spacer, text};
 use rune_kit::{ButtonVariant, TextInput};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::{Pal, kit};
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::{Pal, kit};
 
 use super::{open_url, provider_id};
 use crate::catalog;
@@ -26,7 +26,7 @@ fn rename_account(host: &mut dyn ConnectHost, credential: &str, tx: &mut Tx) {
         return;
     }
     if !host.can_write() {
-        host.toast_fail(opencode_i18n::t!("common.requestFailed").to_owned(), run::read_only());
+        host.toast_fail(vcode_i18n::t!("common.requestFailed").to_owned(), run::read_only());
         return;
     }
     let dir = crate::connect_dir(host).map(str::to_owned);
@@ -109,7 +109,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
     let mut rows = col()
         .key("provider-accounts")
         .role("radiogroup")
-        .label_static(opencode_i18n::t!("dialog.provider.accounts.connected"))
+        .label_static(vcode_i18n::t!("dialog.provider.accounts.connected"))
         .gap(2.0);
     for a in list {
         if *action == AccountAction::Confirming(a.id.clone()) {
@@ -122,10 +122,10 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
                     .gap(6.0)
                     .center_y()
                     .radius(6.0)
-                    .child(text(opencode_i18n::t!("dialog.provider.accounts.removeConfirm", account = a.label)).role("alert").font(BODY).color(p.text).grow(1.0).shrink().truncate())
-                    .child(ui::button(opencode_i18n::t!("common.cancel"), ButtonVariant::GhostMuted).on_press_tx(|s: &mut H, tx: &mut Tx| cancel_remove(s, tx)).build(kit(p)))
+                    .child(text(vcode_i18n::t!("dialog.provider.accounts.removeConfirm", account = a.label)).role("alert").font(BODY).color(p.text).grow(1.0).shrink().truncate())
+                    .child(ui::button(vcode_i18n::t!("common.cancel"), ButtonVariant::GhostMuted).on_press_tx(|s: &mut H, tx: &mut Tx| cancel_remove(s, tx)).build(kit(p)))
                     .child(
-                        ui::button(opencode_i18n::t!("dialog.provider.accounts.remove"), ButtonVariant::Neutral)
+                        ui::button(vcode_i18n::t!("dialog.provider.accounts.remove"), ButtonVariant::Neutral)
                             .on_press_tx(move |s: &mut H, tx: &mut Tx| confirm_remove(s, &confirm, tx))
                             .build(kit(p)),
                     ),
@@ -136,7 +136,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
             let credential = a.id.clone();
             // `account-name.tsx`'s InlineInput is `dir="auto"`.
             let field = TextInput::new(&o.rename)
-                .label(opencode_i18n::t!("settings.providers.account.name"))
+                .label(vcode_i18n::t!("settings.providers.account.name"))
                 .width(None)
                 .plain()
                 .spellcheck(s.spellcheck())
@@ -176,7 +176,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
             .child(el().size(16.0, 16.0).center().children(is_active.then(|| icon(&ic::CHECK_SMALL, 14.0).color(p.icon))))
             .child(text(a.label.clone()).font(BODY).color(p.text).shrink().truncate());
         if a.status.is_some() {
-            line = line.child(spacer()).child(text(opencode_i18n::t!("dialog.provider.needsSignIn")).font(BODY).color(p.warning));
+            line = line.child(spacer()).child(text(vcode_i18n::t!("dialog.provider.needsSignIn")).font(BODY).color(p.warning));
         }
         if !busy {
             line = line.on_press_tx(move |s: &mut H, tx: &mut Tx| choose_account(s, &pick, tx));
@@ -185,7 +185,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
         let options = el()
             .key(format!("account-options-{}", a.id))
             .role("button")
-            .label(opencode_i18n::t!("dialog.provider.accounts.options", account = a.label))
+            .label(vcode_i18n::t!("dialog.provider.accounts.options", account = a.label))
             .size(24.0, 24.0)
             .mr(4.0)
             .radius(4.0)
@@ -204,7 +204,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
     let mut add = row()
         .key("provider-account-add")
         .role("button")
-        .label_static(opencode_i18n::t!("dialog.provider.accounts.add"))
+        .label_static(vcode_i18n::t!("dialog.provider.accounts.add"))
         .w_full()
         .h(28.0)
         .pl(6.0)
@@ -216,7 +216,7 @@ pub(super) fn view<H: ConnectHost + 'static>(s: &H, p: &Pal) -> El {
         .hover(p.hover)
         .press(p.pressed)
         .child(el().size(16.0, 16.0).center().child(icon(&ic::PLUS, 16.0).color(p.icon_muted)))
-        .child(text(opencode_i18n::t!("dialog.provider.accounts.add")).font(BODY).color(p.muted));
+        .child(text(vcode_i18n::t!("dialog.provider.accounts.add")).font(BODY).color(p.muted));
     add = if can_add { add.on_press_tx(|s: &mut H, tx: &mut Tx| add_account(s, tx)) } else { add.opacity(0.5) };
     col()
         .key("connect-accounts")
@@ -250,9 +250,9 @@ fn account_menu<H: ConnectHost + 'static>(p: &Pal, id: &str) -> El {
         .radius(8.0)
         .fill(p.bg_base)
         .raise()
-        .child(item("account-rename", opencode_i18n::t!("common.rename")).on_press_tx(move |s: &mut H, tx: &mut Tx| start_rename(s, &rename, tx)))
+        .child(item("account-rename", vcode_i18n::t!("common.rename")).on_press_tx(move |s: &mut H, tx: &mut Tx| start_rename(s, &rename, tx)))
         .child(
-            item("account-remove", opencode_i18n::t!("dialog.provider.accounts.remove"))
+            item("account-remove", vcode_i18n::t!("dialog.provider.accounts.remove"))
                 .on_press_tx(move |s: &mut H, tx: &mut Tx| prompt_remove(s, &remove, tx)),
         )
 }

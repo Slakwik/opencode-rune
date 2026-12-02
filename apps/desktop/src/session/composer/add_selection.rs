@@ -9,7 +9,7 @@ use crate::App;
 use crate::attachments::remove_button;
 use crate::palette::Pal;
 
-pub use opencode_runtime::ContextFile;
+pub use vcode_runtime::ContextFile;
 
 impl App {
     /// The side panel's open file, its tab's session, and the lines selected in it (`activeFile`,
@@ -29,7 +29,7 @@ impl App {
     pub fn add_selection(&mut self, tx: &mut Tx) {
         let Some((path, lines)) = self.selected_lines() else { return };
         let Some((start, end)) = lines else {
-            return crate::status_toast::say(self, opencode_i18n::t!("toast.context.noLineSelection.title"), opencode_i18n::t!("toast.context.noLineSelection.description"));
+            return crate::status_toast::say(self, vcode_i18n::t!("toast.context.noLineSelection.title"), vcode_i18n::t!("toast.context.noLineSelection.description"));
         };
         tx.instant();
         let file = ContextFile { path, start, end };
@@ -46,7 +46,7 @@ pub fn chips(s: &App, p: &Pal) -> Vec<El> {
 }
 
 fn chip(p: &Pal, f: &ContextFile) -> El {
-    let name = opencode_kit::path::basename(&f.path);
+    let name = vcode_kit::path::basename(&f.path);
     let lines = if f.start == f.end { format!(":{}", f.start) } else { format!(":{}-{}", f.start, f.end) };
     let label = format!("{}{lines}", session_view::composer::attachments::type_label(name));
     let card = session_view::composer::attachments::context_card(p, name, icon(rune_theme_opencode::file_icons::file(&f.path), 12.0), label).help(f.path.clone());
@@ -56,7 +56,7 @@ fn chip(p: &Pal, f: &ContextFile) -> El {
 }
 
 /// The cards as the next prompt's files, leaving the composer without them.
-pub fn take(s: &mut App) -> Vec<opencode_kit::client::FileInput> {
+pub fn take(s: &mut App) -> Vec<vcode_kit::client::FileInput> {
     let directory = s.composer_directory();
     std::mem::take(&mut s.composer_ext.attach.context).iter().map(|f| crate::mentions::context_input(&directory, &f.path, f.start, f.end)).collect()
 }

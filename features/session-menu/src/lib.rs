@@ -1,6 +1,6 @@
 //! Right-click menus on sessions and renaming them in place, as Desktop has them (`tab-nav.tsx`,
 //! `home/sessions/view.tsx`, `message-timeline.tsx`). The menus are native on macOS and drawn
-//! elsewhere (`opencode_ui::popup`); the actions go through the same calls Desktop's do
+//! elsewhere (`vcode_ui::popup`); the actions go through the same calls Desktop's do
 //! (`PATCH /api/session/:id` with `{ title }`, `DELETE`, the Export JSON).
 //!
 //! | Where | Items |
@@ -28,11 +28,11 @@ pub mod rename_dialog;
 pub mod unread;
 pub mod view;
 
-use opencode_kit::model::SessionInfo;
-use opencode_kit::servers::ServerKey;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::keymap::{BROWSER_RELOAD_PAGE, Bind};
-use opencode_ui::popup::{self, Menu};
+use vcode_kit::model::SessionInfo;
+use vcode_kit::servers::ServerKey;
+use vcode_kit::wire_error::WireError;
+use vcode_ui::keymap::{BROWSER_RELOAD_PAGE, Bind};
+use vcode_ui::popup::{self, Menu};
 use rune::machine::Seq;
 use rune::{El, Key, KeyEvent, PointerPress, PopupAnchor, TextEdit, Tx};
 
@@ -44,10 +44,10 @@ pub use rename_dialog::{cancel as close_rename_dialog, open as open_rename_dialo
 
 use host::on_server;
 
-/// Overlay stack identifier for the session rename dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the session rename dialog (`vcode_kernel::OverlayStack`).
 pub const RENAME_OVERLAY_ID: &str = "dialog.session_rename";
 
-/// Overlay stack identifier for the session delete confirmation dialog (`opencode_kernel::OverlayStack`).
+/// Overlay stack identifier for the session delete confirmation dialog (`vcode_kernel::OverlayStack`).
 pub const DELETE_OVERLAY_ID: &str = "dialog.session_delete";
 
 /// Where a session's title is drawn: each has its own menu and its own blur rule.
@@ -93,7 +93,7 @@ impl Target {
 /// Display title for `s`: its title, or Desktop's localized untitled fallback when empty.
 pub fn title_of(s: &SessionInfo) -> String {
     if s.title.is_empty() {
-        opencode_i18n::t!("rune.session.untitled").into()
+        vcode_i18n::t!("rune.session.untitled").into()
     } else {
         s.title.clone()
     }
@@ -244,9 +244,9 @@ pub fn lines(host: &dyn SessionMenuHost, t: &Target) -> Vec<Line> {
     }
     .map(|read| {
         if read {
-            item("read", opencode_i18n::t!("session.markRead"), true)
+            item("read", vcode_i18n::t!("session.markRead"), true)
         } else {
-            item("unread", opencode_i18n::t!("session.markUnread"), true)
+            item("unread", vcode_i18n::t!("session.markUnread"), true)
         }
     });
     match t.spot {
@@ -256,17 +256,17 @@ pub fn lines(host: &dyn SessionMenuHost, t: &Target) -> Vec<Line> {
             let at = shown.iter().position(|x| x.uid == uid);
             let known = known.is_some() || known_elsewhere;
             let close = [
-                item("close", opencode_i18n::t!("common.closeTab"), true),
-                item("close-others", opencode_i18n::t!("common.closeOtherTabs"), shown.iter().any(|x| x.uid != uid)),
+                item("close", vcode_i18n::t!("common.closeTab"), true),
+                item("close-others", vcode_i18n::t!("common.closeOtherTabs"), shown.iter().any(|x| x.uid != uid)),
                 // Side tabs run down the sidebar; horizontal tabs invert under RTL (`TabCloseMenuItems`, `tab-nav.tsx:52-58`).
                 item(
                     "close-right",
                     if host.layout_has_sidebar() {
-                        opencode_i18n::t!("common.closeTabsBelow")
-                    } else if opencode_i18n::direction() == opencode_i18n::Direction::Rtl {
-                        opencode_i18n::t!("common.closeTabsToLeft")
+                        vcode_i18n::t!("common.closeTabsBelow")
+                    } else if vcode_i18n::direction() == vcode_i18n::Direction::Rtl {
+                        vcode_i18n::t!("common.closeTabsToLeft")
                     } else {
-                        opencode_i18n::t!("common.closeTabsToRight")
+                        vcode_i18n::t!("common.closeTabsToRight")
                     },
                     at.is_some_and(|i| i + 1 < shown.len()),
                 ),
@@ -279,23 +279,23 @@ pub fn lines(host: &dyn SessionMenuHost, t: &Target) -> Vec<Line> {
             }
             // `tab-nav.tsx:667-686` (opencode#66576): Rename, extras, Mark read/unread, ---, Copy >, Export..., ---, Close..., ---, Delete...
             let copy_sub = copy::submenu(host, &t.server, &t.id);
-            std::iter::once(item("rename", opencode_i18n::t!("common.rename"), known))
+            std::iter::once(item("rename", vcode_i18n::t!("common.rename"), known))
                 .chain(extra)
                 .chain(read_item)
                 .chain([Line::Sep])
                 .chain(copy_sub)
-                .chain([item("export", asks(opencode_i18n::t!("common.export")), known && !exporting(host, &t.server, &t.id))])
+                .chain([item("export", asks(vcode_i18n::t!("common.export")), known && !exporting(host, &t.server, &t.id))])
                 .chain([Line::Sep])
                 .chain(close)
-                .chain([Line::Sep, item("delete", asks(opencode_i18n::t!("common.delete")), known)])
+                .chain([Line::Sep, item("delete", asks(vcode_i18n::t!("common.delete")), known)])
                 .collect()
         }
         Spot::Row | Spot::Header if known.is_none_or(|i| i.parent.is_some() && t.spot == Spot::Header) => vec![],
         Spot::Header => [
-            item("rename", opencode_i18n::t!("common.rename"), true),
-            item("export", asks(opencode_i18n::t!("common.export")), !exporting(host, &t.server, &t.id)),
+            item("rename", vcode_i18n::t!("common.rename"), true),
+            item("export", asks(vcode_i18n::t!("common.export")), !exporting(host, &t.server, &t.id)),
             Line::Sep,
-            item("delete", asks(opencode_i18n::t!("common.delete")), true),
+            item("delete", asks(vcode_i18n::t!("common.delete")), true),
         ]
         .into_iter()
         .collect(),
@@ -303,14 +303,14 @@ pub fn lines(host: &dyn SessionMenuHost, t: &Target) -> Vec<Line> {
             // `home/sessions/view.tsx:924-936`, `project-session-row.tsx:214-226` (opencode#66576):
             // Rename, Mark read/unread, ---, Copy >, Export..., ---, Delete...
             let copy_sub = copy::submenu(host, &t.server, &t.id);
-            std::iter::once(item("rename", opencode_i18n::t!("common.rename"), true))
+            std::iter::once(item("rename", vcode_i18n::t!("common.rename"), true))
                 .chain(read_item)
                 .chain([Line::Sep])
                 .chain(copy_sub)
                 .chain([
-                    item("export", asks(opencode_i18n::t!("common.export")), !exporting(host, &t.server, &t.id)),
+                    item("export", asks(vcode_i18n::t!("common.export")), !exporting(host, &t.server, &t.id)),
                     Line::Sep,
-                    item("delete", asks(opencode_i18n::t!("common.delete")), true),
+                    item("delete", asks(vcode_i18n::t!("common.delete")), true),
                 ])
                 .collect()
         }
@@ -319,7 +319,7 @@ pub fn lines(host: &dyn SessionMenuHost, t: &Target) -> Vec<Line> {
 
 /// `lines` as the menu that shows them.
 pub fn menu(lines: &[Line]) -> Menu {
-    lines.iter().fold(Menu::new(opencode_i18n::t!("command.category.session")), |m, l| match l {
+    lines.iter().fold(Menu::new(vcode_i18n::t!("command.category.session")), |m, l| match l {
         Line::Item(i) => m.item(popup::Item::new(i.id, i.title.clone()).enabled(i.enabled).danger(i.danger)),
         Line::Sep => m.separator(),
         Line::Extra(i) => m.item(i.clone()),
@@ -348,8 +348,8 @@ pub fn open_dialog(host: &mut dyn SessionMenuHost, t: Target, at: impl Into<Popu
 /// `HomeSessionRow`, upstream #65209 and #65212).
 pub fn open_home(host: &mut dyn SessionMenuHost, t: Target, at: impl Into<PopupAnchor>, tx: &mut Tx) {
     let lead = vec![
-        item("open", opencode_i18n::t!("common.open"), true),
-        item("open-background", opencode_i18n::t!("home.sessions.openInBackground"), true),
+        item("open", vcode_i18n::t!("common.open"), true),
+        item("open-background", vcode_i18n::t!("home.sessions.openInBackground"), true),
         Line::Sep,
     ];
     open_with(host, t, at.into(), false, lead, tx);
@@ -383,8 +383,8 @@ fn open_with(host: &mut dyn SessionMenuHost, t: Target, at: PopupAnchor, dialog:
             items.splice(
                 0..0,
                 [
-                    item("pin-toggle", if pinned { opencode_i18n::t!("sidebar.recent.unpin") } else { opencode_i18n::t!("sidebar.recent.pin") }, true),
-                    item("mute-toggle", if muted { opencode_i18n::t!("sidebar.recent.unmute") } else { opencode_i18n::t!("sidebar.recent.mute") }, true),
+                    item("pin-toggle", if pinned { vcode_i18n::t!("sidebar.recent.unpin") } else { vcode_i18n::t!("sidebar.recent.pin") }, true),
+                    item("mute-toggle", if muted { vcode_i18n::t!("sidebar.recent.unmute") } else { vcode_i18n::t!("sidebar.recent.mute") }, true),
                     Line::Sep,
                 ],
             );
@@ -563,7 +563,7 @@ pub fn session_write_replied(host: &mut dyn SessionMenuHost, data: &serde_json::
         // server's words under it (`shell/titlebar/tab-nav.tsx:354-357`, `project-session-row.tsx:
         // 276-279`, `session/timeline/controller.tsx:480-482`,
         // `session/commands/use-session-commands.tsx:367`, `:383`).
-        (Some(e), Some("rename" | "archive" | "unarchive")) => host.toast_wire_error_titled(opencode_i18n::t!("common.requestFailed"), e),
+        (Some(e), Some("rename" | "archive" | "unarchive")) => host.toast_wire_error_titled(vcode_i18n::t!("common.requestFailed"), e),
         (Some(e), _) => host.toast_wire_error(e),
         (None, _) => {}
     }

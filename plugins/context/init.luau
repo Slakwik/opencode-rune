@@ -4,7 +4,7 @@
 -- opens the Context tab; and that tab, with the session's token and cost figures, its system
 -- prompt and its raw messages, which it exports.
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 local indicator = require("@self/indicator")
 local tab = require("@self/tab")
 

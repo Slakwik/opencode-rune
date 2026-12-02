@@ -34,7 +34,7 @@ fn setup(s: &mut App, _: &mut Play<App>) {
     s.finish_stream();
     s.diag.knobs.set(&FINISH, *s.fixture_run.variant as f32);
     for p in &mut s.projects {
-        match opencode_kit::path::basename(&p.directory) {
+        match vcode_kit::path::basename(&p.directory) {
             "lumen" => p.icon.override_url = DROP.into(),
             "harbor" => p.icon.override_url = MARK.into(),
             "tidepool" => p.icon.override_url = GLYPH.into(),

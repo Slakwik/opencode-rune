@@ -2,7 +2,7 @@
 -- Refused-navigation notices and 500 ms input activation guard matching upstream
 -- `packages/gui-plugins/src/browser/activation-delay.ts`, `refusal-notice.ts`, and `refusal-bar.tsx`.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local hostDisplay = require("./host_display")
 
 local refusal = {}

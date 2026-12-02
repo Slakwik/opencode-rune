@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use opencode_kit::model::SessionInfo;
+use vcode_kit::model::SessionInfo;
 
 use crate::App;
 
@@ -64,7 +64,7 @@ pub fn reconcile_app(s: &mut App) -> bool {
 }
 
 /// Looks up the persisted cutoff for `server`'s scope, if any.
-pub fn for_server(s: &App, server: &opencode_kit::servers::ServerKey) -> Option<i64> {
+pub fn for_server(s: &App, server: &vcode_kit::servers::ServerKey) -> Option<i64> {
     s.kernel.slots.get(&crate::restore::RESTORE).inbox_server_cutoffs.as_ref()?.get(server.scope().as_str()).copied()
 }
 

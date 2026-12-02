@@ -1,16 +1,16 @@
-//! Desktop host adapter for `opencode-feature-workspace-tools::fulltext`
+//! Desktop host adapter for `vcode-feature-workspace-tools::fulltext`
 //! (`features/workspace-tools`).
 
-pub use opencode_feature_workspace_tools::fulltext::*;
+pub use vcode_feature_workspace_tools::fulltext::*;
 
 use std::sync::Arc;
 
-use opencode_kit::model::{Project, SessionInfo};
-use opencode_storage::Storage;
+use vcode_kit::model::{Project, SessionInfo};
+use vcode_storage::Storage;
 
 use crate::App;
 
-pub(crate) static FULLTEXT: opencode_kernel::Slot<Surfaces> = opencode_kernel::Slot::new();
+pub(crate) static FULLTEXT: vcode_kernel::Slot<Surfaces> = vcode_kernel::Slot::new();
 
 impl FulltextHost for App {
     fn fulltext(&self) -> &Surfaces {
@@ -73,18 +73,18 @@ impl FulltextHost for App {
 
 impl App {
     pub(crate) fn indexing_history(&self, which: Surface) -> bool {
-        opencode_feature_workspace_tools::fulltext::indexing_history(self, which)
+        vcode_feature_workspace_tools::fulltext::indexing_history(self, which)
     }
 
     pub(crate) fn poll_fulltext(&mut self) -> bool {
-        opencode_feature_workspace_tools::fulltext::poll_fulltext(self)
+        vcode_feature_workspace_tools::fulltext::poll_fulltext(self)
     }
 
     pub(crate) fn fulltext_rows(&self, which: Surface) -> &[Row] {
-        opencode_feature_workspace_tools::fulltext::fulltext_rows(self, which)
+        vcode_feature_workspace_tools::fulltext::fulltext_rows(self, which)
     }
 
     pub(crate) fn fulltext_row(&self, which: Surface, id: &str) -> Option<(Arc<Vec<Row>>, usize)> {
-        opencode_feature_workspace_tools::fulltext::fulltext_row(self, which, id)
+        vcode_feature_workspace_tools::fulltext::fulltext_row(self, which, id)
     }
 }

@@ -1,18 +1,18 @@
 //! Object-safe host boundary and job/menu types for the Files panel feature.
 
-use opencode_code_view::KeyMatch;
-use opencode_kit::client::Server;
-use opencode_kit::wire_error::WireError;
-use opencode_ui::keymap::Bind;
-use opencode_ui::popup::Menu;
+use vcode_code_view::KeyMatch;
+use vcode_kit::client::Server;
+use vcode_kit::wire_error::WireError;
+use vcode_ui::keymap::Bind;
+use vcode_ui::popup::Menu;
 use rune::{DragItem, El, KeyEvent, PopupAnchor, Tx};
 use rune_kit::diff::FileStatus;
 use serde_json::Value;
-use opencode_ui::palette::Pal;
+use vcode_ui::palette::Pal;
 
 use crate::FilesPane;
 
-/// Keybind matcher for in-file Find and Copy selection shortcuts via `opencode_ui::keymap::Bind`.
+/// Keybind matcher for in-file Find and Copy selection shortcuts via `vcode_ui::keymap::Bind`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct FilesKeyMatch;
 
@@ -98,9 +98,9 @@ pub enum FilesReply {
 /// live watching, previews, and media stages.
 ///
 /// Every state transition, watcher, loader, link resolver, key handler, and poll entrypoint in
-/// `opencode-feature-files` operates on `&dyn FilesHost` / `&mut dyn FilesHost`. Generic
+/// `vcode-feature-files` operates on `&dyn FilesHost` / `&mut dyn FilesHost`. Generic
 /// `H: FilesHost + 'static` bounds appear only at `rune::El` view/callback boundaries.
-pub trait FilesHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait FilesHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     /// Files pane state (tracked read).
     fn files(&self) -> &FilesPane;
     /// Files pane state without subscribing the caller's tracked region (used by view-time

@@ -6,7 +6,7 @@
 
 #[cfg(target_arch = "wasm32")]
 mod web {
-    use opencode_kernel::Slot;
+    use vcode_kernel::Slot;
 
     use crate::App;
 
@@ -34,8 +34,8 @@ mod native {
     use std::path::{Path, PathBuf};
     use std::sync::mpsc::{self, TryRecvError};
 
-    use opencode_i18n::t;
-    use opencode_kernel::Slot;
+    use vcode_i18n::t;
+    use vcode_kernel::Slot;
     use serde_json::{Value, json};
 
     use crate::App;
@@ -337,7 +337,7 @@ mod native {
             "generated": crate::motion_log::iso(now as f64),
             "version": crate::updater::build_version(),
             "channel": crate::updater::build_channel(),
-            "name": "OpenCode (Rune)",
+            "name": "vcode",
             "packaged": !cfg!(debug_assertions),
             "platform": platform(),
             "arch": arch(),

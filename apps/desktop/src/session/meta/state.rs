@@ -204,20 +204,20 @@ fn offline(s: &App) -> bool {
 /// live: signed out (with Sign in again), an unsupported version, offline, or the stream
 /// reconnecting. Nothing while it's live.
 pub fn status(s: &App, p: &Pal) -> Option<El> {
-    use opencode_kit::servers::link::Link;
+    use vcode_kit::servers::link::Link;
     let key = crate::servers::runtime::active(s);
     let small = |words: &str| rune::text(words.to_owned()).key("connection-status").font(crate::view::UI_SMALL).color(p.faint);
-    // One machine says it (`opencode_kit::servers::link`), stepped by the stream, the other
+    // One machine says it (`vcode_kit::servers::link`), stepped by the stream, the other
     // calls, the launch, the health probe and the OS (`reconnect`).
     match crate::reconnect::link_of(s, key.as_str()) {
         Link::SignedOut => Some(server_unavailable::signed_out_status(p, key)),
-        Link::Incompatible => Some(small(opencode_i18n::t!("session.error.incompatible"))),
+        Link::Incompatible => Some(small(vcode_i18n::t!("session.error.incompatible"))),
         // Something on the network answers in the server's place (a sign-in page).
-        Link::Intercepted { .. } => Some(small(opencode_i18n::t!("rune.session.interceptedCopy"))),
-        Link::Offline { .. } => Some(small(opencode_i18n::t!("rune.session.offlineCopy"))),
+        Link::Intercepted { .. } => Some(small(vcode_i18n::t!("rune.session.interceptedCopy"))),
+        Link::Offline { .. } => Some(small(vcode_i18n::t!("rune.session.offlineCopy"))),
         // It took the launch's connection and hasn't answered since (`launch::FIRST_PATIENCE`).
-        Link::Slow { .. } => Some(small(opencode_i18n::t!("rune.session.slowCopy"))),
-        link if link.reconnecting() => Some(small(opencode_i18n::t!("rune.session.reconnecting"))),
+        Link::Slow { .. } => Some(small(vcode_i18n::t!("rune.session.slowCopy"))),
+        link if link.reconnecting() => Some(small(vcode_i18n::t!("rune.session.reconnecting"))),
         _ => None,
     }
 }

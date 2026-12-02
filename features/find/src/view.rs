@@ -3,8 +3,8 @@
 //! Layout and chrome live in non-generic `&dyn FindHost` builders; thin `H: FindHost + 'static`
 //! entrypoints attach only the `rune::El` / `MenuItem` callbacks delegating to non-generic logic.
 
-use opencode_ui::focus::FocusExt;
-use opencode_ui::keymap::Bind;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::keymap::Bind;
 use rune::{El, MenuItem, TextStyle, Transition, Tx, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::palette::Pal;
@@ -24,7 +24,7 @@ fn input_shell(s: &dyn FindHost, p: &Pal) -> El {
         .shrink()
         .min_w(0.0)
         .color(p.text)
-        .placeholder(opencode_i18n::t!("session.search.placeholder"), p.faint)
+        .placeholder(vcode_i18n::t!("session.search.placeholder"), p.faint)
         .caret(p.text, p.selection)
         .selection_style(p.field_selection)
 }
@@ -34,7 +34,7 @@ fn close_button_shell(p: &Pal) -> El {
         .key("find-close")
         .role("button")
         // Desktop names it after the field and gives it no tooltip (`search-bar.tsx`).
-        .label_static(opencode_i18n::t!("session.search.placeholder"))
+        .label_static(vcode_i18n::t!("session.search.placeholder"))
         .size(20.0, 20.0)
         .center()
         .radius(4.0)
@@ -50,9 +50,9 @@ fn close_button_shell(p: &Pal) -> El {
 /// keeping focus in the search field when clicked (`onMouseDown -> preventDefault`).
 fn step_button_shell(p: &Pal, up: bool, enabled: bool) -> El {
     let (key, label) = if up {
-        ("find-prev", opencode_i18n::t!("ui.fileSearch.previousMatch"))
+        ("find-prev", vcode_i18n::t!("ui.fileSearch.previousMatch"))
     } else {
-        ("find-next", opencode_i18n::t!("ui.fileSearch.nextMatch"))
+        ("find-next", vcode_i18n::t!("ui.fileSearch.nextMatch"))
     };
     let glyph = icon(&ic::CHEVRON_DOWN, 16.0).color(p.icon_muted);
     let glyph = if up { glyph.rotate(std::f32::consts::PI) } else { glyph };
@@ -84,7 +84,7 @@ fn build_bar(s: &dyn FindHost, p: &Pal, input: El, steps: [El; 2], close_btn: El
     });
     // `text-input-v2`: its input elevation at rest, the focus outline (and no shadow) while focused.
     let bar = row().key("find-bar");
-    let bar = match opencode_ui::palette::kit(p).forced {
+    let bar = match vcode_ui::palette::kit(p).forced {
         // A contrast theme draws the edge in its text colour and focus as the field's own ring
         // (`search-bar.css`, opencode#65100).
         Some(highlight) => {
@@ -163,9 +163,9 @@ pub fn menu_items<H: FindHost + 'static>() -> Vec<MenuItem<H>> {
     };
     [
         MenuItem::separator().menu("Edit").after("selectAll:"),
-        item(opencode_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
-        item(opencode_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
+        item(vcode_i18n::t!("rune.menu.edit.find"), "Edit/Find", Bind::Find, |s, tx| crate::open_from_menu(s, tx)),
+        item(vcode_i18n::t!("rune.menu.edit.findNext"), "Edit/FindNext", Bind::FindNext, |s, tx| crate::step(s, 1, tx)),
+        item(vcode_i18n::t!("rune.menu.edit.findPrevious"), "Edit/FindPrevious", Bind::FindPrev, |s, tx| crate::step(s, -1, tx)),
     ]
     .into()
 }

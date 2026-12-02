@@ -2,8 +2,8 @@
 //! `interface-mode.css`'s `navigation-mode`, #64668): under Experimental › Consolidated, two
 //! 120 pt radio cards (Tabs and List), plus Tab position (`Top tabs` / `Side tabs`) when Tabs is chosen.
 
-use opencode_i18n::t;
-use opencode_ui::palette::Pal;
+use vcode_i18n::t;
+use vcode_ui::palette::Pal;
 use rune::{El, Tx, row};
 
 use crate::host::SettingsHost;

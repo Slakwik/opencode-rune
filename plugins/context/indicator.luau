@@ -3,7 +3,7 @@
 -- count and, when anything costs, its spend), which opens the Context tab; in a narrow header
 -- only the ring, which opens the usage menu; and the ring that leads the tab's title.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 local indicator = {}
 

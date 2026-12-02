@@ -3,13 +3,13 @@
 
 use std::ops::Range;
 
-use opencode_code_view::CodeDocState;
+use vcode_code_view::CodeDocState;
 use rune::{El, Icon, Tx, col, el, memo};
 use rune_kit::Markdown;
 use rune_kit::markdown::Case;
 use serde_json::Value;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::{markdown_mark, markdown_style};
+use vcode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::style::{markdown_mark, markdown_style};
 
 use super::links::slug;
 use crate::{FilesHost, SessionFiles};
@@ -20,7 +20,7 @@ pub const READ_W: f32 = 720.0;
 /// Bigger Markdown files open as source. Rune lays a Markdown document out whole, with no
 /// virtualized rows: in a release build a 9,700-line, 835 KB file took 137 ms to open and
 /// 1.5 ms a scrolled frame, so the cap sits just past what was measured.
-pub use opencode_code_view::data::RENDER_LIMIT;
+pub use vcode_code_view::data::RENDER_LIMIT;
 
 /// Storage namespace for persisted per-kind line wrap preferences.
 pub const WRAP_STORAGE_NS: &str = "plugin.file";
@@ -101,7 +101,7 @@ pub struct MdView {
 }
 
 fn ext(path: &str) -> Option<String> {
-    let name = opencode_kit::path::basename(path);
+    let name = vcode_kit::path::basename(path);
     match name.rsplit_once('.') {
         Some((stem, ext)) if !stem.is_empty() => Some(ext.to_ascii_lowercase()),
         _ => None,
@@ -126,7 +126,7 @@ pub fn is_prose(path: &str) -> bool {
         "CONTRIBUTORS",
         "PATENTS",
     ];
-    let name = opencode_kit::path::basename(path);
+    let name = vcode_kit::path::basename(path);
     match ext(path) {
         Some(e) => matches!(e.as_str(), "md" | "markdown" | "mdx" | "txt" | "rst" | "adoc"),
         None => {
@@ -182,7 +182,7 @@ impl WrapPrefs {
 /// preview, which an SVG opens in).
 pub fn shows_rendered(ws: &SessionFiles, path: &str) -> bool {
     let Some(d) = ws.docs.get(path) else { return false };
-    let opencode_code_view::Content::Text { size } = *d.content() else { return false };
+    let vcode_code_view::Content::Text { size } = *d.content() else { return false };
     let svg = super::image::is_svg(path);
     if !(is_markdown(path)
         || svg
@@ -255,7 +255,7 @@ pub fn rendered<H: FilesHost + 'static>(
     let find_ver = find.map(|v| (v.applied.clone(), v.matches.len(), v.active));
     let shown = view.map_or_else(PropertiesShown::default, |v| v.properties);
     let (sid_link, path_link) = (sid.to_owned(), path.to_owned());
-    let base = std::rc::Rc::new(opencode_kit::path::parent(path).to_owned());
+    let base = std::rc::Rc::new(vcode_kit::path::parent(path).to_owned());
     // Inline code naming a file there is a link to it, in `text-code-path` (`markdown.css`).
     let found: std::rc::Rc<std::collections::HashSet<String>> = std::rc::Rc::new(
         paths
@@ -264,7 +264,7 @@ pub fn rendered<H: FilesHost + 'static>(
     );
     let body = memo(
         format!("md-body-{sid}-{path}"),
-        (doc.keys_rev, doc.rev, p.theme, p.generation, p.dark, opencode_i18n::locale().id(), find_ver, paths.map(|c| c.rev), shown),
+        (doc.keys_rev, doc.rev, p.theme, p.generation, p.dark, vcode_i18n::locale().id(), find_ver, paths.map(|c| c.rev), shown),
         || {
             let split = crate::frontmatter::split(doc.text());
             let src: &str = &split.body;
@@ -316,7 +316,7 @@ pub fn rendered<H: FilesHost + 'static>(
         let foot = if narrow { 12.0 } else { 20.0 };
         // `scrollbar-gutter: stable` (`document-surface.css:23-26`): the bar's 8 pt gutter is there
         // whether or not the document overflows, inside the sheet's right edge.
-        let scroll = opencode_ui::scroller::scroller(key).stable_gutter().build::<H>(
+        let scroll = vcode_ui::scroller::scroller(key).stable_gutter().build::<H>(
             p,
             col().w_full().grow(1.0).min_h(0.0).scroll_fade(top_fade()),
             col()
@@ -341,7 +341,7 @@ pub fn rendered<H: FilesHost + 'static>(
         // `[data-document-surface-inset]`: 1 pt above keeps the raised shadow's top edge.
         return col().key(pane).w_full().grow(1.0).min_h(0.0).px(gutter).pt(1.0).pb(foot).fill(p.layer1).child(sheet);
     }
-    opencode_ui::scroller::scroller(key).build::<H>(
+    vcode_ui::scroller::scroller(key).build::<H>(
         p,
         col().w_full().grow(1.0).min_h(0.0).fill(p.bg_base).scroll_fade(top_fade()),
         col()
@@ -453,7 +453,7 @@ pub fn sync_rendered_find(host: &mut dyn FilesHost, sid: &str, path: &str, tx: &
     if v.applied == q {
         return false;
     }
-    let fold = rune_kit::search::Fold::for_language(opencode_i18n::locale().tag());
+    let fold = rune_kit::search::Fold::for_language(vcode_i18n::locale().tag());
     // The rendered body's offsets, which the highlights in [`rendered`] are given in.
     v.matches = rune_kit::markdown::find(&crate::frontmatter::split(doc.text()).body, &q, Case::Folded(fold));
     v.applied = q;

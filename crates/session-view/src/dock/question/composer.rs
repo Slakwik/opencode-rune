@@ -18,7 +18,7 @@ const COMPOSER_INPUT: TextStyle = TextStyle::new(13.0, 440.0).lh(20.0);
 const FOOTER_H: f32 = 52.0;
 
 fn answer_label() -> &'static str {
-    opencode_i18n::t!("ui.question.custom.placeholder")
+    vcode_i18n::t!("ui.question.custom.placeholder")
 }
 
 /// The active option index in composer mode: explicit `active_option` when browsing the list,
@@ -73,7 +73,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     };
 
     // `question-header-top`: shifted 3 pt toward end so `×` aligns over number badges (`question-answer-composer.css:22-27`).
-    let dismiss_label = opencode_i18n::t!("ui.common.dismiss");
+    let dismiss_label = vcode_i18n::t!("ui.common.dismiss");
     let dismiss_btn = el()
         .key("q-dismiss")
         .role("button")
@@ -264,7 +264,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
 
     let last = f.last(tab);
     let submit = submit_hint(s.dock_question_submit());
-    let advance_label = if last { opencode_i18n::t!("ui.promptInput.send") } else { opencode_i18n::t!("ui.common.next") };
+    let advance_label = if last { vcode_i18n::t!("ui.promptInput.send") } else { vcode_i18n::t!("ui.common.next") };
     let advance_btn = composer_advance_button::<S>(p, last, advance_label, &submit, live);
 
     let mut footer = row()
@@ -402,7 +402,7 @@ fn composer_advance_button<S: DockHost>(p: &Pal, last: bool, label: &'static str
             .box_shadow(Pal::ring_out(p.q.submit_ring))
             .shadow(y, blur, Color::BLACK.alpha(drop));
     } else {
-        b = b.elevate(opencode_ui::toast::neutral_lift(p));
+        b = b.elevate(vcode_ui::toast::neutral_lift(p));
     }
     b
 }

@@ -11,11 +11,11 @@ browser-policy = { path = "../browser-policy" }
 harness-log = { path = "../harness-log" }
 pulldown-cmark = { version = "0.13", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
-opencode-i18n = { path = "../opencode-i18n" }
-opencode-kit = { path = "../opencode-kit" }
-opencode-runtime = { path = "../opencode-runtime" }
-opencode-search = { path = "../opencode-search" }
-opencode-ui = { path = "../opencode-ui" }
+vcode-i18n = { path = "../vcode-i18n" }
+vcode-kit = { path = "../vcode-kit" }
+vcode-runtime = { path = "../vcode-runtime" }
+vcode-search = { path = "../vcode-search" }
+vcode-ui = { path = "../vcode-ui" }
 rune.workspace = true
 rune-kit = { workspace = true, features = ["markdown", "mermaid", "math"] }
 rune-knobs.workspace = true

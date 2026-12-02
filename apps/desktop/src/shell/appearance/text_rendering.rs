@@ -11,7 +11,7 @@ use rune::{FontSmoothing, SmoothingSupport, Tx};
 
 use crate::App;
 
-pub use opencode_feature_settings::TextRenderer;
+pub use vcode_feature_settings::TextRenderer;
 
 /// Which mode the windows draw for the saved choice.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -124,7 +124,7 @@ impl App {
     fn apply_rendering(&mut self, effects: Effects<RenderingEffect>) {
         for e in effects {
             match e {
-                RenderingEffect::Announce(name) => crate::status_toast::say(self, opencode_i18n::t!("rune.textRendering.toast", name = name), ""),
+                RenderingEffect::Announce(name) => crate::status_toast::say(self, vcode_i18n::t!("rune.textRendering.toast", name = name), ""),
                 RenderingEffect::Log(line) => eprintln!("{line}"),
             }
         }

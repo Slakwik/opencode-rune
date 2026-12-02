@@ -19,8 +19,8 @@ pub mod view;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
-use opencode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
-use opencode_kit::servers::ServerKey;
+use vcode_kernel::{CommandEntry, Feature, KernelBuilder, OverlayRegistration, Slot};
+use vcode_kit::servers::ServerKey;
 use rune::{Icon, TextEdit, Tx};
 
 use crate::{App, Route};
@@ -138,7 +138,7 @@ pub fn open_new_automation(s: &mut App, prompt: Option<&str>, tx: &mut Tx) {
     s.new_session_in(&directory, tx);
     crate::new_worktree::forget_new_worktree(s);
     let prefix = "/automation ";
-    let placeholder = prompt.unwrap_or_else(|| opencode_i18n::t!("automations.placeholder"));
+    let placeholder = prompt.unwrap_or_else(|| vcode_i18n::t!("automations.placeholder"));
     let text = if placeholder.starts_with(prefix) { placeholder.to_owned() } else { format!("{prefix}{placeholder}") };
     let start = prefix.len().min(text.len());
     let end = text.len();
@@ -162,9 +162,9 @@ pub fn fix_in_session(s: &mut App, entry: &source::Entry, tx: &mut Tx) {
             } else {
                 out.to_owned()
             };
-            opencode_i18n::t!("automations.fixPromptWithError", name = row.name, id = row.id, error = tail)
+            vcode_i18n::t!("automations.fixPromptWithError", name = row.name, id = row.id, error = tail)
         }
-        None => opencode_i18n::t!("automations.fixPrompt", name = row.name, id = row.id),
+        None => vcode_i18n::t!("automations.fixPrompt", name = row.name, id = row.id),
     };
     if entry.server != *crate::servers::runtime::active(s) {
         crate::servers::runtime::switch(s, &entry.server);
@@ -215,7 +215,7 @@ impl Feature<App> for AutomationsFeature {
         builder.add_command(
             CommandEntry::<App>::from_key(
                 "automations.open",
-                opencode_i18n::key!("automations.title"),
+                vcode_i18n::key!("automations.title"),
                 crate::commands::order::AUTOMATIONS,
                 toggle,
             )

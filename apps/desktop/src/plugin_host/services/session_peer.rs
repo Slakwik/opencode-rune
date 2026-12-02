@@ -5,7 +5,7 @@
 use std::hash::{Hash, Hasher};
 
 use mlua::{Lua, Table, Value};
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 
 use super::session::{other_server_session, server_id};
 use super::{record, snapshot};
@@ -13,15 +13,15 @@ use crate::App;
 
 /// Resolves a plugin server key (`ServerInfo.key`, `"local"` for sidecar) into a `ServerKey`.
 pub fn resolve_server_key(key: &str) -> ServerKey {
-    if key == opencode_kit::servers::ServerScope::LOCAL {
+    if key == vcode_kit::servers::ServerScope::LOCAL {
         ServerKey::sidecar()
     } else {
         ServerKey::new(key)
     }
 }
 
-/// Returns a live `opencode_kit::client::Server` handle for `key` across all connected servers.
-pub(crate) fn live_server(app: &App, key: &ServerKey) -> Option<opencode_kit::client::Server> {
+/// Returns a live `vcode_kit::client::Server` handle for `key` across all connected servers.
+pub(crate) fn live_server(app: &App, key: &ServerKey) -> Option<vcode_kit::client::Server> {
     if crate::servers::runtime::signed_out(key) {
         return None;
     }
@@ -160,7 +160,7 @@ pub(super) fn server_endpoint_value(lua: &Lua, app: &App, window: bool, key: Opt
 /// Detailed session status for `Session.status`, distinguishing waiting-for-input from active work.
 pub(super) fn session_status_for(
     app: &App,
-    info: &opencode_kit::model::SessionInfo,
+    info: &vcode_kit::model::SessionInfo,
     busy: bool,
     has_error: bool,
 ) -> &'static str {
@@ -176,8 +176,8 @@ pub(super) fn session_status_for(
                 continue;
             }
             let is_form = match app.pending.iter().find(|p| p.id() == req_id) {
-                Some(opencode_kit::model::Pending::Form { .. }) => true,
-                Some(opencode_kit::model::Pending::Permission { .. }) => false,
+                Some(vcode_kit::model::Pending::Form { .. }) => true,
+                Some(vcode_kit::model::Pending::Permission { .. }) => false,
                 None => !req_id.starts_with("per"),
             };
             if is_form {
@@ -205,7 +205,7 @@ pub(super) fn session_status_for(
 fn peer_session_record(
     lua: &Lua,
     key: &ServerKey,
-    info: &opencode_kit::model::SessionInfo,
+    info: &vcode_kit::model::SessionInfo,
     busy: bool,
     messages: Option<usize>,
 ) -> mlua::Result<Value> {

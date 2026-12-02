@@ -5,8 +5,8 @@
 -- plugin owns the goal and serves it over its RPC (`opencode.goal`): `get` reads it, `changed`
 -- keeps it current, and the actions run `/goal pause|resume|clear` as the session's command.
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 local machine = require("@self/machine")
 
 -- The pill and the popover's status line of each goal status (`renderer.tsx`). The glyphs are the

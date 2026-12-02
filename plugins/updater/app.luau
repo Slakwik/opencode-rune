@@ -6,7 +6,7 @@
 -- whose `checks` grows with each click); on non-beta builds, the host intercepts `updater.check`
 -- and shows the native OS dialog (`main.ts:69-128`).
 
-local plugin = require("@opencode/plugin")
+local plugin = require("@vcode/plugin")
 
 return plugin.defineApp(function(ctx)
     local I18n = ctx:GetService("I18n")

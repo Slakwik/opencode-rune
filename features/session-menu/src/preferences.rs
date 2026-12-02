@@ -1,17 +1,17 @@
 //! Per-session preferences the Recent sidebar sets (`shell/state/session-preferences.ts`):
 //! Hide takes a session out of Recent, Mute stops its notifications and its unread dot. Kept in
-//! `opencode.global.dat`'s `session.preferences` as Desktop keeps it, `{ hidden, muted }`, each a
+//! `vcode.global.dat`'s `session.preferences` as Desktop keeps it, `{ hidden, muted }`, each a
 //! list of `${server}\u{0}${sessionID}` keys (`recentSessionKey`), so a session hidden or muted in
 //! either app is in the other. Windows share the set; a deleted session's entries go.
 
 use std::cell::RefCell;
 
-use opencode_kit::servers::ServerKey;
+use vcode_kit::servers::ServerKey;
 use serde_json::{Value, json};
 
 use crate::host::SessionMenuHost;
 
-pub const NAMESPACE: &str = "opencode.global.dat";
+pub const NAMESPACE: &str = "vcode.global.dat";
 pub const KEY: &str = "session.preferences";
 
 const SEP: char = '\u{0}';
@@ -61,7 +61,7 @@ impl Prefs {
 }
 
 /// Desktop's `persisted(...)` with its `ready` promise, hydrated immediately from the in-memory
-/// boot packet (`opencode.global.dat`) and reconciled once full SQLite storage is ready.
+/// boot packet (`vcode.global.dat`) and reconciled once full SQLite storage is ready.
 #[derive(Default)]
 enum State {
     #[default]

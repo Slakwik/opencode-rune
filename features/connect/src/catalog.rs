@@ -6,8 +6,8 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use opencode_kit::client::Server;
-use opencode_kit::integration::{Integration, location_query};
+use vcode_kit::client::Server;
+use vcode_kit::integration::{Integration, location_query};
 use rune::Tx;
 use serde_json::Value;
 

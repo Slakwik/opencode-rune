@@ -144,7 +144,7 @@ impl Look {
     }
 }
 
-pub use opencode_ui::scroller::Place;
+pub use vcode_ui::scroller::Place;
 
 impl Ends {
     /// Whether session `id`'s timeline stands more than a screen up, where Jump to latest shows.
@@ -375,7 +375,7 @@ pub fn face(p: &Pal, radius: f32) -> El {
     let mut button = el()
         .key("jump-latest")
         .role("button")
-        .label_static(opencode_i18n::t!("session.messages.jumpToLatest"))
+        .label_static(vcode_i18n::t!("session.messages.jumpToLatest"))
         // `w-8 h-7 rounded-lg` (`virtualizer.tsx:1141`).
         .size(32.0, 28.0)
         .radius(radius)

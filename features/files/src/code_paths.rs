@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_kit::client::Server;
+use vcode_kit::client::Server;
 use rune::Tx;
 
 use super::links::{Link, classify, link_directory, open_link};
@@ -221,7 +221,7 @@ pub(crate) fn execute_resolve_code_link(srv: &Server, dir: &str, path: &str) -> 
 
 /// Checks whether workspace path `target` exists inside `dir` by listing its parent folder.
 pub(crate) fn execute_check_code_path(srv: &Server, dir: &str, target: &str) -> bool {
-    let parent = opencode_kit::path::parent(target);
+    let parent = vcode_kit::path::parent(target);
     super::data::fetch_live_dir(srv, dir, parent)
         .is_some_and(|entries| entries.iter().any(|(p, is_dir)| !is_dir && p == target))
 }
@@ -253,9 +253,9 @@ fn reply_path_exists(srv: &Server, dir: &str, home: &str, code: &str) -> bool {
         return browser_policy::verify_local_path(&path).is_ok_and(|v| v.is_file);
     }
     // Lists the folder instead of reading the file, so a check moves no content.
-    let name = opencode_kit::path::basename(&path);
-    super::data::fetch_live_dir(srv, dir, opencode_kit::path::parent(&path))
-        .is_some_and(|entries| entries.iter().any(|(p, is_dir)| !is_dir && opencode_kit::path::basename(p) == name))
+    let name = vcode_kit::path::basename(&path);
+    super::data::fetch_live_dir(srv, dir, vcode_kit::path::parent(&path))
+        .is_some_and(|entries| entries.iter().any(|(p, is_dir)| !is_dir && vcode_kit::path::basename(p) == name))
 }
 
 /// The single-backtick code spans of Markdown `src` outside fenced blocks that read as paths.
@@ -300,7 +300,7 @@ pub fn check_code_paths(host: &mut dyn FilesHost, sid: &str, path: &str) {
         return;
     }
     let dir = link_directory(host, sid);
-    let base = opencode_kit::path::parent(path).to_owned();
+    let base = vcode_kit::path::parent(path).to_owned();
     let home = host.home_directory().into_owned();
     let live = host.is_live();
     let mut jobs = Vec::new();
@@ -384,7 +384,7 @@ pub fn reply_code_links(host: &dyn FilesHost, body: &str, live: bool) -> Option<
 /// files the search skips (an ignored `.env`).
 pub fn open_code_path(host: &mut dyn FilesHost, code: &str, tx: &mut Tx) {
     if browser_policy::is_raw_unc_href(code) {
-        host.toast_say(opencode_i18n::t!("rune.files.link.outside").to_owned(), code.trim().to_owned());
+        host.toast_say(vcode_i18n::t!("rune.files.link.outside").to_owned(), code.trim().to_owned());
         return;
     }
     if host.plugin_open_link(code, tx) {

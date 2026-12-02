@@ -2,10 +2,10 @@
 //! `opencode#67373`): Active leads without a header, Paused has a quiet heading, Completed folds
 //! behind a disclosure triangle; each row shows its action icon with an optional live/failed dot.
 
-use opencode_i18n::t;
-use opencode_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTrigger};
-use opencode_ui::palette::Pal;
-use opencode_ui::widgets::BODY;
+use vcode_i18n::t;
+use vcode_kit::model::{AutomationAction, AutomationOutcome, AutomationStatus, AutomationTrigger};
+use vcode_ui::palette::Pal;
+use vcode_ui::widgets::BODY;
 use rune::{Anim, Color, Direction, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::focus::FocusExt as _;
@@ -105,11 +105,11 @@ fn action_icon(action: &AutomationAction) -> &'static rune::Icon {
     match action {
         AutomationAction::Shell { .. } => &ic::TERMINAL,
         AutomationAction::Code { .. } => &ic::CODE_SLASH,
-        AutomationAction::Prompt { .. } => &opencode_ui::style::SESSION,
+        AutomationAction::Prompt { .. } => &vcode_ui::style::SESSION,
     }
 }
 
-fn row_dot(info: &opencode_kit::model::AutomationInfo) -> Option<(bool, &'static str)> {
+fn row_dot(info: &vcode_kit::model::AutomationInfo) -> Option<(bool, &'static str)> {
     if info.last_outcome == Some(AutomationOutcome::Failed) && info.status != AutomationStatus::Done {
         return Some((true, t!("automations.note.failed")));
     }

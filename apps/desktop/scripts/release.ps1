@@ -1,4 +1,4 @@
-# Builds OpenCode (Rune) as it ships: `cargo build --release` (fat LTO and one codegen unit, from
+# Builds vcode as it ships: `cargo build --release` (fat LTO and one codegen unit, from
 # Cargo.toml's release profile) with the profile-guided optimisation profile of the target,
 # `apps/desktop/pgo/<target>.profdata`, when there is one. package.ps1 builds the app through this,
 # and so should any release build that times the app: without the profile it's 14-22 % slower per
@@ -10,8 +10,8 @@
 # clone's history) is stale: it keeps a quarter of its gain (a day of commits gave 4-8 % per frame
 # instead of 23-30 %). Outside the release workflow this refuses to build with one: retrain it first
 # (apps/desktop/scripts/pgo.ps1), or pass
-# -StaleProfileOk (or set OPENCODE_RUNE_STALE_PROFILE_OK=1, which reaches it through package.ps1) for a
-# build whose speed doesn't matter. The release workflow (OPENCODE_RUNE_BUILD_CHANNEL set) only warns.
+# -StaleProfileOk (or set VCODE_STALE_PROFILE_OK=1, which reaches it through package.ps1) for a
+# build whose speed doesn't matter. The release workflow (VCODE_BUILD_CHANNEL set) only warns.
 #
 # -Cargo runs cargo another way, such as a build throttle ("pwsh tools/cargo.ps1"). The profile
 # rides on CARGO_TARGET_<TRIPLE>_RUSTFLAGS, which cargo joins with .cargo/config.toml's flags for
@@ -23,15 +23,15 @@
 # Two builds of the same code for people who measure it, chosen by the pull request's branch name
 # (GITHUB_HEAD_REF) or a variable, and never by a cargo profile setting: cargo hashes the profile
 # (lto, codegen units, debug info) into every symbol's name, and RUSTFLAGS are not in that hash.
-#   - `pgo-train/...` (or OPENCODE_RUNE_PGO_GENERATE=1): the exe is instrumented (`-Cprofile-generate`)
+#   - `pgo-train/...` (or VCODE_PGO_GENERATE=1): the exe is instrumented (`-Cprofile-generate`)
 #     instead of optimised with the profile. Its CI artifact is what a training run drives
 #     (apps/desktop/pgo/README.md); never install it.
-#   - a name with `symbols` (or OPENCODE_RUNE_SYMBOLS=1): line tables and a PDB beside the exe, with
+#   - a name with `symbols` (or VCODE_SYMBOLS=1): line tables and a PDB beside the exe, with
 #     the profile applied as in the build that ships.
 param(
     [string] $Target = '',
     [string] $Cargo = 'cargo',
-    [string] $Package = 'opencode-desktop',
+    [string] $Package = 'vcode-desktop',
     [string] $Features = '',
     [switch] $StaleProfileOk
 )
@@ -43,8 +43,8 @@ $profdata = Join-Path $root "apps/desktop/pgo/$triple.profdata"
 $name = 'CARGO_TARGET_' + ($triple.ToUpperInvariant() -replace '[-.]', '_') + '_RUSTFLAGS'
 $before = [Environment]::GetEnvironmentVariable($name)
 # Only a target that has a profile is instrumented (Windows ARM64 has none and stays as it is).
-$instrument = ($env:OPENCODE_RUNE_PGO_GENERATE -eq '1' -or $env:GITHUB_HEAD_REF -match '^pgo-train/') -and (Test-Path $profdata)
-$symbols = $env:OPENCODE_RUNE_SYMBOLS -eq '1' -or $env:GITHUB_HEAD_REF -match 'symbols'
+$instrument = ($env:VCODE_PGO_GENERATE -eq '1' -or $env:GITHUB_HEAD_REF -match '^pgo-train/') -and (Test-Path $profdata)
+$symbols = $env:VCODE_SYMBOLS -eq '1' -or $env:GITHUB_HEAD_REF -match 'symbols'
 if ($instrument) {
     Write-Host "profile-guided: an instrumented build of $triple for a training run (not for use)"
 } elseif (Test-Path $profdata) {
@@ -70,14 +70,14 @@ if ($instrument) {
     Write-Host "profile-guided: $triple.profdata, trained at $(if ($trained) { $trained.Substring(0, 12) } else { '?' }), $age"
     if ($null -eq $since -or $since -ge 20 -or $orphaned) {
         $why = "the profile-guided optimisation profile is stale ($age): it no longer names most of the code, so the build keeps a quarter of its speed-up. Retrain it (apps/desktop/scripts/pgo.ps1, apps/desktop/pgo/README.md)"
-        $ok = $StaleProfileOk -or $env:OPENCODE_RUNE_STALE_PROFILE_OK -eq '1'
-        if ($env:GITHUB_ACTIONS -eq 'true' -and $env:OPENCODE_RUNE_BUILD_CHANNEL) {
+        $ok = $StaleProfileOk -or $env:VCODE_STALE_PROFILE_OK -eq '1'
+        if ($env:GITHUB_ACTIONS -eq 'true' -and $env:VCODE_BUILD_CHANNEL) {
             # The release workflow's call (docs/releasing.md); refusing there is its owner's decision.
             if ($env:GITHUB_ACTIONS) { Write-Host "::warning::$why" } else { Write-Warning $why }
         } elseif ($ok) {
             Write-Warning "$why (building anyway: -StaleProfileOk)"
         } else {
-            throw "$why; or pass -StaleProfileOk (OPENCODE_RUNE_STALE_PROFILE_OK=1) for a build whose speed doesn't matter"
+            throw "$why; or pass -StaleProfileOk (VCODE_STALE_PROFILE_OK=1) for a build whose speed doesn't matter"
         }
     }
 } else {

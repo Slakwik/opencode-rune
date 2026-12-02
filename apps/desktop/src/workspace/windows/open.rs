@@ -302,7 +302,7 @@ fn window(mut w: Window, frame: Option<Frame>, diagnostics: &crate::diagnostics:
         // closing the last window does; the second call of the two does nothing.
         .on_quit(|s, _| {
             crate::plugin_host::on_app_before_quit(Some(s));
-            crate::plugin_host::dispose_window(s, opencode_plugin_spec::DisposeReason::Quit);
+            crate::plugin_host::dispose_window(s, vcode_plugin_spec::DisposeReason::Quit);
             crate::background_notice::on_quit(s);
             // Before the state is saved: the engine's download has that long to leave its write.
             #[cfg(not(target_arch = "wasm32"))]
@@ -322,9 +322,9 @@ fn window(mut w: Window, frame: Option<Frame>, diagnostics: &crate::diagnostics:
             crate::plugin_host::dispose_window(
                 s,
                 if is_quit {
-                    opencode_plugin_spec::DisposeReason::Quit
+                    vcode_plugin_spec::DisposeReason::Quit
                 } else {
-                    opencode_plugin_spec::DisposeReason::WindowClose
+                    vcode_plugin_spec::DisposeReason::WindowClose
                 },
             );
             crate::plugin_host::aux_windows::close_all(s);

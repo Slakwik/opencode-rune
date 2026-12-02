@@ -1,9 +1,9 @@
 //! Shared inspector pieces (`packages/app/src/automations/{view,code-block}.tsx`, `opencode#67373`):
 //! typography, metadata rows, session links, copyable path button, and code/prompt surface cards.
 
-use opencode_i18n::t;
-use opencode_kit::servers::ServerKey;
-use opencode_ui::palette::Pal;
+use vcode_i18n::t;
+use vcode_kit::servers::ServerKey;
+use vcode_ui::palette::Pal;
 use rune::{Anim, Direction, El, TextStyle, Tx, col, icon, row, text};
 use rune_theme_opencode::icons as ic;
 use session_view::focus::FocusExt as _;

@@ -10,7 +10,7 @@ submit one that will be an automatic ban from the project.
 
 ### Overview
 
-OpenCode (Rune) is the native desktop (`apps/desktop`) and WebGPU browser
+vcode is the native desktop (`apps/desktop`) and WebGPU browser
 (`apps/web`) client for OpenCode, an AI-powered coding assistant that runs
 locally or on a server you choose. OpenCode provides an agent system with
 access to powerful tools including shell execution, file operations, and web
@@ -27,7 +27,7 @@ If you need true isolation, run OpenCode inside a Docker container or VM.
 
 ### Server Mode
 
-OpenCode (Rune) connects to an OpenCode server and never starts a server on its
+vcode connects to an OpenCode server and never starts a server on its
 own. Server mode is opt-in only. When enabled, set `OPENCODE_SERVER_PASSWORD`
 to require HTTP Basic Auth. Without this, the server runs unauthenticated (with
 a warning). It is the end user's responsibility to secure the server (including
@@ -51,7 +51,7 @@ not a vulnerability.
 We appreciate your efforts to responsibly disclose your findings, and will make
 every effort to acknowledge your contributions.
 
-To report a security issue in OpenCode (Rune), please use the GitHub Security
+To report a security issue in vcode, please use the GitHub Security
 Advisory ["Report a Vulnerability"](https://github.com/anomalyco/opencode-rune/security/advisories/new)
 tab. For vulnerabilities in the OpenCode server or CLI itself, report them via
 [`anomalyco/opencode`](https://github.com/anomalyco/opencode/security/advisories/new).

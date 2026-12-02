@@ -4,7 +4,7 @@
 -- and `site-machine.ts`: two views in one popover — status-first connection info + "Site settings"
 -- entry, then detailed cookies/cache/permissions/agent/network controls with Back navigation.
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 local address = require("./address")
 local hostDisplay = require("./host_display")
 

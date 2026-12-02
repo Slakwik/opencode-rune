@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use opencode_plugin_spec::{DisposeReason, Manifest};
+use vcode_plugin_spec::{DisposeReason, Manifest};
 use rune::Tx;
 use rune_luau::{Data, Script};
 
@@ -161,7 +161,7 @@ fn run_before_quit(app: Option<&App>) {
             }
         }
     });
-    opencode_plugin_runtime::process::flush_detached(Duration::from_millis(500));
+    vcode_plugin_runtime::process::flush_detached(Duration::from_millis(500));
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -172,7 +172,7 @@ fn run_dispose_all(app: Option<&App>) {
         services::reap(&a.half, None);
         services::store::withdraw_owner(&a.half.id, Kind::App, None);
     }
-    opencode_plugin_runtime::process::flush_detached(Duration::from_millis(500));
+    vcode_plugin_runtime::process::flush_detached(Duration::from_millis(500));
     services::app_meta::cleanup_temp_dirs();
 }
 

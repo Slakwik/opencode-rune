@@ -5,14 +5,14 @@
 //! is set), Auto-accept permissions (the default, On or Off for this project) and the Worktree
 //! startup script; a save that fails says so under its field with Retry.
 
-use opencode_i18n::t;
-use opencode_kit::model::{Project, project_meta};
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use vcode_i18n::t;
+use vcode_kit::model::{Project, project_meta};
+use vcode_ui::focus::FocusExt;
+use vcode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
 use rune::{Color, Cursor, Drag, El, Icon, Phase, Span, TextEdit, TextStyle, Tx, col, el, icon, rich, row, text};
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::palette::{Elevate as _, Pal, kit};
 
 use super::{Page, header, page, select};
 use crate::host::SettingsHost;
@@ -352,7 +352,7 @@ fn handle_option_pick(s: &mut dyn SettingsHost, picked: Option<&str>, dir: &str,
                         .find(|p| p.id == id)
                         .map(|p| p.name.clone())
                         .filter(|n| !n.is_empty())
-                        .unwrap_or_else(|| opencode_kit::path::basename(dir).to_owned());
+                        .unwrap_or_else(|| vcode_kit::path::basename(dir).to_owned());
                     s.toast_fail(t!("home.project.missing.title").into(), t!("home.project.missing.description", name = name));
                 } else {
                     s.toast_fail(t!("common.requestFailed").into(), e);
@@ -422,7 +422,7 @@ fn icon_button<H: SettingsHost + 'static>(s: &H, p: &Pal, x: &Project) -> El {
         .clip_rounded(6.0)
         .focus_default(p)
         .hover_group_focus()
-        .hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE)
+        .hover_motion(vcode_ui::style::HOVER_FADE, vcode_ui::style::HOVER_FADE)
         .on_press_tx(move |s: &mut H, tx: &mut Tx| {
             tx.instant();
             if custom {
@@ -469,7 +469,7 @@ fn colors<H: SettingsHost + 'static>(p: &Pal, x: &Project) -> El {
                 el().key("hover-ring").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0)).radius(6.0).group_opacity(0.0, 1.0),
                 El::box_shadow,
             );
-            swatch.hover_group().hover_motion(opencode_ui::style::HOVER_FADE, opencode_ui::style::HOVER_FADE).child(hover_ring)
+            swatch.hover_group().hover_motion(vcode_ui::style::HOVER_FADE, vcode_ui::style::HOVER_FADE).child(hover_ring)
         };
         let swatch = swatch
             .child(tile(p, "", i, 20.0, 11.0))
@@ -539,7 +539,7 @@ fn resize_grip<H: SettingsHost + 'static>() -> El {
 fn startup<H: SettingsHost + 'static>(s: &H, p: &Pal) -> El {
     let st = &s.settings_pages().project;
     let failed = st.failed.contains(&Field::Startup);
-    let input = opencode_ui::style::field(&st.startup, STARTUP)
+    let input = vcode_ui::style::field(&st.startup, STARTUP)
         .key("settings-project-startup-input")
         .w_full()
         .color(p.text)

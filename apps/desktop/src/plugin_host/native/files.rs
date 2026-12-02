@@ -109,7 +109,7 @@ pub fn build(lua: &Lua, t: &Table) -> mlua::Result<()> {
         let (tool_sid, in_flight) = super::super::commands::current_tool_scope(lua);
         #[cfg(target_arch = "wasm32")]
         let (tool_sid, in_flight): (Option<Option<String>>, Vec<String>) = (None, Vec::new());
-        let o: opencode_plugin_spec::OpenFileOptions = if options.is_nil() { Default::default() } else { mlua::FromLua::from_lua(options, lua).and_then(|d: rune_luau::Data| d.decode().map_err(mlua::Error::runtime))? };
+        let o: vcode_plugin_spec::OpenFileOptions = if options.is_nil() { Default::default() } else { mlua::FromLua::from_lua(options, lua).and_then(|d: rune_luau::Data| d.decode().map_err(mlua::Error::runtime))? };
         let lines = o.start_line.map(|a| {
             let a = a.max(1) as u32;
             (a, o.end_line.map_or(a, |b| (b.max(1) as u32).max(a)))
@@ -122,7 +122,7 @@ pub fn build(lua: &Lua, t: &Table) -> mlua::Result<()> {
             };
             #[cfg(not(target_arch = "wasm32"))]
             if app.can_reveal_outside() && app.live() && !dir.is_empty() {
-                let abs = opencode_kit::path::absolute(&dir, &path);
+                let abs = vcode_kit::path::absolute(&dir, &path);
                 if browser_policy::verify_within_root(&abs, &dir, false).is_none() {
                     return Err(mlua::Error::runtime(format!("Workspace:OpenFile: path '{path}' is outside the session folder")));
                 }
@@ -227,7 +227,7 @@ pub fn build(lua: &Lua, t: &Table) -> mlua::Result<()> {
             };
             #[cfg(not(target_arch = "wasm32"))]
             if app.can_reveal_outside() && app.live() && !dir.is_empty() {
-                let abs = opencode_kit::path::absolute(&dir, &path);
+                let abs = vcode_kit::path::absolute(&dir, &path);
                 if browser_policy::verify_within_root(&abs, &dir, false).is_none() {
                     return Err(mlua::Error::runtime(format!("Workspace:OpenFileSource: path '{path}' is outside the session folder")));
                 }

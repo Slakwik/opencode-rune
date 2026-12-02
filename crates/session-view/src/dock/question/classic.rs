@@ -32,7 +32,7 @@ pub(super) const INPUT: TextStyle = TextStyle::new(13.0, 440.0).lh(18.0);
 /// A number key's cap (`keybind-v2` at the shortcut's 10 px, regular).
 const KEY: TextStyle = TextStyle::new(10.0, 400.0).lh(11.0).tracking(0.05).features("\"tnum\", \"lnum\"");
 fn custom_label() -> &'static str {
-    opencode_i18n::t!("ui.question.custom.answerPlaceholder")
+    vcode_i18n::t!("ui.question.custom.answerPlaceholder")
 }
 /// The footer tray's height: 16 pt over and 8 pt under the 32 pt buttons, inside its borders.
 const TRAY_H: f32 = 57.0;
@@ -62,7 +62,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     let max = s.dock_pane_h().map(|h| (h - PANE_GAP).max(MIN_H));
     let live = !super::busy(s, &f);
 
-    let title = if total == 1 { opencode_i18n::t!("session.question.title").to_owned() } else { opencode_i18n::t!("session.question.progress", current = tab + 1, total = total) };
+    let title = if total == 1 { vcode_i18n::t!("session.question.title").to_owned() } else { vcode_i18n::t!("session.question.progress", current = tab + 1, total = total) };
     let top = row()
         .key("q-top")
         .w_full()
@@ -75,7 +75,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
     let text_of = if field.description.is_empty() { &field.title } else { &field.description };
     let question = text(text_of.clone()).key("q-text").font(QUESTION).color(p.text).wrap_anywhere();
     let question = readable(p, if minimized { question.max_lines(3) } else { question });
-    let hint = if multi { opencode_i18n::t!("ui.question.classic.multiHint") } else { opencode_i18n::t!("ui.question.singleHint") };
+    let hint = if multi { vcode_i18n::t!("ui.question.classic.multiHint") } else { vcode_i18n::t!("ui.question.singleHint") };
     // No bar, as Desktop hides it (`question-prompt.css:77-85`).
     let text_and_hint = col().w_full().gap(8.0).child(question).children((!minimized).then(|| text(hint).key("q-hint").font(HINT).color(p.faint).wrap()));
     let details = crate::scroller::scroller(format!("q-details-{tab}")).hidden(col().w_full().shrink().min_h(0.0), text_and_hint);
@@ -162,9 +162,9 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
 
     let last = f.last(tab);
     // Both labels keep their room so the button doesn't change width between Next and Submit.
-    let advance_w = [opencode_i18n::t!("ui.common.next"), opencode_i18n::t!("ui.common.submit")].map(|l| rune::text::measure(l, &[], BUTTON, None).0).into_iter().fold(0.0, f32::max) + 30.0;
+    let advance_w = [vcode_i18n::t!("ui.common.next"), vcode_i18n::t!("ui.common.submit")].map(|l| rune::text::measure(l, &[], BUTTON, None).0).into_iter().fold(0.0, f32::max) + 30.0;
     let submit = submit_hint(s.dock_question_submit());
-    let back = if MAC { "⌘[".to_owned() } else { format!("{}+←", opencode_i18n::t!("common.key.alt")) };
+    let back = if MAC { "⌘[".to_owned() } else { format!("{}+←", vcode_i18n::t!("common.key.alt")) };
     let footer = row()
         .key("question-footer")
         .w_full()
@@ -184,7 +184,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
         .center_y()
         .transition(fade())
         .child({
-            let b = button(p, "q-dismiss", opencode_i18n::t!("ui.common.dismiss"), Variant::GhostMuted, None, live).help(format!("{} Esc", opencode_i18n::t!("ui.common.dismiss"))).help_above();
+            let b = button(p, "q-dismiss", vcode_i18n::t!("ui.common.dismiss"), Variant::GhostMuted, None, live).help(format!("{} Esc", vcode_i18n::t!("ui.common.dismiss"))).help_above();
             if live { b.on_press_tx(|s: &mut S, tx: &mut Tx| if let Some(f) = asking(s) { dismiss(s, &f, tx) }) } else { b }
         })
         .child(spacer())
@@ -193,7 +193,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
                 .key("q-actions")
                 .gap(8.0)
                 .children((tab > 0).then(|| {
-                    let b = button(p, "q-back", opencode_i18n::t!("ui.common.back"), Variant::Neutral, None, live).help(format!("{} {back}", opencode_i18n::t!("ui.common.back"))).help_above();
+                    let b = button(p, "q-back", vcode_i18n::t!("ui.common.back"), Variant::Neutral, None, live).help(format!("{} {back}", vcode_i18n::t!("ui.common.back"))).help_above();
                     if live {
                         b.on_press_tx(|s: &mut S, tx: &mut Tx| {
                             let Some(f) = asking(s) else { return };
@@ -205,7 +205,7 @@ pub fn face<S: DockHost>(s: &S, p: &Pal) -> Option<Vec<El>> {
                     }
                 }))
                 .child({
-                    let label = if last { opencode_i18n::t!("ui.common.submit") } else { opencode_i18n::t!("ui.common.next") };
+                    let label = if last { vcode_i18n::t!("ui.common.submit") } else { vcode_i18n::t!("ui.common.next") };
                     let b = button(p, "q-next", label, if last { Variant::Contrast } else { Variant::Neutral }, None, live)
                         .w(advance_w)
                         .justify_center()
@@ -253,7 +253,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
         let seg = el()
             .key(format!("q-seg-{i}"))
             .role("button")
-            .label(opencode_i18n::t!("ui.tool.questions.numbered", number = i + 1))
+            .label(vcode_i18n::t!("ui.tool.questions.numbered", number = i + 1))
             .size(20.0, 20.0)
             .radius(4.0)
             .focus_inset(p)
@@ -274,7 +274,7 @@ pub(super) fn progress<S: DockHost>(s: &S, p: &Pal, f: &Form, tab: usize, live: 
 /// The header's chevron (`icon-button-v2`, ghost, large): folds the dock to its question and back,
 /// turning over as it does.
 fn chevron<S: DockHost>(p: &Pal, minimized: bool, live: bool) -> El {
-    let label = if minimized { opencode_i18n::t!("session.question.restore") } else { opencode_i18n::t!("session.question.minimize") };
+    let label = if minimized { vcode_i18n::t!("session.question.restore") } else { vcode_i18n::t!("session.question.minimize") };
     let b = el()
         .key("q-minimize")
         .role("button")
@@ -505,7 +505,7 @@ pub fn key<S: DockHost>(s: &mut S, ev: &KeyEvent, tx: &mut Tx) -> bool {
     if minimized || !focus_in_options(tx.focused()) {
         return false;
     }
-    let rtl = opencode_i18n::direction() == opencode_i18n::Direction::Rtl;
+    let rtl = vcode_i18n::direction() == vcode_i18n::Direction::Rtl;
     let to = match &ev.key {
         Key::Left if rtl => Some((focus + 1).min(count - 1)),
         Key::Right if rtl => Some(focus.saturating_sub(1)),

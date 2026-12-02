@@ -29,67 +29,67 @@ pub const STORAGE_KEY: &str = "openInApp";
 
 pub struct OpenApp {
     pub id: &'static str,
-    pub label: opencode_i18n::Key,
+    pub label: vcode_i18n::Key,
     /// Desktop's mark for it (`AppIcon`'s id).
     pub icon: &'static str,
     /// What the platform finds and opens it by: a bundle ID on macOS, a command elsewhere.
     pub open_with: &'static str,
 }
 
-const fn app(id: &'static str, label: opencode_i18n::Key, icon: &'static str, open_with: &'static str) -> OpenApp {
+const fn app(id: &'static str, label: vcode_i18n::Key, icon: &'static str, open_with: &'static str) -> OpenApp {
     OpenApp { id, label, icon, open_with }
 }
 
 /// Desktop's macOS list, in its order.
 #[cfg(target_os = "macos")]
 pub const APPS: &[OpenApp] = &[
-    app("vscode", opencode_i18n::key!("plugin.file.open.app.vscode"), "vscode", "com.microsoft.VSCode"),
-    app("cursor", opencode_i18n::key!("plugin.file.open.app.cursor"), "cursor", "com.todesktop.230313mzl4w4u92"),
-    app("zed", opencode_i18n::key!("plugin.file.open.app.zed"), "zed", "dev.zed.Zed"),
-    app("textmate", opencode_i18n::key!("plugin.file.open.app.textmate"), "textmate", "com.macromates.TextMate"),
-    app("antigravity", opencode_i18n::key!("plugin.file.open.app.antigravity"), "antigravity", "com.google.antigravity"),
-    app("terminal", opencode_i18n::key!("plugin.file.open.app.terminal"), "terminal", "com.apple.Terminal"),
-    app("iterm2", opencode_i18n::key!("plugin.file.open.app.iterm2"), "iterm2", "com.googlecode.iterm2"),
-    app("ghostty", opencode_i18n::key!("plugin.file.open.app.ghostty"), "ghostty", "com.mitchellh.ghostty"),
-    app("warp", opencode_i18n::key!("plugin.file.open.app.warp"), "warp", "dev.warp.Warp-Stable"),
-    app("xcode", opencode_i18n::key!("plugin.file.open.app.xcode"), "xcode", "com.apple.dt.Xcode"),
-    app("android-studio", opencode_i18n::key!("plugin.file.open.app.androidStudio"), "android-studio", "com.google.android.studio"),
-    app("sublime-text", opencode_i18n::key!("plugin.file.open.app.sublimeText"), "sublime-text", "com.sublimetext.4"),
+    app("vscode", vcode_i18n::key!("plugin.file.open.app.vscode"), "vscode", "com.microsoft.VSCode"),
+    app("cursor", vcode_i18n::key!("plugin.file.open.app.cursor"), "cursor", "com.todesktop.230313mzl4w4u92"),
+    app("zed", vcode_i18n::key!("plugin.file.open.app.zed"), "zed", "dev.zed.Zed"),
+    app("textmate", vcode_i18n::key!("plugin.file.open.app.textmate"), "textmate", "com.macromates.TextMate"),
+    app("antigravity", vcode_i18n::key!("plugin.file.open.app.antigravity"), "antigravity", "com.google.antigravity"),
+    app("terminal", vcode_i18n::key!("plugin.file.open.app.terminal"), "terminal", "com.apple.Terminal"),
+    app("iterm2", vcode_i18n::key!("plugin.file.open.app.iterm2"), "iterm2", "com.googlecode.iterm2"),
+    app("ghostty", vcode_i18n::key!("plugin.file.open.app.ghostty"), "ghostty", "com.mitchellh.ghostty"),
+    app("warp", vcode_i18n::key!("plugin.file.open.app.warp"), "warp", "dev.warp.Warp-Stable"),
+    app("xcode", vcode_i18n::key!("plugin.file.open.app.xcode"), "xcode", "com.apple.dt.Xcode"),
+    app("android-studio", vcode_i18n::key!("plugin.file.open.app.androidStudio"), "android-studio", "com.google.android.studio"),
+    app("sublime-text", vcode_i18n::key!("plugin.file.open.app.sublimeText"), "sublime-text", "com.sublimetext.4"),
 ];
 
 /// Desktop's Windows list (`WINDOWS_OPEN_APPS`), in its order, by the commands it opens them with.
 #[cfg(target_os = "windows")]
 pub const APPS: &[OpenApp] = &[
-    app("vscode", opencode_i18n::key!("plugin.file.open.app.vscode"), "vscode", "code"),
-    app("cursor", opencode_i18n::key!("plugin.file.open.app.cursor"), "cursor", "cursor"),
-    app("zed", opencode_i18n::key!("plugin.file.open.app.zed"), "zed", "zed"),
-    app("powershell", opencode_i18n::key!("plugin.file.open.app.powershell"), "powershell", "powershell"),
-    app("windows-terminal", opencode_i18n::key!("plugin.file.open.app.windowsTerminal"), "windows-terminal", "wt"),
+    app("vscode", vcode_i18n::key!("plugin.file.open.app.vscode"), "vscode", "code"),
+    app("cursor", vcode_i18n::key!("plugin.file.open.app.cursor"), "cursor", "cursor"),
+    app("zed", vcode_i18n::key!("plugin.file.open.app.zed"), "zed", "zed"),
+    app("powershell", vcode_i18n::key!("plugin.file.open.app.powershell"), "powershell", "powershell"),
+    app("windows-terminal", vcode_i18n::key!("plugin.file.open.app.windowsTerminal"), "windows-terminal", "wt"),
     // Not Desktop's: PowerShell 7, what Windows developers open now.
-    app("pwsh", opencode_i18n::key!("rune.openIn.powershell7"), "powershell", "pwsh"),
-    app("sublime-text", opencode_i18n::key!("plugin.file.open.app.sublimeText"), "sublime-text", "Sublime Text"),
+    app("pwsh", vcode_i18n::key!("rune.openIn.powershell7"), "powershell", "pwsh"),
+    app("sublime-text", vcode_i18n::key!("plugin.file.open.app.sublimeText"), "sublime-text", "Sublime Text"),
 ];
 
 /// Desktop's Linux list (and wasm32 fallback).
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub const APPS: &[OpenApp] = &[
-    app("vscode", opencode_i18n::key!("plugin.file.open.app.vscode"), "vscode", "code"),
-    app("cursor", opencode_i18n::key!("plugin.file.open.app.cursor"), "cursor", "cursor"),
-    app("zed", opencode_i18n::key!("plugin.file.open.app.zed"), "zed", "zed"),
-    app("sublime-text", opencode_i18n::key!("plugin.file.open.app.sublimeText"), "sublime-text", "Sublime Text"),
+    app("vscode", vcode_i18n::key!("plugin.file.open.app.vscode"), "vscode", "code"),
+    app("cursor", vcode_i18n::key!("plugin.file.open.app.cursor"), "cursor", "cursor"),
+    app("zed", vcode_i18n::key!("plugin.file.open.app.zed"), "zed", "zed"),
+    app("sublime-text", vcode_i18n::key!("plugin.file.open.app.sublimeText"), "sublime-text", "Sublime Text"),
 ];
 
 /// The file manager's name and mark, as the host's project menus name it (`fileManagerApp`).
 #[cfg(target_os = "macos")]
-const FILE_MANAGER: (opencode_i18n::Key, &str) = (opencode_i18n::key!("plugin.file.open.finder"), "finder");
+const FILE_MANAGER: (vcode_i18n::Key, &str) = (vcode_i18n::key!("plugin.file.open.finder"), "finder");
 #[cfg(target_os = "windows")]
-const FILE_MANAGER: (opencode_i18n::Key, &str) = (opencode_i18n::key!("plugin.file.open.fileExplorer"), "file-explorer");
+const FILE_MANAGER: (vcode_i18n::Key, &str) = (vcode_i18n::key!("plugin.file.open.fileExplorer"), "file-explorer");
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-const FILE_MANAGER: (opencode_i18n::Key, &str) = (opencode_i18n::key!("plugin.file.open.fileManager"), "finder");
+const FILE_MANAGER: (vcode_i18n::Key, &str) = (vcode_i18n::key!("plugin.file.open.fileManager"), "finder");
 
 /// Localized display label for app `id`, falling back to the platform file manager.
 pub fn label_of(id: &str) -> &'static str {
-    opencode_i18n::I18N.text(APPS.iter().find(|a| a.id == id).map_or(FILE_MANAGER.0, |a| a.label))
+    vcode_i18n::I18N.text(APPS.iter().find(|a| a.id == id).map_or(FILE_MANAGER.0, |a| a.label))
 }
 
 /// App icon identifier for app `id`, falling back to the platform file manager.
@@ -99,7 +99,7 @@ pub fn icon_of(id: &str) -> &'static str {
 
 /// Localized display label for this platform's file manager.
 pub fn file_manager_label() -> &'static str {
-    opencode_i18n::I18N.text(FILE_MANAGER.0)
+    vcode_i18n::I18N.text(FILE_MANAGER.0)
 }
 
 /// App icon identifier for this platform's file manager.
@@ -515,7 +515,7 @@ pub struct MenuOption {
 }
 
 /// Object-safe host boundary for the Open in feature.
-pub trait OpenInHost: opencode_kernel::AppEnv + opencode_kernel::AppFeedback {
+pub trait OpenInHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback {
     fn open_in(&self) -> &OpenIn;
     fn open_in_mut(&mut self) -> &mut OpenIn;
     /// Whether the active server shares this machine's filesystem (local live server or fixture).
@@ -605,7 +605,7 @@ pub fn plain_error(raw: &str) -> String {
         Some(i) if e.ends_with(')') => &e[..i],
         _ => e,
     };
-    opencode_kit::plain_error::plain_error(e)
+    vcode_kit::plain_error::plain_error(e)
 }
 
 /// Opening in external editors/terminals works on macOS/Windows where the server shares this machine's files.
@@ -683,7 +683,7 @@ pub fn open_at(host: &mut dyn OpenInHost, app: &str, path: &str) {
     {
         return;
     }
-    let Some(path) = (if opencode_kit::path::is_absolute(path) { Some(path.to_owned()) } else { resolve_path(host, path) }) else {
+    let Some(path) = (if vcode_kit::path::is_absolute(path) { Some(path.to_owned()) } else { resolve_path(host, path) }) else {
         return;
     };
     let Ok(verified) = browser_policy::verify_local_path(&path) else {
@@ -699,7 +699,7 @@ pub fn poll(host: &mut dyn OpenInHost) -> bool {
     let Some(arrived) = host.open_in().arrived() else { return false };
     let (changed, err) = host.open_in_mut().apply_arrived(arrived);
     if let Some(e) = err {
-        host.toast_fail(opencode_i18n::t!("rune.openIn.failed").to_owned(), plain_error(&e));
+        host.toast_fail(vcode_i18n::t!("rune.openIn.failed").to_owned(), plain_error(&e));
     }
     changed
 }
@@ -735,7 +735,7 @@ pub fn pick(host: &mut dyn OpenInHost, rel: &str, id: &str, reveal: bool, tx: &m
     if id == "copy" {
         if let Some(p) = resolve_path(host, rel) {
             tx.copy(p.clone());
-            host.toast_succeed(opencode_i18n::t!("common.copied").to_owned(), p);
+            host.toast_succeed(vcode_i18n::t!("common.copied").to_owned(), p);
         }
         return;
     }

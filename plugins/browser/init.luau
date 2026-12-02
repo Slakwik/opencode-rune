@@ -5,8 +5,8 @@
 -- options popover + More tools submenu, Find in page bar, Refusal notices with 500 ms activation
 -- delay, Device toolbar, plain-language error page, new tab page, and MCP tools.
 
-local plugin = require("@opencode/plugin")
-local ui = require("@opencode/ui")
+local plugin = require("@vcode/plugin")
+local ui = require("@vcode/ui")
 local address = require("@self/address")
 local createDevice = require("@self/device")
 local extensions = require("@self/extensions")

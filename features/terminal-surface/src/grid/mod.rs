@@ -15,8 +15,8 @@ use rune::{
     row, spacer, text,
 };
 use rune_knobs::Knobs;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL};
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{UI, UI_SMALL};
 use terminal::{CursorShape, TerminalSnapshot};
 
 pub(crate) use self::pointer::poll_edge_scroll;
@@ -188,7 +188,7 @@ pub fn render_terminal_pane<H: TerminalSurfaceHost + 'static>(
             .w_full()
             .h_full()
             .fill(p.bg_base)
-            .child(notice(p, opencode_i18n::t!("plugin.terminal.loading"), None));
+            .child(notice(p, vcode_i18n::t!("plugin.terminal.loading"), None));
     };
     if ws.tabs.is_empty()
         && let Some(err) = &ws.failure
@@ -198,7 +198,7 @@ pub fn render_terminal_pane<H: TerminalSurfaceHost + 'static>(
             .w_full()
             .h_full()
             .fill(p.bg_base)
-            .child(notice(p, opencode_i18n::t!("plugin.terminal.list.failed"), Some(err)));
+            .child(notice(p, vcode_i18n::t!("plugin.terminal.list.failed"), Some(err)));
     }
 
     let Some(tab) = tab_id
@@ -267,7 +267,7 @@ fn pane_shell(p: &Pal, viewport: El, find_bar: Option<El>, failure: Option<Strin
     col()
         .key("terminal-pane")
         .role("region")
-        .label_static(opencode_i18n::t!("plugin.terminal.tab.title"))
+        .label_static(vcode_i18n::t!("plugin.terminal.tab.title"))
         .w_full()
         .h_full()
         .fill(p.bg_base)
@@ -415,15 +415,15 @@ fn build_canvas_layer(
         .no_focus_ring()
         // A name that holds while a command runs: a shell retitles its window per command, and
         // each change of the focused element's name is said again. The tab shows the shell's.
-        .label(opencode_i18n::t!(
+        .label(vcode_i18n::t!(
             "rune.a11y.terminal",
             title = if tab.custom_title {
                 tab.title.clone()
             } else {
-                opencode_i18n::t!("plugin.terminal.title.numbered", number = tab.title_number.max(1))
+                vcode_i18n::t!("plugin.terminal.title.numbered", number = tab.title_number.max(1))
             }
         ))
-        .description_static(opencode_i18n::t!("rune.a11y.terminal.leave"));
+        .description_static(vcode_i18n::t!("rune.a11y.terminal.leave"));
     let rows_col = text_drag(rows_col);
     let rows_col = if snap.cursor.visible && snap.cursor.in_viewport {
         rows_col.grid_caret(snap.cursor.col, snap.cursor.row)
@@ -488,9 +488,9 @@ fn render_marks<'a>(p: &'a Pal, snap: &'a TerminalSnapshot, cell_h: f32) -> impl
     snap.marks.iter().map(move |&(row, mark)| {
         let took = took(mark.ms);
         let (color, said) = match mark.exit {
-            Some(0) => (p.success, opencode_i18n::t!("rune.terminal.mark.ok", duration = took)),
-            Some(code) => (p.danger, opencode_i18n::t!("rune.terminal.mark.failed", code = code.to_string(), duration = took)),
-            None => (p.muted, opencode_i18n::t!("rune.terminal.mark.finished", duration = took)),
+            Some(0) => (p.success, vcode_i18n::t!("rune.terminal.mark.ok", duration = took)),
+            Some(code) => (p.danger, vcode_i18n::t!("rune.terminal.mark.failed", code = code.to_string(), duration = took)),
+            None => (p.muted, vcode_i18n::t!("rune.terminal.mark.finished", duration = took)),
         };
         el().key(format!("terminal-mark-{row}"))
             .absolute((PAD_X - dot) / 2.0, PAD_Y + f32::from(row) * cell_h + (cell_h - dot) / 2.0)

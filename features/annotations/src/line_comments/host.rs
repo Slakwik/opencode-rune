@@ -1,13 +1,13 @@
 //! The line comments of a session's file in one view: what the code and diff views ask
-//! (`opencode_code_view::notes::LineNotes`), and the hand-offs a view takes part in: revealing a
+//! (`vcode_code_view::notes::LineNotes`), and the hand-offs a view takes part in: revealing a
 //! comment a card or a new comment asked for (`comment.focus`), and showing a mode's lines
 //! selected again after the view reloaded them (a changed diff, a reread file).
 
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
-use opencode_code_view::notes::{Handoff, LineNotes, diff_range};
-use opencode_code_view::{CodeDocState, DiffDocState, FileLineSelection};
+use vcode_code_view::notes::{Handoff, LineNotes, diff_range};
+use vcode_code_view::{CodeDocState, DiffDocState, FileLineSelection};
 use rune::{El, Tx};
 use rune_kit::diff::Side;
 use session_view::palette::Pal;

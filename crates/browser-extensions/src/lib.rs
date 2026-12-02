@@ -10,7 +10,7 @@
 //!   forbids symlinks, encrypted entries, ZIP64, duplicate/colliding paths, and Windows device names
 //!   (including superscript `COM¹..³` / `LPT¹..³` via `browser_policy::is_windows_device_name`).
 //! - Store updates refuse version downgrades.
-//! - All persisted extension metadata flows through the app's `opencode-storage` port (`StoredExtension`).
+//! - All persisted extension metadata flows through the app's `vcode-storage` port (`StoredExtension`).
 
 #![forbid(unsafe_code)]
 
@@ -47,7 +47,7 @@ pub enum StoreKind {
     Edge,
 }
 
-/// Extension record persisted in `opencode-storage` under `plugin.browser/extensions`
+/// Extension record persisted in `vcode-storage` under `plugin.browser/extensions`
 /// (`profile/index.ts:50-60`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StoredExtension {

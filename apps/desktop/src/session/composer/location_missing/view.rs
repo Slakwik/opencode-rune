@@ -2,9 +2,9 @@
 //! warning, the folder that is gone and what to do, over a footer tray with Choose worktree (a
 //! Git project's) and Choose directory. The button whose move runs reads "Moving session…".
 
-use opencode_i18n::t;
-use opencode_ui::palette::{Elevate as _, Pal, kit};
-use opencode_ui::style::dock_w;
+use vcode_i18n::t;
+use vcode_ui::palette::{Elevate as _, Pal, kit};
+use vcode_ui::style::dock_w;
 use rune::{El, TextStyle, col, el, icon, row, text};
 use rune_kit::Loader;
 use rune_theme_opencode::icons as ic;
@@ -31,7 +31,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
     // A frame before the poll that starts its steps draws it at rest.
     let Some((subject, card)) = st.card.clone().or_else(|| super::subject(s).map(|subject| (subject, Card::default()))) else { return el() };
     // `light-dark(yellow-800, yellow-700)`.
-    let yellow = opencode_ui::palette::token(p.dark, if p.dark { "yellow-700" } else { "yellow-800" }).unwrap_or(p.warning);
+    let yellow = vcode_ui::palette::token(p.dark, if p.dark { "yellow-700" } else { "yellow-800" }).unwrap_or(p.warning);
     let description = t!("session.location.description");
     let status = row()
         .key("location-status")
@@ -53,7 +53,7 @@ pub(crate) fn panel(s: &App, p: &Pal) -> El {
         );
     let body = col().key("location-body").w_full().padding(8.0).radius(10.0).fill(p.bg_base).elevate(p.raised).child(status);
 
-    let git = subject.project.as_deref().is_some_and(opencode_kit::model::project_git);
+    let git = subject.project.as_deref().is_some_and(vcode_kit::model::project_git);
     let live = !card.disabled();
     let worktree = git.then(|| match card.pending() {
         Some(Source::Worktree) => moving(p, WORKTREE),

@@ -6,7 +6,7 @@
 use std::cell::{Cell, RefCell};
 use std::time::Duration;
 
-use opencode_kernel::Slot;
+use vcode_kernel::Slot;
 use rune::Tx;
 
 use crate::App;
@@ -27,7 +27,7 @@ pub(crate) struct PeekInput {
 
 pub(crate) static PEEK_INPUT: Slot<PeekInput> = Slot::new();
 
-pub use opencode_feature_settings::TabLayout;
+pub use vcode_feature_settings::TabLayout;
 
 /// How long a layout switch's flights run: the longest of them, `GLIDE`.
 pub const SWITCH_SECS: f64 = 0.32;

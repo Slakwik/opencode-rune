@@ -4,7 +4,7 @@
 -- `viewport-preset-menu.tsx`, and `viewport-controls.tsx`.
 -- Uses existing bounds-checked `BrowserTab:SetViewport` (`HostMsg::Emulate`, #245).
 
-local ui = require("@opencode/ui")
+local ui = require("@vcode/ui")
 
 export type Preset = {
     id: string,

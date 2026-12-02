@@ -8,7 +8,7 @@ use super::*;
 use crate::popup::{self, Item, Menu, MenuButton as _};
 use crate::session_menu::{Spot, Target, preferences};
 use crate::tabs::pins::{self, HiddenMark, PinColor, PinGroup, PinItem, PinRef};
-use opencode_i18n::t;
+use vcode_i18n::t;
 
 /// `sessions-stack` (`packages/ui/src/icons/catalog.ts:393`): Home's glyph in every layout
 /// (`packages/app/src/shell/titlebar/titlebar.tsx:427,438`, `opencode#66594`).

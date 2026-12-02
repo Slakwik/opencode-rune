@@ -1,7 +1,7 @@
 //! Paced one-time tips, as OpenCode Desktop shows them (`packages/app/src/tips/model.ts`,
 //! `tips/queue.ts`): a persistent toast with an Install button, at most one a day and the first
 //! an hour after the app was first seen, each until it's closed or its button is pressed. What
-//! was shown and closed is kept in `opencode.global.dat`'s `tips.queue`, in Desktop's shape, so
+//! was shown and closed is kept in `vcode.global.dat`'s `tips.queue`, in Desktop's shape, so
 //! a state seeded from Desktop carries it. Only a live window with a person at it shows them;
 //! host scenes can call [`force`] to show one at once.
 
@@ -19,7 +19,7 @@ use rune::Tx;
 pub use queue::Tip;
 use queue::{Effect, Event, History, Poll};
 
-const GLOBAL: &str = "opencode.global.dat";
+const GLOBAL: &str = "vcode.global.dat";
 const KEY: &str = "tips.queue";
 
 /// Shared by every window for this launch. Only workers initialize it; polls only read it.
@@ -41,7 +41,7 @@ impl TipRoute {
 }
 
 /// Host state and callbacks required by paced one-time tips.
-pub trait TipsHost: opencode_kernel::AppEnv {
+pub trait TipsHost: vcode_kernel::AppEnv {
     fn tips(&self) -> &Tips;
     fn tips_mut(&mut self) -> &mut Tips;
     /// Whether the server connection is up (replaces `!crate::reconnect::down(s)`).
@@ -86,7 +86,7 @@ fn save(host: &dyn TipsHost, history: &History) {
 }
 
 fn now_ms() -> i64 {
-    opencode_platform::wall_ms()
+    vcode_platform::wall_ms()
 }
 
 /// Steps the tips and carries out what they ask; true when a toast came or went.

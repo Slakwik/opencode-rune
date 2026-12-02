@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use opencode_ui::keymap::Bind;
+use vcode_ui::keymap::Bind;
 use rune::{Anim, Color, Drag, El, Icon, PointerPress, ScrollFade, TextStyle, Tx, WheelEvent, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::{UI, UI_SMALL};
-use opencode_ui::tab::TabExt;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::{UI, UI_SMALL};
+use vcode_ui::tab::TabExt;
 
 use crate::drag::{choose_side_new_tab, side_new_tab_gesture, side_tab_gesture};
 use crate::host::PanelsHost;
@@ -93,7 +93,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
     let slug = pane_slug(pane);
     let controls = pane == SessionPane::Bottom || reserve_toggle;
     let room = pane_w - 24.0 - if controls { 36.0 } else { 0.0 } - 36.0;
-    let new_natural = 10.0 + rune::text::measure(opencode_i18n::t!("session.tab.new"), &[], TAB_UI, None).0 + CLOSE_END;
+    let new_natural = 10.0 + rune::text::measure(vcode_i18n::t!("session.tab.new"), &[], TAB_UI, None).0 + CLOSE_END;
     let focused = is_pane_focused(host, pane, entries, pane_active);
     let active_of = |e: &ResolvedEntry| shown_new_id.is_none() && pane_active == Some(e.key.as_str());
     // A panel's own label (`PanelTab.label`) takes the icon's and the title's place, dimmed when the pane is unfocused (`tabs.css:561-582`).
@@ -195,7 +195,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
         .child(
             el().key(format!("side-add-{slug}"))
                 .role("button")
-                .label_static(opencode_i18n::t!("session.tab.new"))
+                .label_static(vcode_i18n::t!("session.tab.new"))
                 .size(28.0, 28.0)
                 .radius(6.0)
                 .center()
@@ -222,7 +222,7 @@ pub(super) fn tab_bar<H: PanelsHost + 'static>(
         bar = bar.child(
             el().key("bottom-hide")
                 .role("button")
-                .label(Bind::BottomToggle.tip(opencode_i18n::t!("session.panel.bottom.hide")))
+                .label(Bind::BottomToggle.tip(vcode_i18n::t!("session.panel.bottom.hide")))
                 .size(28.0, 28.0)
                 .radius(6.0)
                 .center()
@@ -260,7 +260,7 @@ fn new_tab_trigger<H: PanelsHost + 'static>(
     row()
         .key(format!("side-new-{nid}"))
         .role("tab")
-        .label_static(opencode_i18n::t!("session.tab.new"))
+        .label_static(vcode_i18n::t!("session.tab.new"))
         .h(28.0)
         .w(width)
         .pl(10.0)
@@ -278,7 +278,7 @@ fn new_tab_trigger<H: PanelsHost + 'static>(
         .on_drag(move |s: &mut H, d: &mut Drag, tx: &mut Tx| side_new_tab_gesture(s, pane, &drag_nid, shown, d, tx))
         .on_press_tx(move |s: &mut H, tx: &mut Tx| on_new_tab_press(s, pane, &press_nid, tx))
         .child(
-            text(opencode_i18n::t!("session.tab.new"))
+            text(vcode_i18n::t!("session.tab.new"))
                 .font(TAB_UI)
                 .color(if active && focused { p.text } else { p.muted })
                 .truncate_fade()
@@ -484,7 +484,7 @@ fn close_button<H: PanelsHost + 'static>(
     el().key(key)
         .ml(2.0)
         .role("button")
-        .label_static(opencode_i18n::t!("common.closeTab"))
+        .label_static(vcode_i18n::t!("common.closeTab"))
         .size(20.0, 20.0)
         .radius(4.0)
         .center()

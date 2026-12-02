@@ -4,14 +4,14 @@
 
 use std::rc::Rc;
 
-use opencode_code_view::notes::LineNotes;
-use opencode_i18n::t;
-use opencode_ui::popup::PopupHost;
+use vcode_code_view::notes::LineNotes;
+use vcode_i18n::t;
+use vcode_ui::popup::PopupHost;
 use rune::{Color, El, TextStyle, Tx, col, el, icon, row, text};
 use rune_theme_opencode::icons as ic;
-use opencode_ui::palette::Pal;
-use opencode_ui::style::INSTANT;
-use opencode_ui::tab::TabExt;
+use vcode_ui::palette::Pal;
+use vcode_ui::style::INSTANT;
+use vcode_ui::tab::TabExt;
 
 use crate::data::{file_tab_key, file_tab_path};
 use crate::{FilesHost, SessionFiles, ops, view, viewer};
@@ -125,7 +125,7 @@ fn header<H: FilesHost + 'static>(p: &Pal, sid: &str, opened: &[String], selecte
         |strip, id| {
             let on = selected == Some(id.as_str());
             let name = file_tab_path(id)
-                .map(|path| opencode_kit::path::basename(&path).to_owned())
+                .map(|path| vcode_kit::path::basename(&path).to_owned())
                 .unwrap_or_default();
             let (pick, close, mid, sid) = (id.clone(), id.clone(), id.clone(), sid.to_owned());
             let (sid2, sid3) = (sid.clone(), sid.clone());

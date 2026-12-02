@@ -5,16 +5,16 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 
-use opencode_i18n::t;
-use opencode_ui::focus::FocusExt;
-use opencode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
-use opencode_ui::widgets::{self, badge};
+use vcode_i18n::t;
+use vcode_ui::focus::FocusExt;
+use vcode_ui::popup::{self, Item, Menu, MenuButton as _, PopupHost};
+use vcode_ui::widgets::{self, badge};
 use rune::{Align, Color, El, Tx, col, el, icon, row, rule, text};
 use rune_kit::Switch;
 use rune_theme_opencode::icons as ic;
 use serde_json::{Value, json};
-use opencode_ui::palette::{Pal, kit};
-use opencode_kit::model::Model;
+use vcode_ui::palette::{Pal, kit};
+use vcode_kit::model::Model;
 
 use super::{NAME, NAME_REGULAR, catalog, filter_field, header_with, page, tab_no_results};
 use crate::host::{ProviderRow, SettingsHost};
@@ -170,7 +170,7 @@ impl Folds {
     fn save(s: &mut dyn SettingsHost, shut: HashSet<String>) {
         if let Some(server) = server(s) {
             let collapsed: serde_json::Map<String, Value> = shut.iter().map(|p| (p.clone(), Value::Bool(true))).collect();
-            opencode_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
+            vcode_platform::storage::update_json(stored::GLOBAL, KEY, |all| {
                 all.insert(server, json!({ "collapsed": collapsed }));
             });
         }
@@ -181,7 +181,7 @@ impl Folds {
 const KEY: &str = "settings-v2.models.providers";
 
 fn read() -> Value {
-    opencode_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
+    vcode_platform::storage::read_json(stored::GLOBAL, KEY).unwrap_or_else(|| json!({}))
 }
 
 /// The server the folds are kept for; none while nothing persists (headless, a fixture).
@@ -201,7 +201,7 @@ fn groups(s: &dyn SettingsHost) -> Vec<(String, Vec<&Model>)> {
         .iter()
         // A model's speeds are not entries of their own (`settings/models/models.tsx` `listed`).
         .filter(|m| m.speed.is_none())
-        .filter(|m| query.is_empty() || opencode_search::model_search::score(&query, &[m.group.as_str(), m.name.as_str(), m.id.as_str()]).is_some())
+        .filter(|m| query.is_empty() || vcode_search::model_search::score(&query, &[m.group.as_str(), m.name.as_str(), m.id.as_str()]).is_some())
         .collect();
     let rank = |m: &Model| match POPULAR.iter().position(|p| *p == m.provider) {
         Some(at) => (at, String::new()),
@@ -243,7 +243,7 @@ fn set_provider_visibility(s: &mut dyn SettingsHost, provider: &str, visible: bo
 
 pub fn view<H: SettingsHost + PopupHost + 'static>(s: &H, p: &Pal) -> El {
     let searching = !s.settings_pages().search.text.trim().is_empty();
-    let split = opencode_kit::model::split_free_models(groups(s));
+    let split = vcode_kit::model::split_free_models(groups(s));
     let managed = console_group(s);
     let mut body = col().key("settings-models").w_full().gap(12.0);
     if split.groups.is_empty() && split.free.is_none() {
