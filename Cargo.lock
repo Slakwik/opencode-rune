@@ -6355,6 +6355,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "vcode-velis-client"
+version = "0.1.0"
+dependencies = [
+ "net-trust",
+ "serde_json",
+ "ureq",
+ "ureq-web",
+]
+
+[[package]]
 name = "vcode-web"
 version = "0.0.1"
 dependencies = [

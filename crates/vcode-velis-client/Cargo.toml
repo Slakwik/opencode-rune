@@ -1,0 +1,20 @@
+[package]
+name = "vcode-velis-client"
+version = "0.1.0"
+description = "VELIS core (velis-core) client for Rune apps: the client-bridge session, tokens, model access, skills, notifications"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+net-trust = { path = "../net-trust" }
+serde_json.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ureq.workspace = true
+
+# A page asks through the browser (ureq-web), which keeps the session cookie itself.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+ureq-web = { path = "../ureq-web" }
+
+[lints]
+workspace = true

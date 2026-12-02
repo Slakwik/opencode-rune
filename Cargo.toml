@@ -64,6 +64,7 @@ members = [
     "crates/terminal",
     "crates/update-delta",
     "crates/ureq-web",
+    "crates/vcode-velis-client",
     "crates/win-install",
 ]
 exclude = ["apps/browser-engine", "apps/office-engine", "crates/office-preview"]
