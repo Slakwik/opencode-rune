@@ -1,0 +1,37 @@
+# vcode's GitFlic CI (the fork of anomalyco/opencode-rune). Upstream's GitHub workflows do not run
+# here. One build host runs everything (shell executor, tag `velis-build`, one job at a time); it
+# needs rustup with the toolchain of rust-toolchain.toml and the Linux build dependencies of
+# README.md ("Сборка и запуск из исходников"), Node.js 18+ and `jq`.
+stages:
+  - check
+  - package
+
+guardrails:
+  stage: check
+  tags: [velis-build]
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: on_success
+  script:
+    - export PATH="$HOME/.cargo/bin:$PATH"
+    - rustup show active-toolchain || rustup toolchain install
+    - node --version
+    - scripts/guardrails.sh
+    - cargo check -p vcode-desktop --no-default-features --features knobs
+
+package-linux:
+  stage: package
+  tags: [velis-build]
+  rules:
+    - if: $CI_COMMIT_TAG
+  variables:
+    VCODE_RELEASE_PUBLISH: "1"
+  script:
+    - export PATH="$HOME/.cargo/bin:$PATH"
+    - rustup show active-toolchain || rustup toolchain install
+    - version="${CI_COMMIT_TAG#v}"
+    - scripts/release/vcode-release.sh "$version" --channel "${VCODE_CHANNEL:-dev}" --sequence "${CI_PIPELINE_ID}" --service "${VCODE_UPDATE_SERVICE_URL:?set the feed origin}"
+  artifacts:
+    paths: [dist/]
+    expire_in: 30 days

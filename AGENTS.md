@@ -29,6 +29,16 @@ Electron-клиент VELIS Code. Всё, что ниже в этом файле
   уведомления, экраны модулей, ссылки `velis-code://`), эталон — Electron-клиент VELIS Code
   (`velis/velis-code`) и контракты `velis/velis-core/contracts/*.md`; расхождения с ними — комментарием
   на месте.
+- **Интеграция с ВЕЛИС (сделано 02.12.2026, этапы 2–9 плана).** `crates/vcode-velis-client` —
+  клиент client-bridge протокола velis-core (машина состояний `machine`, транспорт `http`, типы
+  `types`, `SecretStore`); `features/velis` — воркер-поток с клиентом, ключи в OS keyring
+  (`vcode_plugin_runtime::secrets`, namespace `velis`), провайдер `velis` в `opencode.json`;
+  Luau-сервис `Velis` (контракт 1.16) и плагин `plugins/velis` (вход, настройки, модели,
+  skills → MCP-инструменты `velis_*`, оповещения, задачи, синхронизация истории). Правила:
+  весь HTTP к ВЕЛИС — только через клиент (cookie+Bearer, обновление на 401 — в машине);
+  плагины ВЕЛИС берут данные через `Velis:RequestAsync`, а не напрямую; относительные
+  `require` в плагинах — `@self/<module>`; воркер стартует в `add_setup`, иначе первый
+  `*Async` теряет комплитер. Выпуск — `docs/releasing-vcode.md`.
 - **Обновления и телеметрия.** Сборка без `VCODE_UPDATE_SERVICE_URL` не имеет feed и не проверяет
   обновления (никогда не подменять vcode сборкой OpenCode). Телеметрия OTLP выключена, пока не задан
   endpoint.
