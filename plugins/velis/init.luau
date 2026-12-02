@@ -7,6 +7,7 @@ local plugin = require("@vcode/plugin")
 local ui = require("@vcode/ui")
 local skills = require("@self/skills")
 local notifications = require("@self/notifications")
+local tasks = require("@self/tasks")
 
 local LABEL = { size = 13, weight = "medium" :: FontWeight, lineHeight = 16, color = "text-chrome" :: Color }
 local ERROR = { key = "velis-error", size = 11, weight = "regular" :: FontWeight, lineHeight = 16, wrap = true, color = "text-danger" :: Color }
@@ -17,6 +18,9 @@ return plugin.defineWindow(function(ctx)
     local Dialog = ctx:GetService("Dialog")
     local Toast = ctx:GetService("Toast")
     local System = ctx:GetService("System")
+    local Sessions = ctx:GetService("Sessions")
+    local Server = ctx:GetService("Server")
+    local App = ctx:GetService("App")
     local Velis = ctx:GetService("Velis")
 
     local server = ctx:CreateEditor("")
@@ -26,6 +30,8 @@ return plugin.defineWindow(function(ctx)
     local formError: string? = nil
     local tools = skills.create(ctx, Velis)
     local feed = notifications.create(ctx, Velis, System, Dialog)
+    local board = tasks.create(ctx, Velis, rev)
+    local synced: { [string]: boolean } = {}
     -- What the last model sync wrote: the OpenCode server's \`velis\` provider.
     local provider: VelisResponse? = nil
     local lastPhase: VelisPhase? = nil
@@ -39,7 +45,47 @@ return plugin.defineWindow(function(ctx)
         tools.refresh(function()
             rev:Fire()
         end)
-        feed.refresh()
+        feed.refresh(function()
+            App:SetBadge(if feed.unread() > 0 then feed.unread() else nil)
+        end)
+        -- The server's telemetry hears that this client signed in (one event; nothing else is sent).
+        Velis:RequestAsync("POST", "/api/client-bridge/telemetry", { events = { { event = "velis.signed_in", source = "vcode", props = {} } } })
+    end
+
+    -- The dialog as the VELIS history keeps it (`PUT /api/client-bridge/conversations/{id}`): every
+    -- user and assistant turn with the message's own id, once per dialog until it changes.
+    local function syncHistory()
+        local session = Sessions:Routed()
+        if session == nil or Velis:State().phase ~= "ready" then
+            return
+        end
+        task.spawn(function()
+            local res = Server:RequestAsync("GET", `/api/session/{Server:EncodeUri(session.id)}/message?limit=500&order=asc`)
+            local messages: { { clientMessageId: string, role: string, content: string } } = {}
+            if res.ok and type(res.json) == "table" then
+                for _, m in res.json do
+                    if type(m) == "table" and (m.role == "user" or m.role == "assistant") and type(m.id) == "string" then
+                        local parts: { string } = {}
+                        for _, part in m.parts or {} do
+                            if type(part) == "table" and part.type == "text" and type(part.text) == "string" then
+                                table.insert(parts, part.text)
+                            end
+                        end
+                        local content = table.concat(parts, "\n")
+                        if content ~= "" then
+                            table.insert(messages, { clientMessageId = m.id, role = m.role, content = content })
+                        end
+                    end
+                end
+            end
+            local r = Velis:RequestAsync("PUT", `/api/client-bridge/conversations/{Server:EncodeUri(session.id)}`, { title = session.title, workspace = session.directory, messages = messages })
+            if r.ok then
+                synced[session.id] = true
+                Toast:Success(I18n:T("sync.done"), I18n:T("sync.doneDescription", { count = tostring(#messages) }))
+            elseif type(r.error) == "string" then
+                Toast:Error(I18n:T("sync.failed"), r.error)
+            end
+        end)
     end
 
     Velis.StateChanged:Connect(function()
@@ -260,6 +306,45 @@ return plugin.defineWindow(function(ctx)
             return v:Memo("notifications", `{rev:Version()}|{feed.unread()}|{#feed.items()}`, function()
                 return feed.dialog(v, I18n)
             end)
+        end,
+    })
+
+    ctx:AddCommand({
+        id = "velis.tasks",
+        title = I18n:T("tasks.command"),
+        keywords = "velis tasks задачи",
+        hidden = function(): boolean
+            return Velis:State().phase ~= "ready"
+        end,
+        run = function()
+            board.refresh()
+            Dialog:Open("velis-tasks")
+        end,
+    })
+
+    ctx:AddCommand({
+        id = "velis.syncHistory",
+        title = I18n:T("sync.command"),
+        keywords = "velis history sync история",
+        requiresSession = true,
+        hidden = function(): boolean
+            return Velis:State().phase ~= "ready"
+        end,
+        run = function()
+            syncHistory()
+        end,
+    })
+
+    ctx:AddDialog({
+        id = "velis-tasks",
+        title = I18n:T("tasks.title"),
+        render = function(v)
+            return v:Memo("tasks", `{rev:Version()}|{board.filter()}|{board.selected() or 0}`, function()
+                return board.dialog(v, I18n)
+            end)
+        end,
+        onDismiss = function()
+            board.select(nil)
         end,
     })
 

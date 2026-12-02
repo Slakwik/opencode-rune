@@ -33,7 +33,7 @@ local CARD = { w = "full", gap = 6, px = 12, py = 10, radius = 6, fill = "surfac
 export type Feed = {
     unread: () -> number,
     items: () -> { Item },
-    refresh: (() -> ())?,
+    refresh: ((done: (() -> ())?) -> ())?,
     markAllRead: () -> (),
     act: (item: Item, actionId: string) -> (),
     openLink: (item: Item) -> (),
@@ -89,7 +89,7 @@ function notifications.create(ctx: any, Velis: any, System: any, Dialog: any): F
         return list
     end
 
-    function feed.refresh()
+    function feed.refresh(done: (() -> ())?)
         if not ready() then
             return
         end
@@ -97,6 +97,9 @@ function notifications.create(ctx: any, Velis: any, System: any, Dialog: any): F
             applyCount()
             applyList()
             schedule()
+            if done ~= nil then
+                done()
+            end
         end)
     end
 
