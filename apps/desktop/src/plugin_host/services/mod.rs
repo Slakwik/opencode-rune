@@ -34,6 +34,7 @@ pub(crate) mod tabs;
 pub mod timeline;
 pub(crate) mod ui;
 mod updater;
+pub mod velis;
 pub mod video;
 mod watch;
 pub mod websocket;
@@ -137,6 +138,7 @@ pub fn get(lua: &Lua, vmx: &Rc<Vmx>, name: &str) -> mlua::Result<Value> {
         "App" | "System" => app::build(lua, vmx, name, &t)?,
         "I18n" => i18n::build(lua, vmx, &t)?,
         "Updater" => updater::build(lua, vmx, &t)?,
+        "Velis" => velis::build(lua, vmx, &t)?,
         "Images" => images::build(lua, vmx, &t)?,
         "Video" => video::build(lua, vmx, &t)?,
         "Audio" => audio::build(lua, vmx, &t)?,
@@ -167,6 +169,7 @@ pub fn asyncs(host: &Host<'_>, t: &Table, half: &Rc<Half>) -> mlua::Result<()> {
     #[cfg(feature = "office")]
     office::asyncs(host, t, half)?;
     updater::asyncs(host, t, half)?;
+    velis::asyncs(host, t, half)?;
     app::asyncs(host, t, half)?;
     audio::asyncs(host, t, half)?;
     super::native::asyncs(host, t)?;

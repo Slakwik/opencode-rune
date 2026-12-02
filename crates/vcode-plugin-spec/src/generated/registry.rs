@@ -4,9 +4,9 @@
 use crate::{Half, string_enum};
 
 /// The contract version this crate describes.
-pub const CONTRACT: &str = "1.15";
+pub const CONTRACT: &str = "1.16";
 pub const CONTRACT_MAJOR: u16 = 1;
-pub const CONTRACT_MINOR: u16 = 15;
+pub const CONTRACT_MINOR: u16 = 16;
 
 string_enum! {
     /// A contribution kind, by its contract name.
@@ -186,6 +186,8 @@ string_enum! {
         Composer = "Composer",
         /// Office documents laid out and drawn by the host, each on a thread of its own.
         Office = "Office",
+        /// The VELIS server this client is signed in to (`velis-core`, the client-bridge protocol): where the session stands, signing in and out, and a request to its API as the signed-in user. The host keeps the token and the cookie in the OS keyring and renews them; a plugin draws the state and asks.
+        Velis = "Velis",
         /// The app's own updates (Desktop's `Updater` IPC). The host checks, downloads and verifies on its own schedule; a plugin draws where it stands and asks for a check or the install.
         Updater = "Updater",
         /// Developer diagnostics. Local and beta builds only, except `Get` of an experiment and `HeapSnapshotAsync`; elsewhere the rest return nil.
@@ -252,6 +254,7 @@ impl ServiceName {
             Self::Browser => &[Half::Window],
             Self::Composer => &[Half::Window],
             Self::Office => &[Half::Window],
+            Self::Velis => &[Half::Window, Half::App],
             Self::Updater => &[Half::Window, Half::App],
             Self::Diagnostics => &[Half::Window, Half::App],
             Self::Power => &[Half::Window, Half::App],
@@ -301,6 +304,7 @@ impl ServiceName {
             Self::Browser => &["OpenAsync", "Tabs", "Get", "List", "Active", "Selected", "Focused", "Available", "Engine", "NormalizeUrl", "Prepare", "Changed", "Picked"],
             Self::Composer => &["InsertPill", "Active", "Directory", "Model", "Picker", "PickerChanged", "Text", "SetText", "InsertText", "Focus", "SetModel", "Quotable", "AttachQuote", "TextChanged", "SetGhostText", "ClearGhostText", "Focused", "Composing", "FocusChanged", "SetVariant", "Delivery", "AttachFile", "AttachNote", "UpdateAttachment", "DetachAttachment", "SendAttachment"],
             Self::Office => &["OpenAsync", "Version", "SetSheet", "Sheet", "Close"],
+            Self::Velis => &["State", "LoginAsync", "LogoutAsync", "RestoreAsync", "SessionAsync", "SetServerAsync", "RequestAsync", "StateChanged"],
             Self::Updater => &["State", "CheckAsync", "InstallAsync", "StateChanged"],
             Self::Diagnostics => &["Memory", "Metrics", "Plugins", "Get", "Set", "HeapSnapshotAsync"],
             Self::Power => &["KeepAwake"],

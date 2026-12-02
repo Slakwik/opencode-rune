@@ -13,6 +13,8 @@ use std::time::Duration;
 
 use vcode_velis_client::{Error, Velis, secrets::Ephemeral};
 
+// An example reads its inputs from the process environment: this `main` is its one boundary.
+#[allow(clippy::disallowed_methods)]
 fn main() {
     let server = std::env::var("VELIS_SERVER").unwrap_or_else(|_| "https://velis-test.itbg.ru".to_owned());
     let user = std::env::var("VELIS_USER").ok();
@@ -25,7 +27,7 @@ fn main() {
     }
     println!("server: {}", server.trim_end_matches('/'));
     let Some(user) = user.filter(|u| !u.is_empty()) else {
-        println!("no VELIS_USER: asking for the session without one → {:?}", velis.session_info().map(|_| "()").map_err(|e| shorten(e)));
+        println!("no VELIS_USER: asking for the session without one → {:?}", velis.session_info().map(|_| "()").map_err(shorten));
         return;
     };
     match velis.login(&user, &pass) {

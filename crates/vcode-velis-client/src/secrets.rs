@@ -27,6 +27,21 @@ pub struct Keys {
 
 pub const KEYS: Keys = Keys { base: "velis.base", token: "velis.token", cookie: "velis.cookie", expires: "velis.expires", device: "velis.device" };
 
+/// A boxed store is a store, so a host can hand in its own (`Box<dyn SecretStore + Send>`).
+impl<S: SecretStore + ?Sized> SecretStore for Box<S> {
+    fn get(&self, key: &str) -> Option<String> {
+        (**self).get(key)
+    }
+
+    fn set(&self, key: &str, value: &str) -> Result<(), String> {
+        (**self).set(key, value)
+    }
+
+    fn delete(&self, key: &str) {
+        (**self).delete(key)
+    }
+}
+
 /// Keeps secrets for the life of the process and writes nothing anywhere.
 #[derive(Default)]
 pub struct Ephemeral {

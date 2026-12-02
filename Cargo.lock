@@ -5679,6 +5679,7 @@ dependencies = [
  "vcode-feature-timeline-extras",
  "vcode-feature-tips",
  "vcode-feature-updater",
+ "vcode-feature-velis",
  "vcode-feature-workspace-tools",
  "vcode-i18n",
  "vcode-kernel",
@@ -5691,6 +5692,7 @@ dependencies = [
  "vcode-servers",
  "vcode-storage",
  "vcode-ui",
+ "vcode-velis-client",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
@@ -6165,6 +6167,16 @@ dependencies = [
  "win-install",
  "windows-registry",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "vcode-feature-velis"
+version = "0.1.0"
+dependencies = [
+ "rune",
+ "serde_json",
+ "vcode-kernel",
+ "vcode-velis-client",
 ]
 
 [[package]]

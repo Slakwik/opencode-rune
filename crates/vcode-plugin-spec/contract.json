@@ -1,6 +1,6 @@
 {
   "$comment": "The vcode plugin contract: the single source of truth for plugin types, the plugin.toml schema, the selene std, the API docs and the host's Rust decoders. Edit this file, then run `cargo run -p vcode-plugin-spec -- --write`. Type strings use Luau syntax; `integer` is a whole number (Luau `number`).",
-  "contract": "1.15",
+  "contract": "1.16",
   "versioning": {
     "format": "MAJOR.MINOR",
     "rules": [
@@ -364,6 +364,12 @@
       { "value": "compound", "doc": "A Compound File: an encrypted file, or one in the binary .doc, .xls or .ppt formats." },
       { "value": "other", "doc": "Neither." },
       { "value": "unreadable", "doc": "The file could not be read." }
+    ] },
+    { "name": "VelisPhase", "doc": "Where the VELIS session stands.", "values": [
+      { "value": "offline", "doc": "No session; `server` names the server when one is set." },
+      { "value": "signing-in", "doc": "A sign-in is under way." },
+      { "value": "ready", "doc": "Signed in: `username`, `displayName` and `groups` name the user." },
+      { "value": "ended", "doc": "Over until the user signs in again; `error` says why." }
     ] },
     { "name": "UpdaterPhase", "rust": true, "doc": "Where the app updater stands.", "values": [
       { "value": "disabled", "doc": "Updates are off in this build or for this install." },
@@ -1624,6 +1630,21 @@
       { "name": "copyTooLarge", "type": "string?", "doc": "The toast when a copy holds more than 200,000 cells." },
       { "name": "copyFailed", "type": "string?", "doc": "The toast when the cells could not be read." }
     ] },
+    { "name": "VelisState", "kind": "record", "doc": "The VELIS session as the host sees it.", "fields": [
+      { "name": "phase", "type": "VelisPhase", "doc": "The phase." },
+      { "name": "server", "type": "string?", "doc": "The server's origin." },
+      { "name": "username", "type": "string?", "doc": "The signed-in user's login." },
+      { "name": "displayName", "type": "string?", "doc": "The signed-in user's name." },
+      { "name": "groups", "type": "{ string }?", "doc": "Ids of the user's groups." },
+      { "name": "busy", "type": "boolean", "doc": "A request is under way." },
+      { "name": "error", "type": "string?", "doc": "Why the last request failed, in words for the user." }
+    ] },
+    { "name": "VelisResponse", "kind": "record", "doc": "What `Velis:RequestAsync` resumes with.", "fields": [
+      { "name": "ok", "type": "boolean", "doc": "The status was 2xx." },
+      { "name": "status", "type": "integer", "doc": "The HTTP status." },
+      { "name": "json", "type": "any?", "doc": "The body when it was JSON." },
+      { "name": "error", "type": "string?", "doc": "Why the request did not arrive, or the server's refusal; absent when it was answered." }
+    ] },
     { "name": "UpdaterState", "kind": "record", "rust": true, "doc": "Where the app updater stands.", "fields": [
       { "name": "phase", "type": "UpdaterPhase", "doc": "The phase." },
       { "name": "version", "type": "string?", "doc": "The available version." },
@@ -2690,6 +2711,16 @@
       { "name": "SetSheet", "kind": "method", "sig": "(document: OfficeDocument, index: integer) -> ()", "doc": "Shows a workbook's sheet `index`, from 1." },
       { "name": "Sheet", "kind": "method", "sig": "(document: OfficeDocument) -> integer", "doc": "The workbook's sheet on show, from 1: the one `Office:SetSheet` chose, or the one a link in the sheet went to. Reading it redraws the caller when it changes." },
       { "name": "Close", "kind": "method", "sig": "(document: OfficeDocument) -> ()", "doc": "Releases it and ends its thread." }
+    ] },
+    { "name": "Velis", "halves": ["window", "app"], "since": "1.16", "doc": "The VELIS server this client is signed in to (`velis-core`, the client-bridge protocol): where the session stands, signing in and out, and a request to its API as the signed-in user. The host keeps the token and the cookie in the OS keyring and renews them; a plugin draws the state and asks.", "members": [
+      { "name": "State", "kind": "method", "sig": "() -> VelisState", "since": "1.16", "doc": "Where the session stands. Read in a render, it redraws as it moves." },
+      { "name": "LoginAsync", "kind": "method", "sig": "(username: string, password: string) -> VelisState", "yields": true, "since": "1.16", "doc": "Signs in with a login and a password on the configured server and resumes with the state it settled on; the password is used once and never kept." },
+      { "name": "LogoutAsync", "kind": "method", "sig": "() -> VelisState", "yields": true, "since": "1.16", "doc": "Revokes the token on the server, forgets it here, and resumes with the state." },
+      { "name": "RestoreAsync", "kind": "method", "sig": "() -> VelisState", "yields": true, "since": "1.16", "doc": "Reads the kept session back and resumes with the state: `ready` when it still stands, `offline` or `ended` otherwise." },
+      { "name": "SessionAsync", "kind": "method", "sig": "() -> VelisState", "yields": true, "since": "1.16", "doc": "Reads the session again (`GET /api/client-bridge/session`) and resumes with the state." },
+      { "name": "SetServerAsync", "kind": "method", "sig": "(server: string) -> VelisState", "yields": true, "since": "1.16", "doc": "Sets the VELIS server, an origin such as `https://velis.itbg.ru`; a different server forgets the session. Resumes with the state." },
+      { "name": "RequestAsync", "kind": "method", "sig": "(method: string, path: string, body: any?) -> VelisResponse", "yields": true, "since": "1.16", "doc": "A request to the VELIS API as the signed-in user: `method` (`GET`, `POST`, …), `path` from the server's origin (`/api/tasks`, `/api/pm/board`, …), a JSON `body` when given. The module API through the gateway takes the same credentials; the cookie, the token and their renewal are the host's. Resumes with the answer." },
+      { "name": "StateChanged", "kind": "signal", "payload": "VelisState", "since": "1.16", "doc": "Fires with each new state." }
     ] },
     { "name": "Updater", "halves": ["window", "app"], "doc": "The app's own updates (Desktop's `Updater` IPC). The host checks, downloads and verifies on its own schedule; a plugin draws where it stands and asks for a check or the install.", "members": [
       { "name": "State", "kind": "method", "sig": "() -> UpdaterState?", "doc": "Where it stands; nil when no updater runs in this build. Read in a render, it redraws as it moves." },

@@ -210,6 +210,28 @@ impl<S: SecretStore> Velis<S> {
         self.upload("/api/client-bridge/usage", "records", records)
     }
 
+    /// A request to the VELIS API as the signed-in user: `method` (`GET`, `POST`, …), `path`
+    /// from the server's origin (`/api/tasks`, `/api/pm/board`, …) and a JSON `body` when given.
+    /// The module API through the gateway takes the same credentials. The status comes back as
+    /// the server sent it, with the body when it was JSON; a 401 renews the cookie as everywhere.
+    pub fn request_json(&mut self, method: &str, path: &str, body: Option<Value>) -> Result<(u16, Option<Value>), Error> {
+        let method = match method.to_ascii_uppercase().as_str() {
+            "GET" => Method::Get,
+            "POST" => Method::Post,
+            "PUT" => Method::Put,
+            "PATCH" => Method::Patch,
+            "DELETE" => Method::Delete,
+            other => return Err(Error::Protocol(format!("unknown HTTP method {other:?}"))),
+        };
+        let base = self.state.base().ok_or_else(|| Error::InvalidServer("no server".into()))?.to_owned();
+        let request = Request::new(method, format!("{base}{path}")).body(body.map_or(Body::None, |b| Body::Json(b.to_string())));
+        let request = self.authenticate(request, Auth::Bearer, None)?;
+        let reply = self.request(request, Auth::Bearer)?;
+        let trimmed = reply.body.trim_start();
+        let json = if trimmed.starts_with('{') || trimmed.starts_with('[') { serde_json::from_str(&reply.body).ok() } else { None };
+        Ok((reply.status, json))
+    }
+
     fn upload(&mut self, path: &str, key: &str, batch: Vec<Value>) -> Result<Accepted, Error> {
         let reply = self.post_json(path, json!({ key: batch }), Auth::Cookie)?;
         Accepted::from_body(&reply.body)

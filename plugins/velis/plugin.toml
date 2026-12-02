@@ -1,0 +1,6 @@
+#:schema ../plugin.schema.json
+id = "velis"
+name = "VELIS"
+version = "0.1.0"
+contract = "1.16"
+description = "The VELIS server: sign in, the session in the profile, and sign out"

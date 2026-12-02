@@ -66,6 +66,8 @@ vcode-feature-tab-groups = { path = "../../features/tab-groups" }
 vcode-feature-terminal-surface = { path = "../../features/terminal-surface" }
 vcode-feature-timeline-extras = { path = "../../features/timeline-extras" }
 vcode-feature-tips = { path = "../../features/tips" }
+vcode-feature-velis = { path = "../../features/velis" }
+vcode-velis-client = { path = "../../crates/vcode-velis-client" }
 vcode-feature-workspace-tools = { path = "../../features/workspace-tools" }
 vcode-kernel = { path = "../../crates/vcode-kernel" }
 vcode-platform = { path = "../../crates/vcode-platform" }

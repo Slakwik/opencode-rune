@@ -1,0 +1,16 @@
+[package]
+name = "vcode-feature-velis"
+version = "0.1.0"
+description = "The VELIS session of vcode: signing in and out, the kept token, and requests to the VELIS API as the signed-in user"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+vcode-kernel = { path = "../../crates/vcode-kernel" }
+vcode-velis-client = { path = "../../crates/vcode-velis-client" }
+rune.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

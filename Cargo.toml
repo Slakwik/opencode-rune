@@ -34,6 +34,7 @@ members = [
     "features/timeline-extras",
     "features/tips",
     "features/updater",
+    "features/velis",
     "features/workspace-tools",
     "crates/authenticode",
     "crates/browser-extensions",

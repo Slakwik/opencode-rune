@@ -266,6 +266,7 @@ fn observe(app: &App, plugin: &str, name: &str) -> Option<(u64, Data)> {
             Some((u64::from(focused), Data::Bool(focused)))
         }
         "Updater.StateChanged" => Some((crate::updater::revision(app), crate::updater::state_data(app))),
+        "Velis.StateChanged" => Some((crate::velis::revision(app), crate::velis::state_data(app))),
         "Browser.AddressSelectionChanged" if plugin == crate::surfaces::browser::PLUGIN => {
             let (start, end, len, composing, focused) = super::super::editors::selection_in(app, plugin, 0);
             Some((

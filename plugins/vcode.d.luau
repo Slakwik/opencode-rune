@@ -1,4 +1,4 @@
--- OpenCode plugin contract 1.15: global types for luau-lsp.
+-- OpenCode plugin contract 1.16: global types for luau-lsp.
 -- Generated from crates/vcode-plugin-spec/contract.json by `cargo run -p vcode-plugin-spec -- --write`. Do not edit.
 -- Load it with `luau-lsp analyze --definitions=@vcode=plugins/vcode.d.luau`.
 
@@ -208,6 +208,9 @@ export type ToastActionVariant = "primary" | "secondary"
 
 --- What an Office file's first bytes are.
 export type OfficeSignature = "zip" | "compound" | "other" | "unreadable"
+
+--- Where the VELIS session stands.
+export type VelisPhase = "offline" | "signing-in" | "ready" | "ended"
 
 --- Where the app updater stands.
 export type UpdaterPhase = "disabled" | "idle" | "checking" | "up-to-date" | "downloading" | "ready" | "download-required" | "installed" | "installing" | "error"
@@ -5739,6 +5742,36 @@ export type OfficeSheetLabels = {
     copyFailed: string?,
 }
 
+--- The VELIS session as the host sees it.
+export type VelisState = {
+    --- The phase.
+    phase: VelisPhase,
+    --- The server's origin.
+    server: string?,
+    --- The signed-in user's login.
+    username: string?,
+    --- The signed-in user's name.
+    displayName: string?,
+    --- Ids of the user's groups.
+    groups: { string }?,
+    --- A request is under way.
+    busy: boolean,
+    --- Why the last request failed, in words for the user.
+    error: string?,
+}
+
+--- What `Velis:RequestAsync` resumes with.
+export type VelisResponse = {
+    --- The status was 2xx.
+    ok: boolean,
+    --- The HTTP status.
+    status: number,
+    --- The body when it was JSON.
+    json: any?,
+    --- Why the request did not arrive, or the server's refusal; absent when it was answered.
+    error: string?,
+}
+
 --- Where the app updater stands.
 export type UpdaterState = {
     --- The phase.
@@ -7867,6 +7900,26 @@ export type OfficeService = {
     Close: (self: OfficeService, document: OfficeDocument) -> (),
 }
 
+--- The VELIS server this client is signed in to (`velis-core`, the client-bridge protocol): where the session stands, signing in and out, and a request to its API as the signed-in user. The host keeps the token and the cookie in the OS keyring and renews them; a plugin draws the state and asks. Both halves: `ctx:GetService("Velis")`.
+export type VelisService = {
+    --- Where the session stands. Read in a render, it redraws as it moves.
+    State: (self: VelisService) -> VelisState,
+    --- Signs in with a login and a password on the configured server and resumes with the state it settled on; the password is used once and never kept. Yields: call it from a handler, a task or a signal callback.
+    LoginAsync: (self: VelisService, username: string, password: string) -> VelisState,
+    --- Revokes the token on the server, forgets it here, and resumes with the state. Yields: call it from a handler, a task or a signal callback.
+    LogoutAsync: (self: VelisService) -> VelisState,
+    --- Reads the kept session back and resumes with the state: `ready` when it still stands, `offline` or `ended` otherwise. Yields: call it from a handler, a task or a signal callback.
+    RestoreAsync: (self: VelisService) -> VelisState,
+    --- Reads the session again (`GET /api/client-bridge/session`) and resumes with the state. Yields: call it from a handler, a task or a signal callback.
+    SessionAsync: (self: VelisService) -> VelisState,
+    --- Sets the VELIS server, an origin such as `https://velis.itbg.ru`; a different server forgets the session. Resumes with the state. Yields: call it from a handler, a task or a signal callback.
+    SetServerAsync: (self: VelisService, server: string) -> VelisState,
+    --- A request to the VELIS API as the signed-in user: `method` (`GET`, `POST`, …), `path` from the server's origin (`/api/tasks`, `/api/pm/board`, …), a JSON `body` when given. The module API through the gateway takes the same credentials; the cookie, the token and their renewal are the host's. Resumes with the answer. Yields: call it from a handler, a task or a signal callback.
+    RequestAsync: (self: VelisService, method: string, path: string, body: any?) -> VelisResponse,
+    --- Fires with each new state.
+    StateChanged: Signal<VelisState>,
+}
+
 --- The app's own updates (Desktop's `Updater` IPC). The host checks, downloads and verifies on its own schedule; a plugin draws where it stands and asks for a check or the install. Both halves: `ctx:GetService("Updater")`.
 export type UpdaterService = {
     --- Where it stands; nil when no updater runs in this build. Read in a render, it redraws as it moves.
@@ -8198,6 +8251,8 @@ declare extern type WindowContext with
     --- Returns a host service by name; each overload narrows the type. The app half alone has: Askpass.
     function GetService(self, name: "Office"): OfficeService
     --- Returns a host service by name; each overload narrows the type. The app half alone has: Askpass.
+    function GetService(self, name: "Velis"): VelisService
+    --- Returns a host service by name; each overload narrows the type. The app half alone has: Askpass.
     function GetService(self, name: "Updater"): UpdaterService
     --- Returns a host service by name; each overload narrows the type. The app half alone has: Askpass.
     function GetService(self, name: "Diagnostics"): DiagnosticsService
@@ -8315,6 +8370,8 @@ declare extern type AppContext with
     function GetService(self, name: "Workspace"): WorkspaceService
     --- Returns a host service by name; each overload narrows the type. The window half alone has: Popover, Dialog, Tabs, Menu, Layout, Links, Commands, Diff, Browser, Composer, Office, Images, Video, Audio, Embeds, Windows, Timeline, Comments.
     function GetService(self, name: "Terminal"): TerminalService
+    --- Returns a host service by name; each overload narrows the type. The window half alone has: Popover, Dialog, Tabs, Menu, Layout, Links, Commands, Diff, Browser, Composer, Office, Images, Video, Audio, Embeds, Windows, Timeline, Comments.
+    function GetService(self, name: "Velis"): VelisService
     --- Returns a host service by name; each overload narrows the type. The window half alone has: Popover, Dialog, Tabs, Menu, Layout, Links, Commands, Diff, Browser, Composer, Office, Images, Video, Audio, Embeds, Windows, Timeline, Comments.
     function GetService(self, name: "Updater"): UpdaterService
     --- Returns a host service by name; each overload narrows the type. The window half alone has: Popover, Dialog, Tabs, Menu, Layout, Links, Commands, Diff, Browser, Composer, Office, Images, Video, Audio, Embeds, Windows, Timeline, Comments.

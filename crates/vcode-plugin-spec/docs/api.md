@@ -1,4 +1,4 @@
-# OpenCode plugin API reference (contract 1.15)
+# OpenCode plugin API reference (contract 1.16)
 
 > Generated from crates/vcode-plugin-spec/contract.json by `cargo run -p vcode-plugin-spec -- --write`. Do not edit. For a walkthrough, read [Writing a plugin](writing-a-plugin.md).
 
@@ -6,7 +6,7 @@ Contents: [Versioning](#versioning) · [Modules and globals](#modules-and-global
 
 ## Versioning
 
-Contract versions are `MAJOR.MINOR`. This is contract `1.15`.
+Contract versions are `MAJOR.MINOR`. This is contract `1.16`.
 
 - A plugin names the contract it targets in plugin.toml: `contract = "1.0"`.
 - Minor versions (1.1, 1.2, …) only add: new optional properties on `ui.*` nodes and specs, new semantic tokens (each with a 1.0 fallback token), new services, methods, signals, contribution kinds and enum values. A plugin that targets 1.0 runs unchanged on every 1.x host.
@@ -68,7 +68,7 @@ What a plugin half's setup function receives.
 | `CreateSignal` | `<T...>() -> ScriptSignal<T...>` | A signal this plugin fires itself. |
 | `CreateEditor` | `(initial: string?) -> Editor` | A host-owned text field's content. The n-th editor a setup creates is the same field after a hot reload. |
 | `BindHotState` | `(save: () -> any, load: (state: any) -> ()) -> ()` | Carries plain data across a hot reload: the host calls `save` on the old code and `load` on the new. |
-| `GetService` | `(name) -> <Name>Service` | One of: [`Sessions`](#sessions), [`Models`](#models), [`Server`](#server), [`Servers`](#servers), [`Http`](#http), [`Process`](#process), [`Store`](#store), [`Contracts`](#contracts), [`Console`](#console), [`Toast`](#toast), [`Popover`](#popover), [`Dialog`](#dialog), [`Tabs`](#tabs), [`Menu`](#menu), [`Layout`](#layout), [`Links`](#links), [`Commands`](#commands), [`Theme`](#theme), [`App`](#app), [`System`](#system), [`Notifications`](#notifications), [`Workspace`](#workspace), [`Diff`](#diff), [`Terminal`](#terminal), [`Browser`](#browser), [`Composer`](#composer), [`Office`](#office), [`Updater`](#updater), [`Diagnostics`](#diagnostics), [`Power`](#power), [`Qr`](#qr), [`Images`](#images), [`Video`](#video), [`Audio`](#audio), [`I18n`](#i18n), [`WebSocket`](#websocket), [`Plugins`](#plugins), [`Embeds`](#embeds), [`Windows`](#windows), [`Timeline`](#timeline), [`Comments`](#comments), [`Secrets`](#secrets). |
+| `GetService` | `(name) -> <Name>Service` | One of: [`Sessions`](#sessions), [`Models`](#models), [`Server`](#server), [`Servers`](#servers), [`Http`](#http), [`Process`](#process), [`Store`](#store), [`Contracts`](#contracts), [`Console`](#console), [`Toast`](#toast), [`Popover`](#popover), [`Dialog`](#dialog), [`Tabs`](#tabs), [`Menu`](#menu), [`Layout`](#layout), [`Links`](#links), [`Commands`](#commands), [`Theme`](#theme), [`App`](#app), [`System`](#system), [`Notifications`](#notifications), [`Workspace`](#workspace), [`Diff`](#diff), [`Terminal`](#terminal), [`Browser`](#browser), [`Composer`](#composer), [`Office`](#office), [`Velis`](#velis), [`Updater`](#updater), [`Diagnostics`](#diagnostics), [`Power`](#power), [`Qr`](#qr), [`Images`](#images), [`Video`](#video), [`Audio`](#audio), [`I18n`](#i18n), [`WebSocket`](#websocket), [`Plugins`](#plugins), [`Embeds`](#embeds), [`Windows`](#windows), [`Timeline`](#timeline), [`Comments`](#comments), [`Secrets`](#secrets). |
 | `AddCommand` | `(spec: CommandSpec) -> Contribution` | Adds a command to the palette, its keybind and its slash command. |
 | `AddPanel` | `(spec: PanelSpec) -> Contribution` | Adds a panel: tabs in the session's side region. |
 | `AddSetting` | `(spec: SettingSpec) -> Contribution` | Adds a row to Settings › Plugins. |
@@ -99,7 +99,7 @@ What a plugin half's setup function receives.
 | `contract` | `string` | The contract version the host implements, such as `"1.0"`. |
 | `CreateSignal` | `<T...>() -> ScriptSignal<T...>` | A signal this plugin fires itself. |
 | `BindHotState` | `(save: () -> any, load: (state: any) -> ()) -> ()` | Carries plain data across a hot reload: the host calls `save` on the old code and `load` on the new. |
-| `GetService` | `(name) -> <Name>Service` | One of: [`Sessions`](#sessions), [`Models`](#models), [`Server`](#server), [`Servers`](#servers), [`Http`](#http), [`Process`](#process), [`Store`](#store), [`Contracts`](#contracts), [`Console`](#console), [`Toast`](#toast), [`Theme`](#theme), [`App`](#app), [`System`](#system), [`Notifications`](#notifications), [`Workspace`](#workspace), [`Terminal`](#terminal), [`Updater`](#updater), [`Diagnostics`](#diagnostics), [`Power`](#power), [`Qr`](#qr), [`Askpass`](#askpass), [`I18n`](#i18n), [`WebSocket`](#websocket), [`Plugins`](#plugins), [`Secrets`](#secrets). |
+| `GetService` | `(name) -> <Name>Service` | One of: [`Sessions`](#sessions), [`Models`](#models), [`Server`](#server), [`Servers`](#servers), [`Http`](#http), [`Process`](#process), [`Store`](#store), [`Contracts`](#contracts), [`Console`](#console), [`Toast`](#toast), [`Theme`](#theme), [`App`](#app), [`System`](#system), [`Notifications`](#notifications), [`Workspace`](#workspace), [`Terminal`](#terminal), [`Velis`](#velis), [`Updater`](#updater), [`Diagnostics`](#diagnostics), [`Power`](#power), [`Qr`](#qr), [`Askpass`](#askpass), [`I18n`](#i18n), [`WebSocket`](#websocket), [`Plugins`](#plugins), [`Secrets`](#secrets). |
 | `AddMenubarItem` | `(spec: MenubarItemSpec) -> Contribution` | Adds an item to the app menu bar. |
 | `AddServerSource` | `(spec: ServerSourceSpec) -> ServerSource` | Adds a source of servers. Add it in the app half so every window shares one list. |
 | `AddMcpTool` | `(spec: McpToolSpec) -> Contribution` | Adds a tool to the app's client MCP server. |
@@ -535,6 +535,21 @@ Office documents laid out and drawn by the host, each on a thread of its own. Ha
 | `:SetSheet` | `(document: OfficeDocument, index: number) -> ()` | Shows a workbook's sheet `index`, from 1. |
 | `:Sheet` | `(document: OfficeDocument) -> number` | The workbook's sheet on show, from 1: the one `Office:SetSheet` chose, or the one a link in the sheet went to. Reading it redraws the caller when it changes. |
 | `:Close` | `(document: OfficeDocument) -> ()` | Releases it and ends its thread. |
+
+### Velis
+
+The VELIS server this client is signed in to (`velis-core`, the client-bridge protocol): where the session stands, signing in and out, and a request to its API as the signed-in user. The host keeps the token and the cookie in the OS keyring and renews them; a plugin draws the state and asks. Halves: window, app. Since 1.16.
+
+| Member | Type | Description |
+|---|---|---|
+| `:State` | `() -> VelisState` | Where the session stands. Read in a render, it redraws as it moves. Since 1.16. |
+| `:LoginAsync` | `(username: string, password: string) -> VelisState` | Signs in with a login and a password on the configured server and resumes with the state it settled on; the password is used once and never kept. Yields. Since 1.16. |
+| `:LogoutAsync` | `() -> VelisState` | Revokes the token on the server, forgets it here, and resumes with the state. Yields. Since 1.16. |
+| `:RestoreAsync` | `() -> VelisState` | Reads the kept session back and resumes with the state: `ready` when it still stands, `offline` or `ended` otherwise. Yields. Since 1.16. |
+| `:SessionAsync` | `() -> VelisState` | Reads the session again (`GET /api/client-bridge/session`) and resumes with the state. Yields. Since 1.16. |
+| `:SetServerAsync` | `(server: string) -> VelisState` | Sets the VELIS server, an origin such as `https://velis.itbg.ru`; a different server forgets the session. Resumes with the state. Yields. Since 1.16. |
+| `:RequestAsync` | `(method: string, path: string, body: any?) -> VelisResponse` | A request to the VELIS API as the signed-in user: `method` (`GET`, `POST`, …), `path` from the server's origin (`/api/tasks`, `/api/pm/board`, …), a JSON `body` when given. The module API through the gateway takes the same credentials; the cookie, the token and their renewal are the host's. Resumes with the answer. Yields. Since 1.16. |
+| `.StateChanged` | `Signal<VelisState>` | Fires with each new state. Since 1.16. |
 
 ### Updater
 
@@ -1424,6 +1439,17 @@ What an Office file's first bytes are.
 | `"compound"` | A Compound File: an encrypted file, or one in the binary .doc, .xls or .ppt formats. |
 | `"other"` | Neither. |
 | `"unreadable"` | The file could not be read. |
+
+### VelisPhase
+
+Where the VELIS session stands.
+
+| Value | Meaning |
+|---|---|
+| `"offline"` | No session; `server` names the server when one is set. |
+| `"signing-in"` | A sign-in is under way. |
+| `"ready"` | Signed in: `username`, `displayName` and `groups` name the user. |
+| `"ended"` | Over until the user signs in again; `error` says why. |
 
 ### UpdaterPhase
 
@@ -3616,6 +3642,31 @@ The words `ui.officeSheet` says: the grid's name for screen readers, and the not
 | `name` | `string?` | The grid's accessible name: the sheet's name. |
 | `copyTooLarge` | `string?` | The toast when a copy holds more than 200,000 cells. |
 | `copyFailed` | `string?` | The toast when the cells could not be read. |
+
+### VelisState
+
+The VELIS session as the host sees it.
+
+| Field | Type | Description |
+|---|---|---|
+| `phase` | `VelisPhase` | The phase. |
+| `server` | `string?` | The server's origin. |
+| `username` | `string?` | The signed-in user's login. |
+| `displayName` | `string?` | The signed-in user's name. |
+| `groups` | `{ string }?` | Ids of the user's groups. |
+| `busy` | `boolean` | A request is under way. |
+| `error` | `string?` | Why the last request failed, in words for the user. |
+
+### VelisResponse
+
+What `Velis:RequestAsync` resumes with.
+
+| Field | Type | Description |
+|---|---|---|
+| `ok` | `boolean` | The status was 2xx. |
+| `status` | `number` | The HTTP status. |
+| `json` | `any?` | The body when it was JSON. |
+| `error` | `string?` | Why the request did not arrive, or the server's refusal; absent when it was answered. |
 
 ### UpdaterState
 
