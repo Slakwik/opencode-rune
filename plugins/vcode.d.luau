@@ -7914,6 +7914,8 @@ export type VelisService = {
     SessionAsync: (self: VelisService) -> VelisState,
     --- Sets the VELIS server, an origin such as `https://velis.itbg.ru`; a different server forgets the session. Resumes with the state. Yields: call it from a handler, a task or a signal callback.
     SetServerAsync: (self: VelisService, server: string) -> VelisState,
+    --- Writes the signed-in user's models into the OpenCode server's configuration as its `velis` provider (`~/.config/opencode/opencode.json`): the key from `GET /api/client-bridge/model-access` and the catalog from `GET /api/client-bridge/models`. Resumes with a response whose `json` has `models` (how many), `baseUrl` and `config` (the file). Yields: call it from a handler, a task or a signal callback.
+    SyncProviderAsync: (self: VelisService) -> VelisResponse,
     --- A request to the VELIS API as the signed-in user: `method` (`GET`, `POST`, …), `path` from the server's origin (`/api/tasks`, `/api/pm/board`, …), a JSON `body` when given. The module API through the gateway takes the same credentials; the cookie, the token and their renewal are the host's. Resumes with the answer. Yields: call it from a handler, a task or a signal callback.
     RequestAsync: (self: VelisService, method: string, path: string, body: any?) -> VelisResponse,
     --- Fires with each new state.

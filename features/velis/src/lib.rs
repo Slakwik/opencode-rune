@@ -11,11 +11,13 @@
 
 #![forbid(unsafe_code)]
 
+mod provider;
 mod worker;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 
 use rune::Tx;
@@ -134,11 +136,17 @@ pub trait VelisHost: vcode_kernel::AppEnv + vcode_kernel::AppFeedback + vcode_ke
     fn secrets(&self) -> Box<dyn SecretStore + Send>;
     /// How the client names itself to the server.
     fn identity(&self) -> Identity;
+    /// The OpenCode server's global configuration (`~/.config/opencode/opencode.json`), where
+    /// the VELIS models are written as a provider. `None` when this host has no such file.
+    fn opencode_config(&self) -> Option<PathBuf> {
+        None
+    }
 }
 
-/// Starts the worker on the window's first use: the keyring, the identity and the waker come
-/// from the host. Nothing to do once it runs.
-fn ensure_started(host: &dyn VelisHost) -> bool {
+/// Starts the worker: the keyring, the identity and the waker come from the host. Nothing to do
+/// once it runs. Called from the window's setup, and again from the first poll for a window
+/// that had no setup.
+pub fn start(host: &dyn VelisHost) -> bool {
     let state = host.state();
     let mut inner = state.inner.borrow_mut();
     if inner.jobs.is_some() {
@@ -164,7 +172,7 @@ pub fn revision(host: &dyn VelisHost) -> u64 {
 /// Per-frame poll: takes the worker's messages, updates the view, and resumes the completions.
 /// Returns `true` when the window should redraw.
 pub fn poll(host: &mut dyn VelisHost, tx: &mut Tx) -> bool {
-    if !ensure_started(host) {
+    if !start(host) {
         return false;
     }
     let state = host.state();
@@ -213,7 +221,11 @@ pub fn poll(host: &mut dyn VelisHost, tx: &mut Tx) -> bool {
 fn submit(host: &dyn VelisHost, job: impl FnOnce(u64) -> Job, done: Completion) {
     let state = host.state();
     let mut inner = state.inner.borrow_mut();
-    let Some(jobs) = inner.jobs.clone() else { return };
+    let Some(jobs) = inner.jobs.clone() else {
+        // No worker to run it: the caller hears it now rather than waiting for nothing.
+        done(Err("the VELIS client is not running".into()));
+        return;
+    };
     let id = inner.next;
     inner.next += 1;
     inner.pending.insert(id, done);
@@ -250,6 +262,15 @@ pub fn session(host: &dyn VelisHost, done: impl FnOnce(Result<Reply, String>) + 
 /// `Velis:SetServerAsync`: the server to talk to.
 pub fn set_server(host: &dyn VelisHost, server: &str, done: impl FnOnce(Result<Reply, String>) + 'static) {
     submit(host, |id| Job::SetServer { server: server.to_owned(), id }, Box::new(done));
+}
+
+/// `Velis:SyncProviderAsync`: the models as the OpenCode server's `velis` provider.
+pub fn sync_provider(host: &dyn VelisHost, done: impl FnOnce(Result<Reply, String>) + 'static) {
+    let Some(config_path) = host.opencode_config() else {
+        done(Err("this host has no OpenCode configuration to write".into()));
+        return;
+    };
+    submit(host, move |id| Job::SyncProvider { config_path, id }, Box::new(done));
 }
 
 /// `Velis:RequestAsync`: a request to the VELIS API as the signed-in user.

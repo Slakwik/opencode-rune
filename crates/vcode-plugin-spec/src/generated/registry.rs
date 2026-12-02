@@ -304,7 +304,7 @@ impl ServiceName {
             Self::Browser => &["OpenAsync", "Tabs", "Get", "List", "Active", "Selected", "Focused", "Available", "Engine", "NormalizeUrl", "Prepare", "Changed", "Picked"],
             Self::Composer => &["InsertPill", "Active", "Directory", "Model", "Picker", "PickerChanged", "Text", "SetText", "InsertText", "Focus", "SetModel", "Quotable", "AttachQuote", "TextChanged", "SetGhostText", "ClearGhostText", "Focused", "Composing", "FocusChanged", "SetVariant", "Delivery", "AttachFile", "AttachNote", "UpdateAttachment", "DetachAttachment", "SendAttachment"],
             Self::Office => &["OpenAsync", "Version", "SetSheet", "Sheet", "Close"],
-            Self::Velis => &["State", "LoginAsync", "LogoutAsync", "RestoreAsync", "SessionAsync", "SetServerAsync", "RequestAsync", "StateChanged"],
+            Self::Velis => &["State", "LoginAsync", "LogoutAsync", "RestoreAsync", "SessionAsync", "SetServerAsync", "SyncProviderAsync", "RequestAsync", "StateChanged"],
             Self::Updater => &["State", "CheckAsync", "InstallAsync", "StateChanged"],
             Self::Diagnostics => &["Memory", "Metrics", "Plugins", "Get", "Set", "HeapSnapshotAsync"],
             Self::Power => &["KeepAwake"],

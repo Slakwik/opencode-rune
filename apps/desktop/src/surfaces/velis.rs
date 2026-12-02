@@ -53,6 +53,19 @@ impl VelisHost for App {
             device: version,
         }
     }
+
+    /// The server's global config: `OPENCODE_CONFIG_DIR` when the environment names one, else
+    /// `~/.config/opencode` (where the app reads plugin options from as well).
+    fn opencode_config(&self) -> Option<std::path::PathBuf> {
+        let dir = match std::env::var_os("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
+            Some(dir) => std::path::PathBuf::from(dir),
+            None => {
+                let home = crate::dirs::home();
+                (!home.is_empty()).then(|| std::path::PathBuf::from(home).join(".config").join("opencode"))?
+            }
+        };
+        Some(dir.join("opencode.json"))
+    }
 }
 
 /// The session as the `VelisState` Luau record.
@@ -110,7 +123,11 @@ impl Feature<App> for VelisFeature {
     fn register(&self, builder: &mut KernelBuilder<App>) {
         builder.register_slot(&VELIS);
         builder.schedule(crate::tick::stage::INGEST_LOCAL, "velis.poll", |s, _, tx| poll(s, tx));
-        // The kept session is read back once the window is up; its answer arrives through the poll.
-        builder.add_setup("velis.restore", |s, _| restore(s, |_| {}));
+        // The worker starts with the window, and the kept session is read back at once; the
+        // answer arrives through the poll.
+        builder.add_setup("velis.restore", |s, _| {
+            start(s);
+            restore(s, |_| {});
+        });
     }
 }

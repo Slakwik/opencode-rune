@@ -13,7 +13,7 @@ use crate::plugin_host::vm::Vmx;
 
 pub fn build(lua: &Lua, vmx: &Rc<Vmx>, t: &Table) -> mlua::Result<()> {
     method(lua, t, "State", |lua, ()| with_app("Velis:State", |app| mlua::IntoLua::into_lua(crate::velis::state_data(app), lua)))?;
-    for name in ["LoginAsync", "LogoutAsync", "RestoreAsync", "SessionAsync", "SetServerAsync", "RequestAsync"] {
+    for name in ["LoginAsync", "LogoutAsync", "RestoreAsync", "SessionAsync", "SetServerAsync", "SyncProviderAsync", "RequestAsync"] {
         async_method(lua, vmx, t, name, &format!("Velis.{name}"))?;
     }
     lazy_signals(lua, vmx, t, "Velis", &["StateChanged"])
@@ -50,6 +50,12 @@ pub fn asyncs(host: &Host<'_>, t: &Table, _half: &Rc<Half>) -> mlua::Result<()> 
         let (server,): (String,) = mlua::FromLuaMulti::from_lua_multi(a, lua)?;
         with_app("Velis:SetServerAsync", |app| {
             crate::velis::set_server(app, &server, complete(done));
+            Ok(())
+        })
+    })?)?;
+    t.raw_set("Velis.SyncProviderAsync", host.async_function("Velis:SyncProviderAsync", move |_, _: MultiValue, done| {
+        with_app("Velis:SyncProviderAsync", |app| {
+            crate::velis::sync_provider(app, move |reply| done.complete(crate::velis::reply_data(reply)));
             Ok(())
         })
     })?)?;

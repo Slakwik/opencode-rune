@@ -1,6 +1,7 @@
 //! The worker thread that owns the VELIS client: every request to the server is blocking
 //! (`ureq`), so it runs here, and the window hears back through `messages` and its `waker`.
 
+use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
 
 use rune::Waker;
@@ -18,6 +19,8 @@ pub enum Job {
     Restore { id: u64 },
     Session { id: u64 },
     Request { method: String, path: String, body: Option<Value>, id: u64 },
+    /// Writes the models into the OpenCode server's configuration (crate::provider).
+    SyncProvider { config_path: PathBuf, id: u64 },
 }
 
 /// What the worker tells the window: the state as it stands now, then the answer to a job.
@@ -59,6 +62,7 @@ fn run(secrets: Box<dyn SecretStore + Send>, identity: Identity, jobs: Receiver<
             Job::Restore { id } => (id, velis.restore().map(|_| None).map_err(|e| e.to_string())),
             Job::Session { id } => (id, velis.session_info().map(|_| None).map_err(|e| e.to_string())),
             Job::Request { method, path, body, id } => (id, request(&mut velis, &method, &path, body.as_ref()).map(Some)),
+            Job::SyncProvider { config_path, id } => (id, crate::provider::sync(&mut velis, &config_path).map(Some)),
         };
         let view = view_of(velis.state());
         let error = outcome.as_ref().err().cloned().or(view.error.clone());

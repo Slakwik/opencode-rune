@@ -548,6 +548,7 @@ The VELIS server this client is signed in to (`velis-core`, the client-bridge pr
 | `:RestoreAsync` | `() -> VelisState` | Reads the kept session back and resumes with the state: `ready` when it still stands, `offline` or `ended` otherwise. Yields. Since 1.16. |
 | `:SessionAsync` | `() -> VelisState` | Reads the session again (`GET /api/client-bridge/session`) and resumes with the state. Yields. Since 1.16. |
 | `:SetServerAsync` | `(server: string) -> VelisState` | Sets the VELIS server, an origin such as `https://velis.itbg.ru`; a different server forgets the session. Resumes with the state. Yields. Since 1.16. |
+| `:SyncProviderAsync` | `() -> VelisResponse` | Writes the signed-in user's models into the OpenCode server's configuration as its `velis` provider (`~/.config/opencode/opencode.json`): the key from `GET /api/client-bridge/model-access` and the catalog from `GET /api/client-bridge/models`. Resumes with a response whose `json` has `models` (how many), `baseUrl` and `config` (the file). Yields. Since 1.16. |
 | `:RequestAsync` | `(method: string, path: string, body: any?) -> VelisResponse` | A request to the VELIS API as the signed-in user: `method` (`GET`, `POST`, …), `path` from the server's origin (`/api/tasks`, `/api/pm/board`, …), a JSON `body` when given. The module API through the gateway takes the same credentials; the cookie, the token and their renewal are the host's. Resumes with the answer. Yields. Since 1.16. |
 | `.StateChanged` | `Signal<VelisState>` | Fires with each new state. Since 1.16. |
 

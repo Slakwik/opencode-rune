@@ -5,6 +5,8 @@
 
 local plugin = require("@vcode/plugin")
 local ui = require("@vcode/ui")
+local skills = require("@self/skills")
+local notifications = require("@self/notifications")
 
 local LABEL = { size = 13, weight = "medium" :: FontWeight, lineHeight = 16, color = "text-chrome" :: Color }
 local ERROR = { key = "velis-error", size = 11, weight = "regular" :: FontWeight, lineHeight = 16, wrap = true, color = "text-danger" :: Color }
@@ -14,6 +16,7 @@ return plugin.defineWindow(function(ctx)
     local I18n = ctx:GetService("I18n")
     local Dialog = ctx:GetService("Dialog")
     local Toast = ctx:GetService("Toast")
+    local System = ctx:GetService("System")
     local Velis = ctx:GetService("Velis")
 
     local server = ctx:CreateEditor("")
@@ -21,14 +24,43 @@ return plugin.defineWindow(function(ctx)
     local password = ctx:CreateEditor("")
     local rev = ctx:CreateSignal()
     local formError: string? = nil
+    local tools = skills.create(ctx, Velis)
+    local feed = notifications.create(ctx, Velis, System, Dialog)
+    -- What the last model sync wrote: the OpenCode server's \`velis\` provider.
+    local provider: VelisResponse? = nil
+    local lastPhase: VelisPhase? = nil
+
+    -- Ready: the models into the OpenCode server's config, the skills as the agent's tools.
+    local function onReady()
+        task.spawn(function()
+            provider = Velis:SyncProviderAsync()
+            rev:Fire()
+        end)
+        tools.refresh(function()
+            rev:Fire()
+        end)
+        feed.refresh()
+    end
 
     Velis.StateChanged:Connect(function()
+        local phase = Velis:State().phase
+        if phase == "ready" and lastPhase ~= "ready" then
+            onReady()
+        elseif phase ~= "ready" and lastPhase == "ready" then
+            tools.withdraw()
+            provider = nil
+        end
+        lastPhase = phase
         rev:Fire()
     end)
 
     -- The kept session, read back once the window is up.
     task.spawn(function()
-        Velis:RestoreAsync()
+        local st = Velis:RestoreAsync()
+        if st.phase == "ready" and lastPhase ~= "ready" then
+            lastPhase = "ready"
+            onReady()
+        end
     end)
 
     local function version(): string
@@ -68,6 +100,10 @@ return plugin.defineWindow(function(ctx)
             local st = Velis:LoginAsync(username:Text(), password:Text())
             password:SetText("")
             if st.phase == "ready" then
+                if lastPhase ~= "ready" then
+                    lastPhase = "ready"
+                    onReady()
+                end
                 Dialog:Close()
                 Toast:Success(I18n:T("signedIn.title"), I18n:T("signedIn.description", { name = st.displayName or st.username or "" }))
             else
@@ -139,6 +175,37 @@ return plugin.defineWindow(function(ctx)
         return ui.settingsRow({ id = "velis-session", title = I18n:T("session.title"), description = description }, control)
     end
 
+    local function modelsRow(v: View): UiNode?
+        local s = Velis:State()
+        if s.phase ~= "ready" then
+            return nil
+        end
+        local p = provider
+        local description = if p == nil
+            then I18n:T("models.syncing")
+            elseif p.ok and type(p.json) == "table"
+            then I18n:T("models.synced", { count = tostring((p.json :: any).models), config = tostring((p.json :: any).config) })
+            else I18n:T("models.failed", { reason = p.error or tostring(p.status) })
+        return ui.settingsRow(
+            { id = "velis-models", title = I18n:T("models.title"), description = description },
+            ui.button({ key = "velis-models-resync", text = I18n:T("models.resync"), variant = "neutral", disabled = s.busy, onPress = v:Handler(function()
+                onReady()
+            end) })
+        )
+    end
+
+    local function skillsRow(v: View): UiNode
+        local n = tools.count()
+        return ui.settingsRow(
+            { id = "velis-skills", title = I18n:T("skills.title"), description = I18n:T(if n > 0 then "skills.count" else "skills.none", { count = tostring(n) }) },
+            ui.button({ key = "velis-skills-refresh", text = I18n:T("skills.refresh"), variant = "neutral", disabled = Velis:State().phase ~= "ready", onPress = v:Handler(function()
+                tools.refresh(function()
+                    rev:Fire()
+                end)
+            end) })
+        )
+    end
+
     ctx:AddCommand({
         id = "velis.signIn",
         title = I18n:T("command.signIn"),
@@ -170,6 +237,32 @@ return plugin.defineWindow(function(ctx)
         end,
     })
 
+    -- The feed's pill in the titlebar while there is something unread; the dialog lists it.
+    ctx:AddTitlebarItem({
+        id = "velis-notifications",
+        show = function()
+            local st = Velis:State()
+            if st.phase ~= "ready" or feed.unread() == 0 then
+                return nil
+            end
+            return { label = "VELIS", title = I18n:T("notifications.unreadTitle", { count = tostring(feed.unread()) }) }
+        end,
+        run = function()
+            feed.refresh()
+            Dialog:Open("velis-notifications")
+        end,
+    })
+
+    ctx:AddDialog({
+        id = "velis-notifications",
+        title = I18n:T("notifications.title"),
+        render = function(v)
+            return v:Memo("notifications", `{rev:Version()}|{feed.unread()}|{#feed.items()}`, function()
+                return feed.dialog(v, I18n)
+            end)
+        end,
+    })
+
     ctx:AddSettingsPage({
         id = "velis",
         icon = "user",
@@ -177,11 +270,19 @@ return plugin.defineWindow(function(ctx)
         description = I18n:T("page.description"),
         entries = {
             { id = "velis-session", title = I18n:T("session.title"), keywords = "velis sign in login server session token" },
+            { id = "velis-models", title = I18n:T("models.title"), description = I18n:T("models.description"), keywords = "velis models provider litellm opencode.json" },
+            { id = "velis-skills", title = I18n:T("skills.title"), description = I18n:T("skills.description"), keywords = "velis skills mcp tools agent" },
         },
         render = function(v)
             return v:Memo("page", version(), function()
+                local rows: { UiNode } = { sessionRow(v) }
+                local models = modelsRow(v)
+                if models ~= nil then
+                    table.insert(rows, models)
+                end
+                table.insert(rows, skillsRow(v))
                 return ui.col({ key = "velis-section", w = "full", gap = 16 }, {
-                    ui.settingsList({ key = "velis-list" }, { sessionRow(v) }),
+                    ui.settingsList({ key = "velis-list" }, rows),
                 })
             end)
         end,
