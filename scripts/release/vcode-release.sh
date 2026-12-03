@@ -4,6 +4,10 @@
 #
 #   scripts/release/vcode-release.sh 0.1.0 [--channel dev|stable] [--sequence N] [--service URL]
 #
+# Needs rpm's tools on Debian-style hosts: `apt install rpm squashfs-tools`, and once
+# `rpmdb --initdb --dbpath ~/.rpmdb` with `%_dbpath $HOME/.rpmdb` in ~/.rpmmacros, or rpmbuild
+# logs "cannot open Packages database" (the .rpm is still built).
+#
 # Environment: VCODE_UPDATE_SERVICE_URL (the feed's origin; the build checks for updates only when
 # it is set), GF_TOKEN or a GitFlic credential for `gf`. Windows and macOS packages are built by
 # their own hosts (`.github/workflows/release.yml` of upstream shows the steps); publish them
