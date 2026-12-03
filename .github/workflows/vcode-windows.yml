@@ -1,0 +1,51 @@
+# vcode's Windows packages, built on a GitHub-hosted Windows runner (MSVC): the install folder
+# (zip and .tar.zst) and the per-user setup, as `apps/installer/scripts/package.ps1` makes them,
+# without upstream's code signing. Runs on a pushed `v*` tag; the tag names the version.
+# Rust ships with fat LTO on Windows upstream; here `-Cargo apps/desktop/scripts/cargo-release-quick.ps1`
+# builds `release-quick` instead (no LTO, 16 codegen units) so the job fits a standard runner.
+name: vcode Windows
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (without v)"
+        required: true
+        default: "0.1.0"
+      channel:
+        description: "Build channel"
+        default: "dev"
+permissions:
+  contents: read
+jobs:
+  package-windows:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - name: Package
+        env:
+          VCODE_VERSION: ${{ github.event.inputs.version || github.ref_name }}
+          VCODE_BUILD_CHANNEL: ${{ github.event.inputs.channel || 'dev' }}
+          VCODE_BUNDLE_ID: ru.itbg.velis.vcode
+          VCODE_WINDOW_TITLE: vcode
+          VCODE_URL_SCHEME: vcode
+          VCODE_STALE_PROFILE_OK: "1"
+        shell: pwsh
+        run: |
+          $env:VCODE_VERSION = $env:VCODE_VERSION.TrimStart('v')
+          ./apps/installer/scripts/package.ps1 -Out dist/windows -Profile release -Cargo "pwsh -NoProfile -File apps/desktop/scripts/cargo-release-quick.ps1"
+      - name: SHA-256
+        shell: pwsh
+        run: Get-ChildItem dist/windows -File | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Out-File dist/windows/SHA256SUMS.txt -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vcode-windows-x64
+          path: dist/windows/*
+          if-no-files-found: error
+          retention-days: 30
