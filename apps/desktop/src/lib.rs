@@ -320,7 +320,28 @@ fn quit_last() {
 
 /// Runs the native desktop application entrypoint.
 #[cfg(not(target_arch = "wasm32"))]
+/// Takes the hard limit on open files as the soft one, so the app and the OpenCode server it
+/// starts have the room a login shell would have given them.
+#[cfg(unix)]
+fn raise_open_file_limit() {
+    use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
+    let limit = getrlimit(Resource::Nofile);
+    let Some(maximum) = limit.maximum else { return };
+    if limit.current.is_some_and(|current| current >= maximum) {
+        return;
+    }
+    if let Err(e) = setrlimit(Resource::Nofile, Rlimit { current: Some(maximum), maximum: Some(maximum) }) {
+        eprintln!("vcode: could not raise the open-file limit to {maximum}: {e}");
+    }
+}
+
 pub fn run_native() {
+    // Before anything opens a file: a desktop launcher may hand the app a low soft limit on open
+    // files (GNOME Files gives 1024 where a login shell gets 524288), and a few restored sessions
+    // polling a server, the GPU's buffers and the Wayland connection exhaust it: the window's GPU
+    // surface can't be remade ("the GPU device was lost", "Too many open files") and the app goes.
+    #[cfg(unix)]
+    raise_open_file_limit();
     // Before anything is started: what this process starts doesn't inherit the installer's layer.
     #[cfg(windows)]
     launch::compat_layer::shed();

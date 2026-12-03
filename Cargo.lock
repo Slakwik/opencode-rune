@@ -5642,6 +5642,7 @@ dependencies = [
  "rune-perf",
  "rune-register",
  "rune-theme-opencode",
+ "rustix 0.38.44",
  "serde",
  "serde_json",
  "session-view",
