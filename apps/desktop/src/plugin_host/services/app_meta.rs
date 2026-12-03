@@ -438,7 +438,9 @@ fn load_all_local_options() -> BTreeMap<String, Value> {
         dirs.push(PathBuf::from(&home).join(".config").join("opencode"));
     }
     if let Some(cfg) = crate::dirs::config() {
-        dirs.push(cfg);
+        dirs.push(cfg.clone());
+        // vcode's OpenCode server reads its configuration from here (`sidecar/shell_env.rs`).
+        dirs.push(cfg.join("opencode"));
     }
     let mut merged: BTreeMap<String, Value> = BTreeMap::new();
     for dir in dirs {

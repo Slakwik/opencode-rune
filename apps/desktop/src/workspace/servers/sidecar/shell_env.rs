@@ -74,8 +74,22 @@ fn apply_service_overrides(env: &mut BTreeMap<String, String>, isolated: bool) {
     env.insert("OPENCODE_EXPERIMENTAL_FILEWATCHER".into(), "true".into());
     env.insert("OPENCODE_CLIENT".into(), "desktop".into());
 
-    if isolated && let Some(data) = crate::dirs::data() {
-        env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
+    // vcode's server keeps everything of its own under vcode's folders: the registration
+    // (`service.json`) and the pty state under the data folder, the OpenCode server's database,
+    // auth and logs in `<data>/opencode`, its configuration in `<config>/opencode`, its caches in
+    // `<cache>/opencode`. The terminal CLI's `~/.config/opencode`, `~/.local/share/opencode` and
+    // `~/.local/state/opencode` are left to the CLI.
+    if isolated {
+        if let Some(data) = crate::dirs::data() {
+            env.insert("XDG_STATE_HOME".into(), data.to_string_lossy().into_owned());
+            env.insert("XDG_DATA_HOME".into(), data.to_string_lossy().into_owned());
+        }
+        if let Some(config) = crate::dirs::config() {
+            env.insert("OPENCODE_CONFIG_DIR".into(), config.join("opencode").to_string_lossy().into_owned());
+        }
+        if let Some(cache) = crate::dirs::cache() {
+            env.insert("XDG_CACHE_HOME".into(), cache.to_string_lossy().into_owned());
+        }
     }
 
     apply_loopback_no_proxy(env);

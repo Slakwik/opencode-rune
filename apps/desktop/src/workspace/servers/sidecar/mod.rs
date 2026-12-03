@@ -340,12 +340,43 @@ fn probe_initial() -> Option<HttpBase> {
     Some(HttpBase { url: origin, password: Some(password) })
 }
 
+/// vcode keeps its own OpenCode server: its registration, configuration, data and cache live
+/// under vcode's folders (`shell_env::apply_service_overrides`), so the terminal `opencode`
+/// CLI's server, sessions and configuration stay the CLI's own and the two never replace each
+/// other's daemon. Upstream shares them with the CLI; `VCODE_DESKTOP_REUSE_SERVER=1` brings that
+/// back (the shared `service.json`, the CLI's own server when one runs).
 fn server_flags() -> (bool, bool) {
-    let packaged = !cfg!(debug_assertions);
     let flag = |k: &str| std::env::var_os(k).is_some_and(|v| v == "1");
-    let reuse = !packaged && flag("VCODE_DESKTOP_REUSE_SERVER");
-    let isolated = !packaged && !reuse && flag("VCODE_DESKTOP_ISOLATED_SERVER");
-    (reuse, isolated)
+    let reuse = flag("VCODE_DESKTOP_REUSE_SERVER");
+    (reuse, !reuse)
+}
+
+/// Once, before the first isolated start: the user's existing `~/.config/opencode/opencode.json`
+/// (or `.jsonc`) is copied into vcode's own OpenCode configuration folder when that has none,
+/// so providers and settings the user already wrote for the CLI serve vcode's first session too.
+/// Never the other way round, and nothing is copied once vcode has its own file.
+fn seed_opencode_config() {
+    let (Some(config), Some(data)) = (crate::dirs::config(), crate::dirs::data()) else { return };
+    let target = config.join("opencode");
+    let seeded = data.join("opencode-config-seeded");
+    if seeded.exists() || target.join("opencode.json").is_file() || target.join("opencode.jsonc").is_file() {
+        return;
+    }
+    let home = crate::dirs::home();
+    let source = std::env::var_os("OPENCODE_CONFIG_DIR")
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(&home).join(".config").join("opencode"));
+    if std::fs::create_dir_all(&target).is_err() {
+        return;
+    }
+    for name in ["opencode.json", "opencode.jsonc"] {
+        let from = source.join(name);
+        if from.is_file() && std::fs::copy(&from, target.join(name)).is_err() {
+            return;
+        }
+    }
+    std::fs::write(&seeded, b"").ok();
 }
 
 fn lookup_env(env: Option<&BTreeMap<String, String>>, key: &str) -> Option<std::ffi::OsString> {
@@ -395,12 +426,14 @@ fn ensure_service(mode: ConnectMode, disposed: &AtomicBool) -> Result<HttpBase, 
     command.push("serve".into());
     command.push("--service".into());
     if isolated {
-        // 0x0c0c = 3084 (background-service.ts:67): fixed port prevents two isolated servers
-        // from booting against the same database.
+        // 0x0c0c = 3084 (background-service.ts:67): a fixed port prevents two isolated servers
+        // from booting against the same database. vcode's listens on loopback only: the shared
+        // CLI daemon does too, and nothing on the LAN should reach this one.
         command.push("--hostname".into());
-        command.push("0.0.0.0".into());
+        command.push("127.0.0.1".into());
         command.push("--port".into());
         command.push(0x0c0c_u16.to_string());
+        seed_opencode_config();
     }
 
     let run = |req_version: Option<&str>| {

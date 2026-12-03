@@ -54,9 +54,14 @@ impl VelisHost for App {
         }
     }
 
-    /// The server's global config: `OPENCODE_CONFIG_DIR` when the environment names one, else
-    /// `~/.config/opencode` (where the app reads plugin options from as well).
+    /// vcode's OpenCode server configuration (`<vcode config>/opencode/opencode.json`, where
+    /// `sidecar/shell_env.rs` points the server's `OPENCODE_CONFIG_DIR`); with
+    /// `VCODE_DESKTOP_REUSE_SERVER`, `OPENCODE_CONFIG_DIR` or `~/.config/opencode` as before.
     fn opencode_config(&self) -> Option<std::path::PathBuf> {
+        let shared = std::env::var_os("VCODE_DESKTOP_REUSE_SERVER").is_some_and(|v| v == "1");
+        if !shared && let Some(config) = crate::dirs::config() {
+            return Some(config.join("opencode").join("opencode.json"));
+        }
         let dir = match std::env::var_os("OPENCODE_CONFIG_DIR").filter(|v| !v.is_empty()) {
             Some(dir) => std::path::PathBuf::from(dir),
             None => {

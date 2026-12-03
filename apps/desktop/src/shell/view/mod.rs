@@ -37,6 +37,7 @@ pub(crate) mod sidebar;
 pub(crate) mod tab_strip;
 pub(crate) mod tab_preview;
 mod titlebar;
+mod wordmark;
 
 pub(crate) use chrome::*;
 pub(crate) use tab_strip::tab_strip;
